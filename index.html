@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #credp{position:absolute;inset:0;z-index:9;background:#0b0b10f5;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--u)*3);text-align:left}#credp[hidden]{display:none}
 #credt{white-space:pre-wrap;font:inherit;font-size:calc(var(--u)*2.3);line-height:1.5;color:#ddd;margin:calc(var(--u)*2) 0 0}
 #credx{position:sticky;top:0}
-#schk,#cred,#credx{margin-top:calc(var(--u)*1.5);background:none;border:calc(var(--u)*.3) solid #fff6;color:#fff;font:inherit;font-size:calc(var(--u)*2.6);padding:calc(var(--u)*1) calc(var(--u)*2.4);min-height:calc(var(--u)*8)}
+#mchk[hidden]{display:none}#mchk.ok{border-color:#3ddc84;color:#3ddc84}#mchk.bad{border-color:#ff4a3d;color:#ff4a3d}#schk,#mchk,#cred,#credx{margin-top:calc(var(--u)*1.5);background:none;border:calc(var(--u)*.3) solid #fff6;color:#fff;font:inherit;font-size:calc(var(--u)*2.6);padding:calc(var(--u)*1) calc(var(--u)*2.4);min-height:calc(var(--u)*8)}
 #msg{position:absolute;left:0;right:0;top:22%;text-align:center;font-size:calc(var(--u)*4.2);font-weight:700;line-height:1.3}
 #msg small{display:block;font-size:calc(var(--u)*3);font-weight:400;color:var(--ink)}
 #hint{position:absolute;left:0;right:0;bottom:calc(var(--u)*3);text-align:center;font-size:calc(var(--u)*2.5);color:var(--ink)}
@@ -164,7 +164,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="sub">Example game · made in three taps</div>
     <h1 id="ttl">CONTAINER CLASH</h1>
     <button id="play" disabled>LOADING</button>
-    <button id="schk" type="button">SOUND CHECK</button> <button id="cred" type="button">CREDITS &amp; LICENCES</button>
+    <button id="schk" type="button">SOUND CHECK</button> <button id="mchk" type="button" hidden>MIC CHECK</button> <button id="cred" type="button">CREDITS &amp; LICENCES</button>
     </div><div id="cR">
     <div id="res"></div>
     <div class="chips">
@@ -1354,7 +1354,7 @@ function netEvent(p,a){const ty=a[1];
   else if(ty==='x'){const o=LV.objs[nnum(a[2],0,1e5,-1)|0];if(o&&o.k==='barrel'&&!o.dead){o.dead=true;o.sol[0].dead=true;o.resp=28;o.fuse=-1;LV.dirty=true;navT=.6;chunk(o.c,T.BSIDE,[1,1,1],5,8,.2);NET.fx=true;try{explode([o.x,.3,o.z],null)}finally{NET.fx=false}}}
   else if(ty==='g'){const v=a.slice(2,8).map(q=>nnum(q,-60,60,0));if(nades.length<12)nades.push({p:[v[0],clamp(v[1],0,30),v[2]],v:[v[3],v[4],v[5]],t:nnum(a[8],.2,3,2),owner:entOf(a[9]),r:0,fx:1,ann:1})}}
 function netSend(){const play=state==='play',h=NET.host&&play;
-  const o={v:1,nb:NOBOT?1:0,nbt:nbT,n:myName,ph:play?1:0,rid:NET.rid,sd:seed,s:play?[r2(P.p[0]),r2(P.p[1]),r2(P.p[2]),r2(P.yaw),r2(P.pitch)]:null,hp:Math.max(0,P.hp|0),a:P.alive?1:0,st:P.st|0,w:P.w|0,sc:NET.sc,k:P.kills,d:P.deaths,ev:NET.ring,
+  const o={v:1,mc:PJ.micOn&&PJ.mic?1:0,nb:NOBOT?1:0,nbt:nbT,n:myName,ph:play?1:0,rid:NET.rid,sd:seed,s:play?[r2(P.p[0]),r2(P.p[1]),r2(P.p[2]),r2(P.yaw),r2(P.pitch)]:null,hp:Math.max(0,P.hp|0),a:P.alive?1:0,st:P.st|0,w:P.w|0,sc:NET.sc,k:P.kills,d:P.deaths,ev:NET.ring,
     bs:h?B.map(b=>[r2(b.p[0]),r2(b.p[1]),r2(b.p[2]),r2(b.yaw),Math.max(0,b.hp|0),(b.alive?1:0)|((b.wpn&3)<<1)|((b.crT>.5?1:0)<<3)|(((b.prT||0)>.5?1:0)<<4),b.sc|0,b.kills,b.deaths]):null,tl:h?Math.ceil(timeLeft):null};
   NET.room.presence(o).catch(e=>{if(e&&/not_granted|revoked|capability/.test(e.code||'')){NET.room=null;mpNote('Not available for this viewer')}})}
 // before a round starts: if a match is already running here, use its map and its match number
@@ -1405,24 +1405,57 @@ function netTags(){const box=$('tags');if(!box)return;for(const e of NET.RP.valu
    code in the page address. Whoever opens the room first holds its directory; everyone else asks it who is here and then
    links to each player directly. Voice: each player with the mic on calls every other player one-way; each incoming voice
    is placed at its speaker's position, so it gets quieter and pans as they move away. */
-const PJ={gen:0,stat:'',peer:null,code:'',hub:'',me:'',isHub:false,ok:false,conns:new Map(),others:new Map(),mine:{},snap:[],dirty:true,ids:[],mic:null,micOn:false,calls:new Map(),voice:new Map(),active:false};
+const PJ={gen:0,stat:'',peer:null,code:'',hub:'',me:'',isHub:false,ok:false,conns:new Map(),others:new Map(),mine:{},snap:[],dirty:true,ids:[],mic:null,micOn:false,calls:new Map(),callT:new Map(),voice:new Map(),active:false};
 function pjList(){const ids=[PJ.me,...PJ.conns.keys()];for(const c of PJ.conns.values())if(c.open)try{c.send({t:'l',ids})}catch(e){}}
 function pjReg(c){const id=c.peer;c.on('open',()=>{PJ.conns.set(id,c);try{c.send({t:'p',o:PJ.mine})}catch(e){}if(PJ.isHub)pjList();if(PJ.mic)pjCall(id);PJ.dirty=true});
   c.on('data',m=>{if(!m||typeof m!=='object')return;if(m.t==='p'&&m.o&&typeof m.o==='object'){PJ.others.set(id,{peer:id,by:null,isMe:false,sameTab:false,kind:'viewer',guest:true,presence:m.o,updatedAt:Date.now()});PJ.dirty=true}
     else if(m.t==='l'&&id===PJ.hub&&Array.isArray(m.ids)){for(const o of m.ids.slice(0,16))if(typeof o==='string'&&o!==PJ.me&&!PJ.conns.has(o)&&PJ.me>o&&/^[A-Za-z0-9_-]{1,64}$/.test(o))pjReg(PJ.peer.connect(o,{serialization:'json'}))}});
   const gone=()=>{if(PJ.conns.get(id)===c)PJ.conns.delete(id);PJ.others.delete(id);PJ.dirty=true;voiceOff(id);const k=PJ.calls.get(id);if(k){try{k.close()}catch(e){}PJ.calls.delete(id)}if(PJ.isHub)pjList();else if(id===PJ.hub&&PJ.linked){const g=PJ.gen;PJ.stat='Room host left — re-forming the room';setTimeout(()=>{if(g===PJ.gen)pjConnect()},500+Math.random()*2200)}};c.on('close',gone);c.on('error',gone)}
-function pjCall(id){if(!PJ.mic||PJ.calls.has(id)||!PJ.peer)return;try{const k=PJ.peer.call(id,PJ.mic);if(!k)return;PJ.calls.set(id,k);const end=()=>{if(PJ.calls.get(id)===k)PJ.calls.delete(id)};k.on('close',end);k.on('error',end)}catch(e){}}
-function voiceOff(id){const v=PJ.voice.get(id);if(!v)return;try{v.src.disconnect();v.g.disconnect();v.el.srcObject=null}catch(e){}PJ.voice.delete(id)}
-function voiceOn(id,stream){voiceOff(id);ainit();if(!AC)return;try{const el=new Audio();el.srcObject=stream;el.muted=true;const pl=el.play();if(pl&&pl.catch)pl.catch(()=>{});
-    const src=AC.createMediaStreamSource(stream),g=AC.createGain(),pan=AC.createStereoPanner?AC.createStereoPanner():null;g.gain.value=0;src.connect(g);if(!PJ.vbus){const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.knee.value=6;c.ratio.value=12;c.attack.value=.003;c.release.value=.2;c.connect(AC.destination);PJ.vbus=c}if(pan){g.connect(pan);pan.connect(PJ.vbus)}else g.connect(PJ.vbus);PJ.voice.set(id,{el,src,g,pan})}catch(e){}}
+function pjCall(id){if(!PJ.mic||PJ.calls.has(id)||!PJ.peer||!PJ.conns.has(id))return;const now=Date.now();if(now-(PJ.callT.get(id)||0)<3000)return;PJ.callT.set(id,now);
+  try{const k=PJ.peer.call(id,PJ.mic);if(!k)return;k._t0=now;PJ.calls.set(id,k);const end=()=>{if(PJ.calls.get(id)===k)PJ.calls.delete(id)};k.on('close',end);k.on('error',end)}catch(e){}}
+function voiceOff(id){const v=PJ.voice.get(id);if(!v)return;try{v.src.disconnect();v.g.disconnect();if(v.an)v.an.disconnect();v.el.pause();v.el.srcObject=null}catch(e){}PJ.voice.delete(id)}
+// a voice plays through the game's mixer (so it can be made louder and given a direction); the silent <audio> element keeps the stream flowing in
+// browsers that need one, and takes over as plain playback if the mixer turns out to hear nothing from this stream
+function voiceOn(id,stream){voiceOff(id);ainit();if(!AC)return;try{const el=new Audio();el.srcObject=stream;el.muted=true;el.setAttribute('playsinline','');const pl=el.play();if(pl&&pl.catch)pl.catch(()=>{});
+    const src=AC.createMediaStreamSource(stream),g=AC.createGain(),an=AC.createAnalyser(),pan=AC.createStereoPanner?AC.createStereoPanner():null;an.fftSize=256;src.connect(an);g.gain.value=0;src.connect(g);
+    if(!PJ.vbus){const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.knee.value=6;c.ratio.value=12;c.attack.value=.003;c.release.value=.2;c.connect(AC.destination);PJ.vbus=c}if(pan){g.connect(pan);pan.connect(PJ.vbus)}else g.connect(PJ.vbus);
+    PJ.voice.set(id,{el,src,g,pan,an,buf:new Float32Array(256),quiet:0,heard:false,viaEl:false})}catch(e){}}
+// twice a second: re-place any call that failed or never connected, check each incoming voice actually carries sound, refresh the buttons
+function voiceTick(){const now=Date.now();
+  if(PJ.mic){const tr=PJ.mic.getAudioTracks()[0];if(!tr||tr.readyState==='ended'){for(const k of PJ.calls.values())try{k.close()}catch(e){}PJ.calls.clear();PJ.mic=null;PJ.micOn=false}}
+  if(PJ.mic){for(const[id,k]of[...PJ.calls]){const pc=k.peerConnection,st=pc&&pc.iceConnectionState;if(pc&&(st==='failed'||st==='closed'||(st!=='connected'&&st!=='completed'&&now-k._t0>12000))){PJ.calls.delete(id);try{k.close()}catch(e){}}}
+    for(const id of PJ.conns.keys())if(!PJ.calls.has(id))pjCall(id)}
+  const run=AC&&AC.state==='running';if(AC&&!run&&(PJ.voice.size||PJ.mic))try{const r=AC.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+  for(const[id,v]of PJ.voice){const o=PJ.others.get(id),on=!!(o&&o.presence&&o.presence.mc===1);let pk=1;try{if(v.an&&v.an.getFloatTimeDomainData){pk=0;v.an.getFloatTimeDomainData(v.buf);for(let i=0;i<v.buf.length;i++){const a=Math.abs(v.buf[i]);if(a>pk)pk=a}}}catch(e){pk=1}
+    if(pk>1e-6){v.heard=true;v.quiet=0}else if(run&&on&&!v.heard)v.quiet++;
+    if(!v.viaEl&&!v.heard&&v.quiet>=8){v.viaEl=true;try{v.el.muted=false;const p=v.el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}}
+  voiceUI()}
 // everyone in the match is heard over the radio wherever they are; within 48 m the voice gets louder and takes a direction, loudest inside 8 m
-function voiceStep(){if(!AC||!PJ.voice.size)return;for(const[id,v]of PJ.voice){const e=NET.RP.get(id);let gn=2.4,pn=0;if(state==='play'&&e&&e.tp){const q=panOf(e.p),k=q[0]<8?1:clamp(1-(q[0]-8)/40,0,1);gn=1.6+k*k*2.6;pn=q[1]*k}else if(state==='play')gn=1.6;
+function voiceStep(){if(!PJ.active)return;const t=performance.now();if(t-(PJ.vt||0)>500){PJ.vt=t;voiceTick()}if(!AC||!PJ.voice.size)return;for(const[id,v]of PJ.voice){const e=NET.RP.get(id);let gn=2.4,pn=0;if(state==='play'&&e&&e.tp){const q=panOf(e.p),k=q[0]<8?1:clamp(1-(q[0]-8)/40,0,1);gn=1.6+k*k*2.6;pn=q[1]*k}else if(state==='play')gn=1.6;if(v.viaEl)gn=0;
     v.g.gain.setTargetAtTime(gn,AC.currentTime,.1);if(v.pan)v.pan.pan.setTargetAtTime(pn,AC.currentTime,.1)}}
-async function voiceToggle(){ainit();if(!PJ.mic){try{PJ.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});PJ.micOn=true;for(const id of PJ.conns.keys())pjCall(id)}catch(e){PJ.mic=null;PJ.micOn=false;voiceUI('MIC BLOCKED');return}}
+async function voiceToggle(){ainit();if(!PJ.mic){try{PJ.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});PJ.micOn=true;PJ.callT.clear();if(AC&&AC.state!=='running')try{AC.resume()}catch(e){}for(const id of PJ.conns.keys())pjCall(id)}catch(e){PJ.mic=null;PJ.micOn=false;PJ.uiHold=Date.now()+4000;voiceUI('MIC BLOCKED');return}}
   else{PJ.micOn=!PJ.micOn;PJ.mic.getAudioTracks().forEach(t=>{t.enabled=PJ.micOn})}voiceUI()}
-function voiceUI(t){const s=t||('VOICE: '+(PJ.micOn?'ON':'OFF')),a=$('vbtn'),b=$('bV');if(a)a.textContent=s;if(b){b.textContent=PJ.micOn?'MIC ON':'MIC OFF';b.classList.toggle('on',PJ.micOn)}}
+// the arrows count live voice links: up = players your voice is reaching, down = players whose voice is reaching you
+function voiceUI(t){if(!t&&Date.now()<(PJ.uiHold||0))return;let out=0;for(const k of PJ.calls.values()){const pc=k.peerConnection,st=pc&&pc.iceConnectionState;if(!pc||st==='connected'||st==='completed')out++}
+  const tr=PJ.mic&&PJ.mic.getAudioTracks()[0],held=!!(tr&&PJ.micOn&&tr.muted),ar=(PJ.mic||PJ.voice.size)?' ↑'+out+' ↓'+PJ.voice.size:'';
+  const s=t||(held?'MIC PAUSED BY PHONE':'VOICE: '+(PJ.micOn?'ON':'OFF')+ar),s2=held?'MIC PAUSED':(PJ.micOn?'MIC ON':'MIC OFF')+ar,a=$('vbtn'),b=$('bV');
+  if(a&&a.textContent!==s)a.textContent=s;if(b){if(b.textContent!==s2)b.textContent=s2;b.classList.toggle('on',PJ.micOn&&!held)}}
+// MIC CHECK: switches the mic on if needed, shows a live level for five seconds, then says whether the mic picked anything up
+let mchkBusy=false;
+async function micCheck(){const b=$('mchk');if(mchkBusy||!b)return;mchkBusy=true;b.className='';ainit();const fin=(tx,cl)=>{b.textContent=tx;b.className=cl;setTimeout(()=>{b.textContent='MIC CHECK';b.className='';mchkBusy=false},4500)};
+  try{if(!PJ.mic){b.textContent='ALLOW THE MIC…';await voiceToggle()}else if(!PJ.micOn)await voiceToggle();
+    const tr=PJ.mic&&PJ.mic.getAudioTracks()[0];if(!tr){fin('MIC BLOCKED','bad');return}if(!AC){fin('NO SOUND SYSTEM','bad');return}
+    if(AC.state!=='running')try{await AC.resume()}catch(e){}
+    const src=AC.createMediaStreamSource(PJ.mic),an=AC.createAnalyser();an.fftSize=512;src.connect(an);const buf=new Float32Array(512),bytes=new Uint8Array(512);let top=0,n=0;
+    await new Promise(done=>{const iv=setInterval(()=>{let pk=0;if(an.getFloatTimeDomainData){an.getFloatTimeDomainData(buf);for(let i=0;i<512;i++){const a=Math.abs(buf[i]);if(a>pk)pk=a}}else{an.getByteTimeDomainData(bytes);for(let i=0;i<512;i++){const a=Math.abs(bytes[i]-128)/128;if(a>pk)pk=a}}
+      if(pk>top)top=pk;const bars=Math.min(8,Math.round(Math.sqrt(pk)*10));b.textContent='SPEAK '+'▮'.repeat(bars)+'▯'.repeat(8-bars);if(++n>=50){clearInterval(iv);done()}},100)});
+    try{src.disconnect()}catch(e){}
+    let out=0;for(const k of PJ.calls.values()){const pc=k.peerConnection,st=pc&&pc.iceConnectionState;if(!pc||st==='connected'||st==='completed')out++}
+    if(tr.muted)fin('MIC PAUSED BY PHONE','bad');else if(top>.02)fin('MIC OK'+(PJ.conns.size?' · REACHING '+out+' OF '+PJ.conns.size:''),out<PJ.conns.size?'bad':'ok');else fin(top>1e-5?'MIC TOO QUIET':'MIC HEARD NOTHING','bad')}
+  catch(e){fin('MIC CHECK FAILED','bad')}}
+document.addEventListener('pointerdown',()=>{if(!PJ.voice.size)return;for(const v of PJ.voice.values())if(v.el.paused)try{const p=v.el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}},true);
 // take the room's directory if nobody holds it; otherwise link to whoever does; start over whenever that link fails
-function pjConnect(){const gen=++PJ.gen;if(PJ.peer)try{PJ.peer.destroy()}catch(e){}for(const id of[...PJ.voice.keys()])voiceOff(id);PJ.conns.clear();PJ.others.clear();PJ.calls.clear();PJ.dirty=true;PJ.ok=false;PJ.isHub=false;PJ.linked=false;PJ.me='';PJ.stat='Connecting…';
+function pjConnect(){const gen=++PJ.gen;if(PJ.peer)try{PJ.peer.destroy()}catch(e){}for(const id of[...PJ.voice.keys()])voiceOff(id);PJ.conns.clear();PJ.others.clear();PJ.calls.clear();PJ.callT.clear();PJ.dirty=true;PJ.ok=false;PJ.isHub=false;PJ.linked=false;PJ.me='';PJ.stat='Connecting…';
   const live=()=>gen===PJ.gen,again=ms=>setTimeout(()=>{if(live())pjConnect()},ms),net=t=>/network|server-error|socket|disconnected/.test(t||'');
   const wire=p=>{PJ.peer=p;p.on('connection',c=>{if(live())pjReg(c)});p.on('call',k=>{if(!live())return;try{k.answer()}catch(e){}k.on('stream',st=>voiceOn(k.peer,st));k.on('close',()=>voiceOff(k.peer))});
     p.on('disconnected',()=>{if(!live())return;setTimeout(()=>{if(live()&&!p.destroyed)try{p.reconnect()}catch(e){}},1500)})};
@@ -1455,7 +1488,7 @@ setName(myName);$('gtb').addEventListener('click',askName);setBots(NOBOT,nbT,tru
   if(window.claude&&window.claude.use){mpNote('Connecting…');const r=await window.claude.use('room');if(!r){mpNote('Not available for this viewer');return}NET.room=r;r.onConnection(c=>{NET.conn=c},e=>{NET.room=null;mpNote('Not available for this viewer')});return}
   const local=location.protocol==='file:'||/^(localhost|127\.|\[::1\])/.test(location.hostname);
   if(!window.Peer){if(local){mpNote('Single player');return}mpNote('Connecting…');await loadJS('https://cdn.jsdelivr.net/npm/peerjs@1/dist/peerjs.min.js')}
-  if(!window.Peer){mpNote('Single player');return}NET.room=pjStart();$('mprow').hidden=false;$('invb').addEventListener('click',invite);$('vbtn').addEventListener('click',voiceToggle);$('codeb').addEventListener('click',()=>{const c=(prompt('Type the four-letter room code your friend sees on their ONLINE line')||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,6);if(c.length>=4){location.hash=c;location.reload()}});$('bV').addEventListener('click',voiceToggle);voiceUI()
+  if(!window.Peer){mpNote('Single player');return}NET.room=pjStart();$('mprow').hidden=false;$('invb').addEventListener('click',invite);$('vbtn').addEventListener('click',voiceToggle);$('codeb').addEventListener('click',()=>{const c=(prompt('Type the four-letter room code your friend sees on their ONLINE line')||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,6);if(c.length>=4){location.hash=c;location.reload()}});$('bV').addEventListener('click',voiceToggle);$('mchk').hidden=false;$('mchk').addEventListener('click',micCheck);voiceUI()
 }catch(e){mpNote('Single player (could not reach the match service)')}})();
 
 /* ---------- main loop ---------- */
@@ -1479,7 +1512,7 @@ function frame(dt,t){
   for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.life-=dt;if(d.life<=0){debris.splice(i,1);continue}d.v[1]-=18*dt;d.r+=dt*d.rs;d.p[0]+=d.v[0]*dt;d.p[1]+=d.v[1]*dt;d.p[2]+=d.v[2]*dt;const fl=Math.max(d.h[1],.02);if(d.p[1]<fl){d.p[1]=fl;if(d.tink&&d.v[1]<-1){d.tink=0}d.v[1]*=-.35;d.v[0]*=.55;d.v[2]*=.55;d.rs*=.4}}
   render(t);if(state==='play'){hud(dt);mmDraw(dt)}netTags();voiceStep();
 }
-let last=0,ready=false;const YP={auto:true,frame,start,P,I,setBots,get NOBOT(){return NOBOT},MM,mmPing,GPD,get pad(){return pad},get B(){return B},NET,get ents(){return ents},get LV(){return LV},get state(){return state},explode,fire,get ready(){return ready},get sN(){return sN},get RB(){return RB},get DR(){return DR},get FLY(){return FLY},get FALL(){return FALL},navMs(){const t=performance.now();buildNav();return performance.now()-t}};window.YP=YP;
+let last=0,ready=false;const YP={auto:true,frame,start,P,I,voiceDbg(reset){const o=[];for(const[id,v]of PJ.voice){if(reset){v.heard=false;v.quiet=0;v.an={getFloatTimeDomainData(b){b.fill(0)},disconnect(){}}}o.push({heard:v.heard,viaEl:v.viaEl,quiet:v.quiet,muted:v.el.muted,paused:v.el.paused})}return o},setBots,get NOBOT(){return NOBOT},MM,mmPing,GPD,get pad(){return pad},get B(){return B},NET,get ents(){return ents},get LV(){return LV},get state(){return state},explode,fire,get ready(){return ready},get sN(){return sN},get RB(){return RB},get DR(){return DR},get FLY(){return FLY},get FALL(){return FALL},navMs(){const t=performance.now();buildNav();return performance.now()-t}};window.YP=YP;
 function loop(t){requestAnimationFrame(loop);if(!YP.auto||!ready)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;frame(dt,t)}
 
 /* ---------- layout and input ---------- */
