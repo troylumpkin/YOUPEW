@@ -613,7 +613,7 @@ const P={name:'YOU',p:[0,0,0],v:[0,0,0],yaw:0,pitch:0,hp:100,alive:true,ground:t
 const BN=[['VIPER',[1.5,.3,.25],105],['GHOST',[1.4,1.4,1.4],128],['ROOK',[.3,.6,1.6],96],['JINX',[1.2,.4,1.5],142],['TANK',[1.6,.9,.2],88],['WRAITH',[.2,1.4,1.3],118],['ONYX',[.4,.4,.45],100]];
 let B=[],ents=[],parts=[],tracers=[],nades=[],debris=[],lights=[],timeLeft=ROUND,trauma=0,dmgA=0,flashA=0,hitA=0,dirA=0,dirAng=0,msgT=0,killer=null,gT=0;
 const I={mx:0,my:0,lx:0,ly:0,fire:false,aim:false,aimT:false,jump:0,slide:0,crouch:false};
-const K={};let mdx=0,mdy=0,locked=false;
+const K={};let mdx=0,mdy=0,locked=false,noLock=false;
 const eyeOf=e=>[e.p[0],e.p[1]+(e===P?P.eye:1.55-.5*e.cr-1.12*(e.pr||0)),e.p[2]],chestOf=e=>[e.p[0],e.p[1]+(e===P?P.h*.6:1-.4*e.cr-.7*(e.pr||0)),e.p[2]];
 const shakeAdd=v=>{trauma=Math.min(1,trauma+v)};
 function feed(html){const f=$('feed'),d=document.createElement('div');d.innerHTML=html;f.appendChild(d);while(f.children.length>4)f.removeChild(f.firstChild);setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d)},4500)}
@@ -1463,7 +1463,7 @@ function frame(dt,t){
   padStep();gT+=dt;if(NOBOT&&state==='play')botsClear();trauma=Math.max(0,trauma-dt*1.7);if(state!=='play'){if(FBZ)FBZ.g.gain.value=0}
   netStep(dt);
   if(state==='play'){
-    updPlayer(dt);if(NET.on&&!NET.host){if(navT>0)navT-=dt}else if(USE_YUKA)yukaStep(dt);else for(const b of B)updBot(b,dt);medStep(dt);lootStep(dt);flyStep(dt);
+    edgeLook(dt);updPlayer(dt);if(NET.on&&!NET.host){if(navT>0)navT-=dt}else if(USE_YUKA)yukaStep(dt);else for(const b of B)updBot(b,dt);medStep(dt);lootStep(dt);flyStep(dt);
     for(const o of LV.objs)if(o.k==='barrel'){if(!o.dead&&o.fuse>=0){o.fuse-=dt;if(o.fuse<=0){if(NET.on)netEv(['x',LV.objs.indexOf(o)]);o.dead=true;o.sol[0].dead=true;o.resp=28;LV.dirty=true;navT=.6;chunk(o.c,T.BSIDE,[1,1,1],5,8,.2);explode([o.x,.3,o.z],o.owner);o.owner=null}}else if(o.dead){o.resp-=dt;if(o.resp<=0&&dist(o.c,P.p)>7){o.dead=false;o.sol[0].dead=false;o.fuse=-1;LV.dirty=true;navT=.6}}}
     for(let i=nades.length-1;i>=0;i--){const n=nades[i];if(!n.ann){n.ann=1;if(NET.on&&(n.owner===P||NET.host))netEv(['g',r2(n.p[0]),r2(n.p[1]),r2(n.p[2]),r2(n.v[0]),r2(n.v[1]),r2(n.v[2]),r2(n.t),idOf(n.owner)])}n.t-=dt;n.r+=dt*9;n.v[1]-=18*dt;
       for(let k=0;k<3;k++){n.p[k]+=n.v[k]*dt;if(hitS(n.p[0],n.p[1]-.08,n.p[2],.08,.16)){n.p[k]-=n.v[k]*dt;if(Math.abs(n.v[k])>1.5)sndAt('bounce',n.p,1.5);n.v[k]*=-.38;n.v[(k+1)%3]*=.78;n.v[(k+2)%3]*=.78}}
@@ -1491,9 +1491,15 @@ addEventListener('resize',resize);resize();
 function setTouch(v){if(touch===v)return;touch=v;phone.classList.toggle('touch',v);help()}
 function help(){$('help').textContent=GPD.gp?'CONTROLLER CONNECTED · left stick moves, click it to sprint · right stick looks · R2/RT fire · L2/LT aim · ✕/A jump · ○/B slide, tap to crouch, hold to lie down · □/X open a case, take a gun, or reload · △/Y switch guns · R1/RB frag · L1/LB fly the drone · touching the screen brings the touch controls back':touch?'Left thumb moves, push it far up to sprint · tap the right stick to jump · SLIDE: tap to crouch, hold to lie down · right thumb looks · drag FIRE to aim while shooting · tap a glowing case to open it · tap a gun on the ground to take it · tap the gun icons to switch · white medkits heal · yellow-banded boxes are ammo':'WASD move · mouse look · click fire · hold right-click to aim (or tap it, or press E) · space jump · shift run · C slide · G frag · X open a case or take a gun · 1 2 Q switch guns · V fly the drone · white medkits heal · yellow-banded boxes are ammo';
   $('hapi').textContent=(canVib?'Haptics on':'Haptics: no vibration in this browser')+' · Sound clips loaded: '+sndN+' of '+SND_TOTAL+' · Enemy AI: '+(typeof YUKA!=='undefined'?'Yuka':'built-in');
-  $('hint').textContent=locked?'':'click the view to lock the mouse · arrow keys also turn'}
+  $('hint').textContent=locked?'':noLock?'move the mouse to look · rest it at an edge to keep turning · arrow keys also turn':'click the view to lock the mouse · arrow keys also turn'}
 phone.classList.toggle('touch',touch);help();
 const view=$('view');let vId=null,vx=0,vy=0,aimAt=0;
+// noLock: this page is not allowed to capture the mouse, so the view follows the free cursor and keeps turning while it rests near an edge
+const hov={x:0,y:0,in:false};
+function lockFail(){if(locked||noLock)return;noLock=true;help()}
+function edgeLook(dt){if(!noLock||locked||touch||pad||!hov.in||state!=='play')return;const nx=hov.x/phone.offsetWidth*2-1,ny=hov.y/phone.offsetHeight*2-1,k=v=>Math.abs(v)>.8?Math.sign(v)*Math.min(1,(Math.abs(v)-.8)/.17):0;mdx+=k(nx)*1000*dt;mdy+=k(ny)*420*dt}
+document.addEventListener('pointerlockerror',lockFail);
+view.addEventListener('pointerleave',()=>{hov.in=false});
 function togAim(){I.aimT=!I.aimT;$('bA').classList.toggle('tg',I.aimT)}
 function mBtn(e){const f=!!(e.buttons&1),a=!!(e.buttons&2),n=performance.now();if(a&&!I.aim)aimAt=n;if(!a&&I.aim&&n-aimAt<220)togAim();I.fire=f;I.aim=a}
 addEventListener('keydown',e=>{K[e.code]=1;if(state!=='play'){if(e.code==='Enter')start();return}
@@ -1501,15 +1507,15 @@ addEventListener('keydown',e=>{K[e.code]=1;if(state!=='play'){if(e.code==='Enter
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{K[e.code]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;I.fire=I.aim=false});
-document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===view;help()});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===view;if(locked)noLock=false;help()});
 addEventListener('wheel',e=>{if(state==='play')swap((P.w+(e.deltaY>0?1:3))%4)},{passive:true});
 view.addEventListener('contextmenu',e=>e.preventDefault());
 view.addEventListener('pointerdown',e=>{if(state!=='play')return;e.preventDefault();
   if(e.pointerType==='touch'){setTouch(true);if(vId===null){vId=e.pointerId;vx=e.clientX;vy=e.clientY;try{view.setPointerCapture(vId)}catch(_){}}return}
   setTouch(false);ainit();mBtn(e);
-  if(!locked){try{const r=view.requestPointerLock&&view.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(_){}}});
+  if(!locked&&!noLock){try{const r=view.requestPointerLock&&view.requestPointerLock();if(r&&r.catch)r.catch(lockFail)}catch(_){lockFail()}setTimeout(()=>{if(!locked&&state==='play'&&!touch)lockFail()},600)}});
 view.addEventListener('pointermove',e=>{if(e.pointerType==='touch'){if(e.pointerId===vId){const d=dl(e.clientX-vx,e.clientY-vy);mdx+=d[0]*2.4;mdy+=d[1]*2.4;vx=e.clientX;vy=e.clientY}return}
-  if(state!=='play')return;mBtn(e);if(locked||e.buttons){mdx+=e.movementX||0;mdy+=e.movementY||0}});
+  if(state!=='play')return;mBtn(e);const q=pl(e);hov.x=q[0];hov.y=q[1];hov.in=true;if(locked||e.buttons||noLock){mdx+=e.movementX||0;mdy+=e.movementY||0}});
 const vUp=e=>{if(e.pointerType==='touch'){if(e.pointerId===vId)vId=null;return}if(e.type==='pointercancel'){I.fire=I.aim=false;return}mBtn(e)};
 view.addEventListener('pointerup',vUp);view.addEventListener('pointercancel',vUp);
 function stick(zone,base,cb,dbl,tap,far){let id=null,ox=0,oy=0,tD=0,tU=-1e9,mxd=0;const knob=base.querySelector('i');
