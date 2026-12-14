@@ -113,7 +113,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #res tr.me td{color:var(--acc)}
 .chips div{display:flex;gap:calc(var(--u)*2);align-items:baseline;padding:calc(var(--u)*1.3) 0;border-top:1px solid var(--line)}
 .chips span{flex:0 0 calc(var(--u)*21);color:var(--dim);font-size:calc(var(--u)*2.4)}
-#mprow[hidden]{display:none}#inv,#vbtn{background:none;color:inherit;font:inherit;border:calc(var(--u)*.5) solid var(--ink);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.5);margin-right:calc(var(--u)*1.5)}
+#mprow[hidden]{display:none}#invb,#vbtn{background:none;color:inherit;font:inherit;border:calc(var(--u)*.5) solid var(--ink);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.5);margin-right:calc(var(--u)*1.5)}
 #reroll{margin-left:auto;background:none;border:calc(var(--u)*.5) solid var(--ink);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.5)}
 #play{display:block;width:100%;margin:calc(var(--u)*4) 0 calc(var(--u)*3);padding:calc(var(--u)*3.2);background:var(--acc);border:0;color:#140700;font-size:calc(var(--u)*5.6);font-weight:700;box-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #000}
 #play:active{transform:translate(calc(var(--u)*.5),calc(var(--u)*.5))}
@@ -165,7 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div><span>MODE</span>Single player · 7 bots · first to 10</div>
       <div><span>LAYOUT</span><em id="seed"></em><button id="reroll">REROLL</button></div>
       <div><span>ONLINE</span><em id="mp">Single player</em></div>
-      <div id="mprow" hidden><span>FRIENDS</span><button id="inv" type="button">INVITE LINK</button><button id="vbtn" type="button">VOICE: OFF</button></div>
+      <div id="mprow" hidden><span>FRIENDS</span><button id="invb" type="button">INVITE LINK</button><button id="vbtn" type="button">VOICE: OFF</button></div>
     </div>
     <button id="play" disabled>LOADING</button>
     <div id="help"></div>
@@ -1384,13 +1384,13 @@ function pjStart(){const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code=(locatio
   return{peers(){if(PJ.dirty){PJ.snap=[{peer:PJ.me,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:PJ.mine,updatedAt:Date.now()},...PJ.others.values()];PJ.dirty=false}return PJ.snap},
     presence(o){PJ.mine=o;PJ.dirty=true;const m={t:'p',o};for(const c of PJ.conns.values())if(c.open)try{c.send(m)}catch(e){}return Promise.resolve()},connected(){return PJ.ok&&!!PJ.me},onConnection(f){return()=>{}}}}
 function loadJS(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
-async function invite(){const url=location.href,b=$('inv');try{if(navigator.share){await navigator.share({title:'YouPew',text:'Join my match',url});return}}catch(e){}
+async function invite(){const url=location.href,b=$('invb');try{if(navigator.share){await navigator.share({title:'YouPew',text:'Join my match',url});return}}catch(e){}
   try{await navigator.clipboard.writeText(url);if(b){b.textContent='LINK COPIED';setTimeout(()=>{b.textContent='INVITE LINK'},1600)}}catch(e){if(b)b.textContent=url}}
 (async()=>{try{
   if(window.claude&&window.claude.use){mpNote('Connecting…');const r=await window.claude.use('room');if(!r){mpNote('Not available for this viewer');return}NET.room=r;r.onConnection(c=>{NET.conn=c},e=>{NET.room=null;mpNote('Not available for this viewer')});return}
   const local=location.protocol==='file:'||/^(localhost|127\.|\[::1\])/.test(location.hostname);
   if(!window.Peer){if(local){mpNote('Single player');return}mpNote('Connecting…');await loadJS('https://cdn.jsdelivr.net/npm/peerjs@1/dist/peerjs.min.js')}
-  if(!window.Peer){mpNote('Single player');return}NET.room=pjStart();$('mprow').hidden=false;$('inv').addEventListener('click',invite);$('vbtn').addEventListener('click',voiceToggle);$('bV').addEventListener('click',voiceToggle);voiceUI()
+  if(!window.Peer){mpNote('Single player');return}NET.room=pjStart();$('mprow').hidden=false;$('invb').addEventListener('click',invite);$('vbtn').addEventListener('click',voiceToggle);$('bV').addEventListener('click',voiceToggle);voiceUI()
 }catch(e){mpNote('Single player (could not reach the match service)')}})();
 
 /* ---------- main loop ---------- */
