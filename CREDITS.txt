@@ -58,6 +58,15 @@ RADIO CALL-OUTS (k1-k6, start, dead, win, lose .wav)
   with recorded walkie-talkie static before and after. Suppressed gunshots are the library recordings, filtered.
   If a clip has not loaded the game stays silent for that sound instead of faking it.
 
+ZOMBIE HUNTER MODE (licences checked on the source pages on 14 December 2026, all CC0)
+  Zombies Sound Pack, artisticdude   /content/zombies-sound-pack
+    zombie groans, attack snarls, pain and death sounds
+  Zombie noises and moans, ianzazz   /content/zombie-noises-and-moans
+    long distant moans
+  Insistent: background loop, yd   /content/insistent-background-loop
+    the music (zmusic.mp3, converted from the original Ogg file)
+  Board hammering and breaking reuse the wood hit and wood break clips already listed above.
+
 ENEMY AI - Yuka 0.7.8, a JavaScript game-AI library by the Yuka authors, MIT licence  https://mugen87.github.io/yuka/
   Shipped unmodified as yuka.min.js (the licence text is at the top of that file).
   Used for: the navigation graph and A* route finding, steering along routes and keeping apart,
