@@ -79,6 +79,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #hint{position:absolute;left:0;right:0;bottom:calc(var(--u)*3);text-align:center;font-size:calc(var(--u)*2.5);color:var(--ink)}
 #ctl{position:absolute;inset:0;display:none;pointer-events:none}
 .touch.play #ctl{display:block}
+.pad.play #ctl{display:none}.pad #hint{display:none}
 .touch #hint{display:none}
 #lz,#rz{position:absolute;bottom:0;pointer-events:auto}
 #lz{left:0;width:44%;height:calc(var(--u)*70)}
@@ -584,7 +585,10 @@ function yell(b,death){const[d,p]=panOf(b.p),v=(death?1.2:.8)/(1+d*.09);smp(deat
 
 /* ---------- haptics ---------- */
 const canVib=typeof navigator.vibrate==='function';let hapLast=0;
-function hap(p){try{if(canVib)navigator.vibrate(p);else if(touch){const n=performance.now();if(n-hapLast>70){hapLast=n;$('ios').click()}}}catch(e){}}
+// GPD: what the game controller is asking for this frame; pad: the controller was the last thing used (touching the screen hands control back)
+const GPD={mx:0,my:0,lx:0,ly:0,sprint:false,b:[],gp:null};let pad=false;
+function hap(p){try{if(pad){const va=GPD.gp&&GPD.gp.vibrationActuator,n=performance.now();if(va&&va.playEffect&&n-hapLast>60){hapLast=n;const d=Array.isArray(p)?p.reduce((a,b)=>a+b,0):+p||0,m=clamp(d/90,.25,1),r=va.playEffect('dual-rumble',{startDelay:0,duration:clamp(d*1.6,40,320),weakMagnitude:m,strongMagnitude:m*.8});if(r&&r.catch)r.catch(()=>{})}return}
+  if(canVib)navigator.vibrate(p);else if(touch){const n=performance.now();if(n-hapLast>70){hapLast=n;$('ios').click()}}}catch(e){}}
 
 /* ---------- game state ---------- */
 const LIMIT=10,ROUND=180;
@@ -684,9 +688,9 @@ function throwNade(){if(!P.alive||P.nades<=0||P.nadeT>0||state!=='play')return;P
 function fire(){const w=WPN[P.w];if(P.reloadT>0||P.fireT>0||P.swapT>0)return;
   if(P.ammo[P.w]<=0){reload();return}
   P.ammo[P.w]--;NET.sc++;P.fireT=w.rate;P.kick=Math.min(1.6,P.kick+w.kick);P.flashT=.055;P.idle=0;if(P.w%4===1){P.pumpT=.45;SND.pump()}
-  P.pitch=clamp(P.pitch+.011*w.kick*(touch?.5:1),-1.45,1.45);P.yaw+=(Math.random()-.5)*.008*w.kick;
+  P.pitch=clamp(P.pitch+.011*w.kick*(touch||pad?.5:1),-1.45,1.45);P.yaw+=(Math.random()-.5)*.008*w.kick;
   const o=eyeOf(P),b=basis(P.yaw,P.pitch,0);let f=b.f;const spr=lerp(w.spr,w.ads,P.adsT)*(1+P.mv*.8+(P.ground?0:1.5));
-  if(touch){let bd=P.w%4===3&&P.adsT>.8?.9998:.9935,bf=null;for(const t of HT){if(!t.alive)continue;const c=[t.p[0],t.p[1]+1.15-.45*t.cr,t.p[2]],dx=c[0]-o[0],dy=c[1]-o[1],dz=c[2]-o[2],l=Math.hypot(dx,dy,dz),dt=(dx*f[0]+dy*f[1]+dz*f[2])/l;if(dt>bd&&los(o,c)){bd=dt;bf=[dx/l,dy/l,dz/l]}}if(bf)f=bf}
+  if(touch||pad){let bd=P.w%4===3&&P.adsT>.8?.9998:.9935,bf=null;for(const t of HT){if(!t.alive)continue;const c=[t.p[0],t.p[1]+1.15-.45*t.cr,t.p[2]],dx=c[0]-o[0],dy=c[1]-o[1],dz=c[2]-o[2],l=Math.hypot(dx,dy,dz),dt=(dx*f[0]+dy*f[1]+dz*f[2])/l;if(dt>bd&&los(o,c)){bd=dt;bf=[dx/l,dy/l,dz/l]}}if(bf)f=bf}
   const hipK=1-P.adsT,mzl=[o[0]+f[0]*.8+b.r[0]*(.1+GOFF*1.6)*hipK-b.u[0]*.12,o[1]+f[1]*.8-b.u[1]*.12,o[2]+f[2]*.8+b.r[2]*(.1+GOFF*1.6)*hipK-b.u[2]*.12];
   light(mzl,[1.5,1.05,.5],P.w%4===1?13:10,.07);
   for(let i=0;i<w.pel;i++){
@@ -707,18 +711,18 @@ function fire(){const w=WPN[P.w];if(P.reloadT>0||P.fireT>0||P.swapT>0)return;
 function updPlayer(dt){
   if(DR&&P.alive){droneStep(dt);return}
   const sens=.0026*(P.adsT>.5?(P.w%4===3?.15:.62):1);P.yaw-=mdx*sens;P.pitch-=mdy*sens;mdx=mdy=0;
-  const lx=I.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8,ly=I.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.6,ar=P.adsT>.5?(P.w%4===3?.16:.5):1;
+  const lx=I.lx+GPD.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8,ly=I.ly+GPD.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.6,ar=P.adsT>.5?(P.w%4===3?.16:.5):1;
   P.yaw-=lx*Math.abs(lx)*3.41*ar*dt;P.pitch=clamp(P.pitch-ly*Math.abs(ly)*2.2*ar*dt,-1.45,1.45);P.sway=lerp(P.sway,clamp(-lx*2,-1,1),1-Math.exp(-8*dt));
   if(!P.alive){P.respT-=dt;msg(`DOWN${killer?'<small>taken out by '+killer+'</small>':''}<small>back in ${Math.max(0,P.respT).toFixed(1)}</small>`,.2);if(P.respT<=0)spawnP();return}
   if(P.mant){const M=P.mant;M.t+=dt;const k=Math.min(1,M.t/M.d),up=Math.min(1,k/.62),fw=clamp((k-.42)/.58,0,1),eu=up*up*(3-2*up),ef=fw*fw*(3-2*fw);
     P.p[0]=lerp(M.a[0],M.b[0],ef);P.p[2]=lerp(M.a[2],M.b[2],ef);P.p[1]=lerp(M.a[1],M.b[1],eu);P.v=[0,0,0];P.ground=false;P.h=lerp(P.h,1.25,1-Math.exp(-12*dt));P.eye=P.h-.15;P.adsT=Math.max(0,P.adsT-dt*7);P.mv=0;
     P.fireT-=dt;P.swapT-=dt;P.nadeT-=dt;P.flashT-=dt;P.kick=Math.max(0,P.kick-dt*7);I.jump=0;I.slide=0;
     if(k>=1){P.mant=null;P.ground=true;P.dipV-=1.4;SND.step(.7);smp('cloth2',.5,0)}return}
-  let mx=I.mx+((K.KeyD?1:0)-(K.KeyA?1:0)),mz=-I.my+((K.KeyW?1:0)-(K.KeyS?1:0));const il=Math.hypot(mx,mz);if(il>1){mx/=il;mz/=il}
+  let mx=I.mx+GPD.mx+((K.KeyD?1:0)-(K.KeyA?1:0)),mz=-I.my-GPD.my+((K.KeyW?1:0)-(K.KeyS?1:0));const il=Math.hypot(mx,mz);if(il>1){mx/=il;mz/=il}
   if(slHeld&&!slUsed&&performance.now()-slT>460){slUsed=true;P.st=P.st===2?0:2;hap([10,30,10]);smp('cloth1',.6,0)}
   if(P.st&&I.jump){I.jump=0;P.st=0;smp('cloth3',.5,0)}
   const ads=I.aim||I.aimT,sliding=P.slideT>0,prone=!sliding&&P.st===2&&P.ground,crouch=!sliding&&!prone&&(P.st===1||K.KeyC||K.ControlLeft);
-  const run=(K.ShiftLeft||K.ShiftRight||(touch&&I.sprint))&&mz>.3&&!ads&&!crouch;if(run&&P.st)P.st=0;
+  const run=(K.ShiftLeft||K.ShiftRight||(touch&&I.sprint)||GPD.sprint)&&mz>.3&&!ads&&!crouch;if(run&&P.st)P.st=0;
   if(run)P.runT=(P.runT||0)+dt;else{if(P.runT>1.5&&gT>pantT){smp('pant',.75,0);pantT=gT+5}P.runT=0}
   if(P.slideT>0)P.wasSl=1;else if(P.wasSl){P.wasSl=0;if(gT>pantT){smp('pant',.6,0);pantT=gT+5}}
   P.adsT=clamp(P.adsT+(ads&&P.reloadT<=0?1:-1)*dt*7,0,1);
@@ -1060,11 +1064,11 @@ function lootStep(dt){let hd=1e9,hc=null;
       else if(k.k==='h'){if(P.hp>=100)continue;P.hp=Math.min(100,P.hp+40);SND.med(.9,0);msg('+40 HEALTH',1);hap([20,40,20])}
       else if(k.k==='g'){if(P.nades>=4)continue;P.nades++;smp('belt2',.8,0);smp('clip2',.7,0,1,.08);msg('+ FRAG',.9);hap(15);hudC.am=null}
       else if(k.k==='u'){P.uavT=15;smp('blip',.8,0,1.25);smp('blip',.8,0,1.6,.14);smp('static',.35,0,1,.05);msg('UAV ONLINE<small>everyone shows on your map for 15 seconds</small>',2.2);hap([20,30,20,30,60])}
-      else{if(P.drones>=2)continue;P.drones++;smp('belt2',.8,0);smp('blip',.7,0,1,.1);msg('FPV DRONE<small>'+(touch?'tap the drone icon to fly it':'press V to fly it')+'</small>',2);hap([20,30,20])}
+      else{if(P.drones>=2)continue;P.drones++;smp('belt2',.8,0);smp('blip',.7,0,1,.1);msg('FPV DRONE<small>'+(pad?'press L1 / LB to fly it':touch?'tap the drone icon to fly it':'press V to fly it')+'</small>',2);hap([20,30,20])}
       hudC.inv=null;LV.picks.splice(i,1)}}
   if((coinT-=dt)<=0)coinC=0;
   actT=nearAct();let tx='';if(actT)tx=actT.sol?'OPEN CASE':(P.slots[1-P.si]<0||P.slots.includes(actT.w)?'TAKE '+WPN[actT.w].name:'SWAP '+WPN[P.w].name+' → '+WPN[actT.w].name);
-  if(tx&&!touch)tx+='  [X]';if(tx!==actTx){actTx=tx;const a=$('act');a.textContent=tx;a.style.display=tx?'block':'none'}}
+  if(tx&&(pad||!touch))tx+=pad?'  [□ / X]':'  [X]';if(tx!==actTx){actTx=tx;const a=$('act');a.textContent=tx;a.style.display=tx?'block':'none'}}
 /* ---------- in the air: cargo drones carrying crates, and the enemies' attack drones ---------- */
 let FLY=[],FALL=[],FBZ=null,cargoT=0;
 function botDrop(t){const g=t.guns||[0],at=()=>[t.p[0],t.p[1]+1,t.p[2]];for(const w of g)LV.picks.push({k:'w',w:[0,1,3][w]+4*(Math.random()*3|0),p:at(),v:[rnd(-1.7,1.7),rnd(2.5,4),rnd(-1.7,1.7)],t:0,r:Math.random()*6});
@@ -1134,8 +1138,8 @@ function droneOff(){DR=null;droneSnd(false);phone.classList.remove('fpv','lost')
 function droneStep(dt){const d=DR;I.jump&&(d.v[1]+=5);I.slide&&(d.v[1]-=5);I.jump=0;I.slide=0;
   if(d.out>0){mdx=mdy=0;if((d.out-=dt)<=0)droneOff();return}
   d.age+=dt;d.t-=dt;const sens=.0026;d.yaw-=mdx*sens;d.pitch-=mdy*sens;mdx=mdy=0;
-  const lx=I.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8,ly=I.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.6;d.yaw-=lx*Math.abs(lx)*3.41*dt;d.pitch=clamp(d.pitch-ly*Math.abs(ly)*2.2*dt,-1.35,1.35);
-  let mx=I.mx+((K.KeyD?1:0)-(K.KeyA?1:0)),mz=-I.my+((K.KeyW?1:0)-(K.KeyS?1:0));const b=basis(d.yaw,d.pitch,0);
+  const lx=I.lx+GPD.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8,ly=I.ly+GPD.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.6;d.yaw-=lx*Math.abs(lx)*3.41*dt;d.pitch=clamp(d.pitch-ly*Math.abs(ly)*2.2*dt,-1.35,1.35);
+  let mx=I.mx+GPD.mx+((K.KeyD?1:0)-(K.KeyA?1:0)),mz=-I.my-GPD.my+((K.KeyW?1:0)-(K.KeyS?1:0));const b=basis(d.yaw,d.pitch,0);
   for(let a=0;a<3;a++)d.v[a]+=(b.f[a]*mz*26+b.r[a]*mx*18)*dt;const dr=Math.exp(-2.1*dt);d.v[0]*=dr;d.v[1]*=dr;d.v[2]*=dr;d.roll=lerp(d.roll,-mx*.35-lx*.25,1-Math.exp(-6*dt));
   const sp=Math.hypot(d.v[0],d.v[1],d.v[2]);let hit=false;
   for(let a=0;a<3;a++){d.p[a]+=d.v[a]*dt;if(hitS(d.p[0],d.p[1]-.12,d.p[2],.2,.24)){d.p[a]-=d.v[a]*dt;d.v[a]*=-.2;hit=true}}
@@ -1302,7 +1306,7 @@ function hud(dt){
   const hp=Math.max(0,Math.ceil(P.hp));if(hudC.hp!==hp){hudC.hp=hp;$('hpb').style.width=hp+'%';$('hpb').style.background=hp>50?'var(--ok)':hp>25?'#ffc233':'var(--bad)';$('hpt').textContent=hp}
   const w=WPN[P.w];setT('ammo','am',`<b>${P.reloadT>0?'--':P.ammo[P.w]}</b>/${P.res[P.w%4]}<br><i>${w.name} · FRAG ${P.nades} · <u style="color:#ffd24a;text-decoration:none">◉ ${P.coins}</u></i>`);
   const iv=P.slots.join()+'/'+P.si+'/'+P.drones;if(hudC.cn!==P.coins){hudC.cn=P.coins;hudC.am=null}if(hudC.inv!==iv){hudC.inv=iv;$('inv').innerHTML=P.slots.map((q,i)=>`<button class="sl${i===P.si?' cur':''}" data-s="${i}">${q<0?'':WICON[q%4]}<em>${q<0?'EMPTY':WPN[q].name}</em></button>`).join('')+(P.drones>0?`<button class="sl dr" data-s="d">${DICON}<em>DRONE${P.drones>1?' ×'+P.drones:''}</em></button>`:'')+''}
-  if(DR)setT('fpvt','fp',`BAT ${Math.max(0,Math.ceil(DR.t/22*100))}% · ALT ${DR.p[1].toFixed(1)}M · SPD ${Math.hypot(DR.v[0],DR.v[1],DR.v[2]).toFixed(0)}<br>${touch?'FIRE':'CLICK'} TO DETONATE`);
+  if(DR)setT('fpvt','fp',`BAT ${Math.max(0,Math.ceil(DR.t/22*100))}% · ALT ${DR.p[1].toFixed(1)}M · SPD ${Math.hypot(DR.v[0],DR.v[1],DR.v[2]).toFixed(0)}<br>${pad?'R2 / RT':touch?'FIRE':'CLICK'} TO DETONATE`);
   dmgA=Math.max(0,dmgA-dt*.9);flashA=Math.max(0,flashA-dt*2.2);hitA=Math.max(0,hitA-dt*5);dirA=Math.max(0,dirA-dt*.9);
   const low=P.alive&&P.hp<35?.35+.25*Math.sin(performance.now()*.008):0;
   $('dmg').style.opacity=Math.max(dmgA,low).toFixed(2);$('flash').style.opacity=flashA.toFixed(2);$('hitm').style.opacity=hitA.toFixed(2);
@@ -1451,7 +1455,7 @@ setName(myName);$('gtb').addEventListener('click',askName);
 
 /* ---------- main loop ---------- */
 function frame(dt,t){
-  gT+=dt;trauma=Math.max(0,trauma-dt*1.7);if(state!=='play'){if(FBZ)FBZ.g.gain.value=0}
+  padStep();gT+=dt;trauma=Math.max(0,trauma-dt*1.7);if(state!=='play'){if(FBZ)FBZ.g.gain.value=0}
   netStep(dt);
   if(state==='play'){
     updPlayer(dt);if(NET.on&&!NET.host){if(navT>0)navT-=dt}else if(USE_YUKA)yukaStep(dt);else for(const b of B)updBot(b,dt);medStep(dt);lootStep(dt);flyStep(dt);
@@ -1470,7 +1474,7 @@ function frame(dt,t){
   for(let i=debris.length-1;i>=0;i--){const d=debris[i];d.life-=dt;if(d.life<=0){debris.splice(i,1);continue}d.v[1]-=18*dt;d.r+=dt*d.rs;d.p[0]+=d.v[0]*dt;d.p[1]+=d.v[1]*dt;d.p[2]+=d.v[2]*dt;const fl=Math.max(d.h[1],.02);if(d.p[1]<fl){d.p[1]=fl;if(d.tink&&d.v[1]<-1){d.tink=0}d.v[1]*=-.35;d.v[0]*=.55;d.v[2]*=.55;d.rs*=.4}}
   render(t);if(state==='play'){hud(dt);mmDraw(dt)}netTags();voiceStep();
 }
-let last=0,ready=false;const YP={auto:true,frame,start,P,I,MM,mmPing,get B(){return B},NET,get ents(){return ents},get LV(){return LV},get state(){return state},explode,fire,get ready(){return ready},get sN(){return sN},get RB(){return RB},get DR(){return DR},get FLY(){return FLY},get FALL(){return FALL},navMs(){const t=performance.now();buildNav();return performance.now()-t}};window.YP=YP;
+let last=0,ready=false;const YP={auto:true,frame,start,P,I,MM,mmPing,GPD,get pad(){return pad},get B(){return B},NET,get ents(){return ents},get LV(){return LV},get state(){return state},explode,fire,get ready(){return ready},get sN(){return sN},get RB(){return RB},get DR(){return DR},get FLY(){return FLY},get FALL(){return FALL},navMs(){const t=performance.now();buildNav();return performance.now()-t}};window.YP=YP;
 function loop(t){requestAnimationFrame(loop);if(!YP.auto||!ready)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;frame(dt,t)}
 
 /* ---------- layout and input ---------- */
@@ -1480,7 +1484,7 @@ function resize(){const iw=innerWidth,ih=innerHeight;ROT=matchMedia('(pointer:co
   const k=Math.max(1,Math.round(h/250));cv.width=Math.ceil(w/k);cv.height=Math.ceil(h/k)}
 addEventListener('resize',resize);resize();
 function setTouch(v){if(touch===v)return;touch=v;phone.classList.toggle('touch',v);help()}
-function help(){$('help').textContent=touch?'Left thumb moves, push it far up to sprint · tap the right stick to jump · SLIDE: tap to crouch, hold to lie down · right thumb looks · drag FIRE to aim while shooting · tap a glowing case to open it · tap a gun on the ground to take it · tap the gun icons to switch · white medkits heal · yellow-banded boxes are ammo':'WASD move · mouse look · click fire · hold right-click to aim (or tap it, or press E) · space jump · shift run · C slide · G frag · X open a case or take a gun · 1 2 Q switch guns · V fly the drone · white medkits heal · yellow-banded boxes are ammo';
+function help(){$('help').textContent=GPD.gp?'CONTROLLER CONNECTED · left stick moves, click it to sprint · right stick looks · R2/RT fire · L2/LT aim · ✕/A jump · ○/B slide, tap to crouch, hold to lie down · □/X open a case, take a gun, or reload · △/Y switch guns · R1/RB frag · L1/LB fly the drone · touching the screen brings the touch controls back':touch?'Left thumb moves, push it far up to sprint · tap the right stick to jump · SLIDE: tap to crouch, hold to lie down · right thumb looks · drag FIRE to aim while shooting · tap a glowing case to open it · tap a gun on the ground to take it · tap the gun icons to switch · white medkits heal · yellow-banded boxes are ammo':'WASD move · mouse look · click fire · hold right-click to aim (or tap it, or press E) · space jump · shift run · C slide · G frag · X open a case or take a gun · 1 2 Q switch guns · V fly the drone · white medkits heal · yellow-banded boxes are ammo';
   $('hapi').textContent=(canVib?'Haptics on':'Haptics: no vibration in this browser')+' · Sound clips loaded: '+sndN+' of '+SND_TOTAL+' · Enemy AI: '+(typeof YUKA!=='undefined'?'Yuka':'built-in');
   $('hint').textContent=locked?'':'click the view to lock the mouse · arrow keys also turn'}
 phone.classList.toggle('touch',touch);help();
@@ -1512,6 +1516,35 @@ function stick(zone,base,cb,dbl,tap,far){let id=null,ox=0,oy=0,tD=0,tU=-1e9,mxd=
 let sprD=false,sprF=false;const sprSet=()=>{const v=sprD||sprF;if(v!==I.sprint){I.sprint=v;$('lb').classList.toggle('spr',v);if(v)hap(12)}};
 stick($('lz'),$('lb'),(x,y)=>{I.mx=x;I.my=y},v=>{sprD=v;sprSet()},null,v=>{sprF=v;sprSet()});stick($('rz'),$('rb'),(x,y)=>{I.lx=x;I.ly=y},null,()=>{I.jump=1;hap(8)});
 let slT=0,slHeld=false,slUsed=false;
+/* ---------- game controller ----------
+   Bluetooth PlayStation and Xbox pads arrive through the browser's Gamepad API in the "standard" layout: sticks on axes 0-3,
+   buttons 0-3 = bottom/right/left/top face buttons, 4/5 shoulders, 6/7 triggers, 8/9 share/options, 10/11 stick clicks, 12-15 d-pad. */
+function setPad(v){if(pad===v)return;pad=v;phone.classList.toggle('pad',v);if(!v){GPD.mx=GPD.my=GPD.lx=GPD.ly=0;GPD.sprint=false;if(GPD.b[7])I.fire=false;if(GPD.b[6])I.aim=false;if(GPD.b[1]&&slHeld)slBtn(false);GPD.b=[]}actTx=null;hudC.fp=null}
+const padDz=v=>{const a=Math.abs(v);return a<.16?0:Math.sign(v)*Math.min(1,(a-.16)/.8)};
+function padStep(){let gp=null;try{const l=navigator.getGamepads?navigator.getGamepads():[];for(let i=0;i<l.length;i++){const g=l[i];if(g&&g.connected!==false&&g.buttons&&g.buttons.length>=10&&g.axes&&g.axes.length>=4&&(!gp||(g.mapping==='standard'&&gp.mapping!=='standard')))gp=g}}catch(e){}
+  if(!gp){if(GPD.gp){GPD.gp=null;setPad(false);help()}return}
+  if(!GPD.gp){GPD.gp=gp;help()}GPD.gp=gp;
+  const ax=gp.axes,mx=padDz(ax[0]),my=padDz(ax[1]),lx=padDz(ax[2]),ly=padDz(ax[3]),now=[];let any=Math.abs(mx)+Math.abs(my)+Math.abs(lx)+Math.abs(ly)>.4;
+  for(let i=0;i<16;i++){const b=gp.buttons[i];now[i]=!!b&&(b.pressed||b.value>.35);if(now[i])any=true}
+  if(any&&!pad){setPad(true);GPD.b=[]}
+  if(!pad)return;
+  const dn=i=>now[i]&&!GPD.b[i],up=i=>!now[i]&&GPD.b[i];
+  if(state!=='play'){GPD.mx=GPD.my=GPD.lx=GPD.ly=0;GPD.sprint=false;
+    if((dn(0)||dn(9))&&ready){ainit();if(AC&&AC.state==='running')start();else{$('play').textContent='TAP HERE ONCE TO START';if(AC&&AC.resume)try{AC.resume().then(()=>{if(AC.state==='running'&&state!=='play')start()}).catch(()=>{})}catch(e){}}}
+    GPD.b=now;return}
+  GPD.mx=mx;GPD.my=my;GPD.lx=lx;GPD.ly=ly;
+  if(dn(7))I.fire=true;if(up(7))I.fire=false;if(dn(6))I.aim=true;if(up(6))I.aim=false;
+  if(dn(0))I.jump=1;
+  if(DR){if(dn(1))I.slide=1}else{if(dn(1))slBtn(true);if(up(1))slBtn(false)}
+  if(dn(2)){if(actT&&!DR)interact();else reload()}
+  if(dn(3))setSlot(1-P.si);
+  if(dn(5))throwNade();
+  if(dn(4)||dn(12)){if(DR)droneBoom();else droneStart()}
+  if(dn(10))GPD.sprint=true;if(my>-.3)GPD.sprint=false;
+  if(dn(8)&&typeof PJ!=='undefined'&&PJ.active)voiceToggle();
+  GPD.b=now}
+addEventListener('gamepadconnected',()=>{});
+document.addEventListener('pointerdown',e=>{if(pad&&e.pointerType==='touch')setPad(false)},true);
 function slBtn(d){const n=performance.now();if(d){slT=n;slHeld=true;slUsed=false;if(Math.hypot(P.v[0],P.v[2])>4.5&&P.st===0){I.slide=1;slUsed=true}}else{if(slHeld&&!slUsed&&n-slT<420){P.st=P.st===0?1:P.st===1?0:1;hap(8);smp('cloth'+rv(4),.4,0)}slHeld=false}}
 function press(a,d){switch(a){case'fire':I.fire=d;break;case'aim':if(d)togAim();break;case'jump':if(d)I.jump=1;break;case'slide':slBtn(d);break;case'nade':if(d)throwNade();break}}
 document.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;let id=null,lx=0,ly=0;
