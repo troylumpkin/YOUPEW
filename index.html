@@ -1727,7 +1727,7 @@ for(const el of[$('credp'),$('cR')]){let id=null,ly=0;el.addEventListener('point
 // tapping the case or the gun itself in the world does the same as the prompt
 let tapS=null;document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')tapS={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId}},true);
 document.addEventListener('pointerup',e=>{const q=tapS;if(!q||e.pointerId!==q.id)return;tapS=null;if(state!=='play'||!actT||performance.now()-q.t>380||Math.hypot(e.clientX-q.x,e.clientY-q.y)>16)return;if(e.target.closest&&e.target.closest('.bt,.sl,#act,#ammo'))return;
-  const o=actT,v=proj(o.sol?[o.x,o.y+.4,o.z]:o.p);if(!v)return;const g=pl(e),px=(v[0]*.5+.5)*phone.offsetWidth,py=(.5-v[1]*.5)*phone.offsetHeight;if(Math.hypot(g[0]-px,g[1]-py)<phone.offsetHeight*.3)interact()},true);
+  const o=actT,v=proj(o.ax?[o.x,1.4,o.z]:o.sol?[o.x,o.y+.4,o.z]:o.p);if(!v)return;const g=pl(e),px=(v[0]*.5+.5)*phone.offsetWidth,py=(.5-v[1]*.5)*phone.offsetHeight;if(Math.hypot(g[0]-px,g[1]-py)<phone.offsetHeight*.3)interact()},true);
 function setSeed(s){seed=s>>>0;Z=null;LV=genLevel(seed,GM);LV.covers=[];B=[];ents=[P];parts=[];debris=[];$('seed').textContent='#'+('0000'+(seed&0xffff).toString(16).toUpperCase()).slice(-4)}
 $('reroll').addEventListener('click',()=>{ainit();SND.ui();hap(10);setSeed((Math.random()*0xffff|0)+1)});
 $('play').addEventListener('pointerdown',e=>{setTouch(e.pointerType==='touch')});
