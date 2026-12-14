@@ -1,0 +1,68 @@
+Container Clash - a YouPew example game
+Every texture and every sound effect below is taken from a free library. All are CC0 1.0 (public domain)
+unless a different licence is named. Source pages are on OpenGameArt.org; the licence shown on each page
+was re-checked on 13 December 2026. One item needs credit: the footsteps (CC-BY 3.0), credited below.
+
+TEXTURES (atlas.png)
+  Tiny Texture Pack 2, Screaming Brain Studios   /content/tiny-texture-pack-2
+    ground, walls, concrete, corrugated and plate metal, rust, wood, crate planks, gun wood,
+    fire and flash effects, blood, lamp glass, window glass
+  Tiny Texture Pack 3, Screaming Brain Studios   /content/tiny-texture-pack-3
+    camouflage, vests and masks, sandbags, ammo crates, barrels, gun metal, brass, fence lattice, tarpaulin,
+    tyres, cones, hazard stripes, signs, sky clouds, smoke
+  Drawn over them for this game: stencil lettering, stripes and symbols, door hardware, the skyline silhouette,
+  and the outline shapes of flashes, smoke and decals.
+
+GUNSHOTS (g_*.wav, and the distant shots inside sfx.wav)
+  The Free Firearm Sound Library, recorded by Ben Jaszczak, Brian Nelson, Kevin Heras and Matthew Nanney   /content/the-free-firearm-sound-library
+    rifle AR-15 (D_32P), pistol Walther PPQ (X_39P), shotgun Mossberg 12 gauge (N_30P near, N_26P distant),
+    sniper Tikka T3 .30-06 (W_29P near, W_24P distant), enemy AK-47 (C_28P near, C_31P distant).
+    Two takes of each. Each shot is the near recording layered with the same gun's mid-distance recording,
+    then mastered (saturation, bass lift, limiter) so it has body on small speakers. Nothing is synthesized.
+EXPLOSIONS (g_boom*.wav)   25 CC0 bang / firework SFX, rubberduck   /node/92774
+
+EVERYTHING ELSE YOU HEAR (sfx.wav, 89 clips)
+  Footsteps            Footsteps on different surfaces (boots on concrete), congusbongus, CC-BY 3.0   /content/footsteps-on-different-surfaces
+                       derived from footstep-concrete.wav by swuing, freesound.org/people/swuing/sounds/38873
+                       Licence: https://creativecommons.org/licenses/by/3.0/  Changes: converted to mono 24 kHz and level-matched.
+  Hit thuds            Punch, qubodup   /content/punch
+  Pain, effort, death  15 vocal male strain/hurt/pain/jump sounds, qubodup   /content/15-vocal-male-strainhurtpainjump-sounds
+  Kill coin            Plingy Coin, Fupi   /content/plingy-coin
+  Cloth, belt, clicks  50 RPG sound effects, Kenney (www.kenney.nl)   /content/50-rpg-sound-effects
+  Landing              Jump Landing Sound, MentalSanityOff   /content/jump-landing-sound
+                       Jump landing, Macro (sfx by Dan Knoflicek)   /content/jump-landing
+  Rifle magazine, cocking, sniper bolt, shotgun pump   Gun reload sounds, SpringySpringo   /content/gun-reload-sounds
+  Pistol magazine and slide   Handgun Reload Sound Effect, zer0_sol   /content/handgun-reload-sound-effect
+  Shotgun shells       Gun Reload Sound Effects, BMacZero (Brian MacIntosh)   /content/gun-reload-sound-effects
+  Brass casings, grenade bounce   Metal Impact Sounds, BMacZero   /content/metal-impact-sounds
+  Bullet impacts on metal, wood and concrete, glass and wood breaking, rubble
+                       75 CC0 breaking / falling / hit SFX, rubberduck   /content/75-cc0-breaking-falling-hit-sfx
+
+  Loot case opening    open chest / Secret room, Oiboo   /content/open-chest-sfx
+                       Hyper Ultra Fanfare, Zane Little Music   /content/hyper-ultra-fanfare
+  Enemy death screams  Grunts (male) death and pain, thebardofblasphemy   /content/grunts-male-death-and-pain
+  Low-health heartbeat Heartbeat sounds, bart   /content/heartbeat-sounds
+  Out-of-breath panting   Breathing tired, mikeask   /content/breathing-tired
+  Weapon pickup riff   Boss Battle 6 Metal, nene   /content/boss-battle-6-metal
+  Cargo and attack drone motor   Weird helicopter-like sound, RedBeats   /content/weird-helicopter-like-sound
+  Kill payout          Kenney coin handling (50 RPG sound effects) under a rising run of Plingy Coin
+                       Electricity game sound pack (kill confirmed), faxcorp   /content/electricity-game-sound-pack
+  Drone motor          Propeller cartoon loop, Mish7913   /content/propeller-cartoon-loop
+  Radio static on a kill   Misc/menu sci-fi sounds, Brandon Morris (offered as CC0 or OGA-BY 3.0; used as CC0)   /content/miscmenu-sci-fi-sounds
+  Wind ambience        Wind whoosh loop, SketchMan3   /content/wind-whoosh-loop
+  Bullet fly-by        Air whoosh, pyranostudios   /content/air-whoosh
+  Win jingle           Win jingle, Fupi   /content/win-jingle
+
+RADIO CALL-OUTS (k1-k6, start, dead, win, lose .wav)
+  Back by request. These are the one thing not from a library: a synthetic voice (flite) put through a radio filter,
+  with recorded walkie-talkie static before and after. Suppressed gunshots are the library recordings, filtered.
+  If a clip has not loaded the game stays silent for that sound instead of faking it.
+
+ENEMY AI - Yuka 0.7.8, a JavaScript game-AI library by the Yuka authors, MIT licence  https://mugen87.github.io/yuka/
+  Shipped unmodified as yuka.min.js (the licence text is at the top of that file).
+  Used for: the navigation graph and A* route finding, steering along routes and keeping apart,
+  field-of-view vision, memory of where targets were last seen, the goal-driven brain that chooses
+  between attacking, hunting, fetching a medkit and exploring, and fuzzy logic for choosing a gun by distance.
+  The goals themselves (cover, peeking, climbing, charging, dodging) are written for this game on top of it.
+
+CC0 licence text: https://creativecommons.org/publicdomain/zero/1.0/
