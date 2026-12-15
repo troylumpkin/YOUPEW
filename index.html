@@ -774,14 +774,14 @@ function fire(){const w=WPN[P.w];if(P.reloadT>0||P.fireT>0||P.swapT>0)return;
 function updPlayer(dt){
   if(DR&&P.alive){droneStep(dt);return}
   const sens=.0026*(P.adsT>.5?(P.w%4===3?.15:.62):1);P.yaw-=mdx*sens;P.pitch-=mdy*sens;mdx=mdy=0;
-  const lx=I.lx+GPD.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8,ly=I.ly+GPD.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.6,ar=P.adsT>.5?(P.w%4===3?.16:.5):1;
+  const sc=scoped(),lx=I.lx+(sc?I.mx*1.22:0)+GPD.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8,ly=I.ly+(sc?I.my*1.22:0)+GPD.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.6,ar=P.adsT>.5?(P.w%4===3?.16:.5):1;
   P.yaw-=lx*Math.abs(lx)*3.41*ar*dt;P.pitch=clamp(P.pitch-ly*Math.abs(ly)*2.2*ar*dt,-1.45,1.45);P.sway=lerp(P.sway,clamp(-lx*2,-1,1),1-Math.exp(-8*dt));
   if(!P.alive){if(Z){msg('DOWN<small>'+(zMates()?'you are back when this wave is cleared':'the house is lost')+'</small>',.2);return}P.respT-=dt;msg(`DOWN${killer?'<small>taken out by '+killer+'</small>':''}<small>back in ${Math.max(0,P.respT).toFixed(1)}</small>`,.2);if(P.respT<=0)spawnP();return}
   if(P.mant){const M=P.mant;M.t+=dt;const k=Math.min(1,M.t/M.d),up=Math.min(1,k/.62),fw=clamp((k-.42)/.58,0,1),eu=up*up*(3-2*up),ef=fw*fw*(3-2*fw);
     P.p[0]=lerp(M.a[0],M.b[0],ef);P.p[2]=lerp(M.a[2],M.b[2],ef);P.p[1]=lerp(M.a[1],M.b[1],eu);P.v=[0,0,0];P.ground=false;P.h=lerp(P.h,1.25,1-Math.exp(-12*dt));P.eye=P.h-.15;P.adsT=Math.max(0,P.adsT-dt*7);P.mv=0;
     P.fireT-=dt;P.swapT-=dt;P.nadeT-=dt;P.flashT-=dt;P.kick=Math.max(0,P.kick-dt*7);I.jump=0;I.slide=0;
     if(k>=1){P.mant=null;P.ground=true;P.dipV-=1.4;SND.step(.7);smp('cloth2',.5,0)}return}
-  let mx=I.mx+GPD.mx+((K.KeyD?1:0)-(K.KeyA?1:0)),mz=-I.my-GPD.my+((K.KeyW?1:0)-(K.KeyS?1:0));const il=Math.hypot(mx,mz);if(il>1){mx/=il;mz/=il}
+  const sm=scoped()?0:1;let mx=I.mx*sm+GPD.mx+((K.KeyD?1:0)-(K.KeyA?1:0)),mz=-I.my*sm-GPD.my+((K.KeyW?1:0)-(K.KeyS?1:0));const il=Math.hypot(mx,mz);if(il>1){mx/=il;mz/=il}
   if(slHeld&&!slUsed&&performance.now()-slT>460){slUsed=true;P.st=P.st===2?0:2;hap([10,30,10]);smp('cloth1',.6,0)}
   if(P.st&&I.jump){I.jump=0;P.st=0;smp('cloth3',.5,0)}
   const ads=I.aim||I.aimT,sliding=P.slideT>0,prone=!sliding&&P.st===2&&P.ground,crouch=!sliding&&!prone&&(P.st===1||K.KeyC||K.ControlLeft);
@@ -1807,7 +1807,9 @@ function stick(zone,base,cb,dbl,tap,far){let id=null,ox=0,oy=0,tD=0,tU=-1e9,mxd=
   zone.addEventListener('pointermove',mv);
   const up=e=>{if(e.pointerId!==id)return;id=null;if(tap&&performance.now()-tD<240&&mxd<U*2.2)tap();if(dbl){tU=performance.now();dbl(false)}if(far)far(false);knob.style.transform='';base.classList.remove('on');base.style.cssText='';cb(0,0)};
   zone.addEventListener('pointerup',up);zone.addEventListener('pointercancel',up)}
-const STK=1.5;let sprD=false,sprF=false;const sprSet=()=>{const v=sprD||sprF;if(v!==I.sprint){I.sprint=v;$('lb').classList.toggle('spr',v);if(v)hap(12)}};
+// looking down the sniper scope: the left stick aims instead of walking
+function scoped(){return P.alive&&P.adsT>.5&&P.w%4===3}
+const STK=1.5;let sprD=false,sprF=false;const sprSet=()=>{const v=(sprD||sprF)&&!scoped();if(v!==I.sprint){I.sprint=v;$('lb').classList.toggle('spr',v);if(v)hap(12)}};
 stick($('lz'),$('lb'),(x,y)=>{const d=Math.hypot(x,y)*STK,k=d>1?STK/d:STK;I.mx=x*k;I.my=y*k},v=>{sprD=v;sprSet()},null,v=>{sprF=v;sprSet()});stick($('rz'),$('rb'),(x,y)=>{const k=Math.sqrt(STK);I.lx=x*k;I.ly=y*k},null,()=>{I.jump=1;hap(8)});
 let slT=0,slHeld=false,slUsed=false;
 /* ---------- game controller ----------
