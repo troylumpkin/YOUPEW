@@ -75,3 +75,12 @@ ENEMY AI - Yuka 0.7.8, a JavaScript game-AI library by the Yuka authors, MIT lic
   The goals themselves (cover, peeking, climbing, charging, dodging) are written for this game on top of it.
 
 CC0 licence text: https://creativecommons.org/publicdomain/zero/1.0/
+
+LIBRARY MODELS (models.bin / models.png, baked from these packs; terms read on each pack's page, 14 Dec 2026)
+- Characters (soldiers, zombies): "Characters PSX" by Elbolilloduro, elbolilloduro.itch.io/characters-psx
+  Free for commercial and non-commercial projects, no attribution required; the pack itself may not be re-uploaded.
+- Guns (rifle, shotgun, pistol, SMG): "PSX-Weapons Assets [Free Pack]" by Kuptchi, kuptchi.itch.io
+  Free to use for anything without credit; not to be resold.
+- First-person arms: "PSX First Person Arms" by drillimpact (itch.io). CC0.
+- Cars: "PSX Style Cars" by GGBot (itch.io). CC0 1.0.
+- Street props (barriers, cones, dumpster, bins, bags): "PSX style urban stacked pack" by valsekamerplant (itch.io). CC0 as stated on its page.
