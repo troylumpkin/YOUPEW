@@ -1226,17 +1226,17 @@ const LOOK0={u:[1,1,1],v:[1,1,1],s:[1,1,1],h:0,w:1,pack:1},LOOKS={
   ONYX:{u:[.78,1.15,.68],v:[.9,1,.7],s:[.95,.75,.62],h:1,w:1.06,pack:1}};
 // a tapered tube between two points given in a model's own space (R, B place the model in the world): n sides, radius ra at a and rb at q,
 // ez squashes it (one number = front to back, or [across, front to back]), cap 1 closes the far end, 2 both ends
-/* ---------- library models: meshes baked from the asset packs (models.bin) drawn from their own texture sheet (models.png) ---------- */
+/* ---------- library models: meshes baked from the asset packs (models.json) drawn from their own texture sheet (models.png) ---------- */
 // a model is a set of rigid parts sharing vertices: every vertex belongs to one part and is stored relative to that part's joint, so a pose is one rotation + position per part
 const MDL={ok:false,m:{}},SMM=new Mesh(70000),DM=new Mesh(140000),GX=new Mesh(48000),CX=new Float32Array(16*12),MWp=new Float32Array(36000),MCp=new Float32Array(36000);
 function mdlLoad(){let img=null,dat=null;const done=()=>{if(!img||!dat||MDL.ok)return;try{
-    const dv=new DataView(dat),hl=dv.getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(dat,4,hl))),o0=4+hl;
-    for(const k in J.m){const q=J.m[k],nv=q.nv,nc=q.nc,pi=new Int16Array(dat,o0+q.p,nv*3),ni=new Int8Array(dat,o0+q.n,nv*3),ui=new Uint16Array(dat,o0+q.u,nc*2),p=new Float32Array(nv*3),n=new Float32Array(nv*3),u=new Float32Array(nc*2);
+    const J=dat.J,o0=0;
+    for(const k in J.m){const q=J.m[k],nv=q.nv,nc=q.nc,pi=new Int16Array(dat.b,o0+q.p,nv*3),ni=new Int8Array(dat.b,o0+q.n,nv*3),ui=new Uint16Array(dat.b,o0+q.u,nc*2),p=new Float32Array(nv*3),n=new Float32Array(nv*3),u=new Float32Array(nc*2);
       for(let i=0;i<nv*3;i++){p[i]=pi[i]*q.s;n[i]=ni[i]/127}for(let i=0;i<nc*2;i++)u[i]=ui[i]/65535;
-      q.b=new Uint8Array(dat,o0+q.b,nv);q.i=new Uint16Array(dat,o0+q.i,nc);q.p=p;q.n=n;q.u=u;for(const pt of q.parts)pt.l=Math.hypot(pt.d[0],pt.d[1],pt.d[2]);MDL.m[k]=q}
+      q.b=new Uint8Array(dat.b,o0+q.b,nv);q.i=new Uint16Array(dat.b,o0+q.i,nc);q.p=p;q.n=n;q.u=u;for(const pt of q.parts)pt.l=Math.hypot(pt.d[0],pt.d[1],pt.d[2]);MDL.m[k]=q}
     gl.bindTexture(gl.TEXTURE_2D,mtex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.bindTexture(gl.TEXTURE_2D,tex);
     gl.uniform2f(LOC.uMS,J.aw,J.ah);MDL.ok=true;mdlInit();if(LV)LV.dirty=true}catch(e){console.error('models',e)}};
-  const im=new Image();im.onload=()=>{img=im;done()};im.src='models.png';fetch('models.bin').then(r=>r.arrayBuffer()).then(b=>{dat=b;done()}).catch(()=>{})}
+  const im=new Image();im.onload=()=>{img=im;done()};im.src='models.png';fetch('models.json').then(r=>r.json()).then(j=>{const s=atob(j.d),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);j.d=null;dat={J:j,b:u.buffer};done()}).catch(()=>{})}
 // muzzle and sight positions follow the gun models once they are in
 function mdlInit(){const K=['rifle','shotgun','pistol','rifle'];WPN.forEach((W,i)=>{const k=i%4,g=MDL.m[K[k]],at=W.att||'';if(!g)return;
   W.mz=[0,g.mz[1],g.mz[2]-(at.includes('s')?.2:at.includes('l')?.26:0)];W.sy=k===3?g.top+.004:k===0?(at.includes('o')?g.top+.014:g.top-.011):g.top+.002})}
