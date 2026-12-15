@@ -615,6 +615,8 @@ const SND={
     else{q('r_out',.85,0);q('r_in',.95,.4);q('r_cock',.95,.6)}},
   dry:()=>{smp('click',.6,0)},static:(v,p)=>{smp('static',v,p)},clink:(v,p)=>{smp('casing'+rv(3),.5*v,p)},hit:()=>{},
   thud:()=>{const n=performance.now();if(n-thudT<70)return;thudT=n;smp('hit'+rv(3),1,0)},
+  // your bullet landed on a body: a sharp tick over a low thud, a moment after the shot so the gun does not bury it; a second higher tick for a headshot
+  hitm:head=>{const n=performance.now();if(n-thudT<60)return;thudT=n;smp('imp2',1.15,0,1.2,.035);smp('thunk',1,0,.78,.035);smp('hit'+rv(3),.75,0,1.05,.04);if(head)smp('imp2',1,0,1.85,.085)},
   kill:()=>{smp('jackpot',1,0,1,.08)},
   med:(v,p)=>{smp('belt2',v,p);smp('latch',.6*v,p,1,.16)},
   hurt:()=>{smp('hurt'+rv(2),1,0,.85);smp('yell'+rv(5),.45,0,.92,.03)},
@@ -675,7 +677,8 @@ const shakeAdd=v=>{trauma=Math.min(1,trauma+v)};
 function feed(html){const f=$('feed'),d=document.createElement('div');d.innerHTML=html;f.appendChild(d);while(f.children.length>4)f.removeChild(f.firstChild);setTimeout(()=>{if(d.parentNode)d.parentNode.removeChild(d)},4500)}
 function msg(html,t){$('msg').innerHTML=html;msgT=t||1.6}
 function freeNode(avoidP){let best=0,bs=-1;const N=LV.nodes;for(let k=0;k<14;k++){const i=Math.random()*N.length|0,n=N[i];let s=Math.random()*4,md=99;for(const e of ents){if(!e.alive)continue;const d=Math.hypot(e.p[0]-n[0],e.p[2]-n[1]);if(d<md)md=d}s+=Math.min(md,22);if(avoidP&&P.alive&&los([n[0],1.5,n[1]],eyeOf(P)))s-=12;if(s>bs){bs=s;best=i}}return best}
-function spawnBot(b){const i=freeNode(true),n=LV.nodes[i];b.p=[n[0],0,n[1]];b.node=b.next=i;b.prev=-1;b.hp=100;b.alive=true;b.tgt=null;b.deadT=0;b.cool=.6;b.burst=3;b.seen=null;b.yaw=Math.random()*6.28;if(b.cov)b.cov.user=null;b.cov=null;b.foe=null;b.st='roam';b.wp=[];b.cr=b.crT=0;b.wait=0;b.flank=0;b.perch=null;b.pr=b.prT=0;if(b.brain){b.dr=!!b.drone0;b.drT=5+Math.random()*8;b.wpn=b.guns[0];b.position.set(n[0],0,n[1]);b.velocity.set(0,0,0);b.brain.clearSubgoals();b.mem.clear();b.active=true;b.perched=false;b.face=null;b.man=null;b.moving=false;b.fp.active=b.sep.active=false;b.fp.path.clear();b.bl=0;b.cdT=0;b.wswap=0;b.arb=0}}
+const BHP=125;   // Container Clash bots take a little more than a player (100)
+function spawnBot(b){const i=freeNode(true),n=LV.nodes[i];b.p=[n[0],0,n[1]];b.node=b.next=i;b.prev=-1;b.hp=BHP;b.alive=true;b.tgt=null;b.deadT=0;b.cool=.6;b.burst=3;b.seen=null;b.yaw=Math.random()*6.28;if(b.cov)b.cov.user=null;b.cov=null;b.foe=null;b.st='roam';b.wp=[];b.cr=b.crT=0;b.wait=0;b.flank=0;b.perch=null;b.pr=b.prT=0;if(b.brain){b.dr=!!b.drone0;b.drT=5+Math.random()*8;b.wpn=b.guns[0];b.position.set(n[0],0,n[1]);b.velocity.set(0,0,0);b.brain.clearSubgoals();b.mem.clear();b.active=true;b.perched=false;b.face=null;b.man=null;b.moving=false;b.fp.active=b.sep.active=false;b.fp.path.clear();b.bl=0;b.cdT=0;b.wswap=0;b.arb=0}}
 function spawnP(){const n=LV.nodes[freeNode(false)];P.p=[n[0],0,n[1]];P.v=[0,0,0];P.hp=100;P.alive=true;P.ammo=WPN.map(q=>q.mag);P.res=[0,0,48,0];P.st=0;P.slots=[2,-1];P.si=0;P.w=2;P.drones=0;P.nades=2;P.reloadT=0;P.slideT=0;P.mant=null;P.pitch=0;P.yaw=Math.atan2(n[0],n[1]);P.h=1.7;P.eye=1.55;I.aimT=false;$('bA').classList.remove('tg');hudC={}}
 function newRound(){LV=genLevel(seed,GM);Z=GM?{wave:0,st:1,t:20,left:0,total:0,hp:60,spd:1.6,dmg:10,sp:0,over:0,kills:0}:null;LV.covers=Z?[]:buildCovers();
   if(USE_YUKA&&!Z)buildNav();
@@ -763,7 +766,7 @@ function fire(){const w=WPN[P.w];if(P.reloadT>0||P.fireT>0||P.swapT>0)return;
     for(const t of HT){if(!t.alive)continue;const lie=(t.pr||0)>.5,ty=lie?t.p[1]+.42:t.p[1]+1.5-.5*t.cr,hw=lie?.62:.34,hx=lie?t.p[0]-Math.sin(t.yaw)*.8:t.p[0],hz=lie?t.p[2]-Math.cos(t.yaw)*.8:t.p[2],hy=lie?t.p[1]+.12:ty;let q=rayB(o,d,t.p[0]-hw,t.p[1],t.p[2]-hw,t.p[0]+hw,ty,t.p[2]+hw);if(q>=0&&q<bt){bt=q;bb=t;head=false}q=rayB(o,d,hx-.2,hy,hz-.2,hx+.2,hy+.38,hz+.2);if(q>=0&&q<bt){bt=q;bb=t;head=true}}
     let fl=null;for(const F of FLY){const cg=F.kind==='cargo',q=rayB(o,d,F.p[0]-(cg?.5:.4),F.p[1]-(cg?1.65:.25),F.p[2]-(cg?.5:.4),F.p[0]+(cg?.5:.4),F.p[1]+.25,F.p[2]+(cg?.5:.4));if(q>=0&&q<bt){bt=q;fl=F;bb=null}}
     const hp=[o[0]+d[0]*bt,o[1]+d[1]*bt,o[2]+d[2]*bt];
-    if(fl)flyHit(fl,w.dmg,hp);else if(bb){blood(hp,[-d[0],.3,-d[2]],false);sndAt('splat',hp,1.5);SND.thud();damage(bb,w.dmg*(head?2:1)*(P.w%4===1?clamp(1.2-bt/(w.rng||22),.25,1):1),P,head)}
+    if(fl)flyHit(fl,w.dmg,hp);else if(bb){blood(hp,[-d[0],.3,-d[2]],false);sndAt('splat',hp,1.5);SND.hitm(head);damage(bb,w.dmg*(head?2:1)*(P.w%4===1?clamp(1.2-bt/(w.rng||22),.25,1):1),P,head)}
     else if(hs.s){impact(hp,hs.ax,hs.sg,d,hs.s);const ob=hs.s.obj;if(i===0)sndAt(!ob||ob.k==='barrier'||ob.k==='bags'||ob.k==='tires'?'ricc':ob.k==='crate'||ob.k==='pallet'||ob.k==='spool'?'ricw':'ric',hp,1.3);
       if(ob){if(ob.k==='barrel'&&ob.fuse<0){ob.fuse=.02;ob.owner=P}else if(ob.k==='crate'){ob.hp-=w.dmg;chunk(hp,ob.ty===1?T.AMMO:T.PLANK,[1,1,1],1,3,.06);if(ob.hp<=0)destroy(ob)}else if(ob.k==='blk'&&ob.hp){ob.hp-=w.dmg;if(ob.hp<=0)destroy(ob)}else if(ob.k==='lamp'&&hs.s.head)lampOff(ob);else if(ob.k==='tires'||ob.k==='pallet'){ob.hp=(ob.hp||60)-w.dmg;if(ob.hp<=0)destroy(ob)}}}
     if(i%3===0)tracers.push({a:mzl,b:hp,life:.07})}
