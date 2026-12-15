@@ -84,3 +84,7 @@ LIBRARY MODELS (models.json / models.png, baked from these packs; terms read on 
 - First-person arms: "PSX First Person Arms" by drillimpact (itch.io). CC0.
 - Cars: "PSX Style Cars" by GGBot (itch.io). CC0 1.0.
 - Street props (barriers, cones, dumpster, bins, bags): "PSX style urban stacked pack" by valsekamerplant (itch.io). CC0 as stated on its page.
+
+BATTLE ROYALE ISLAND
+- Sand, grass, rock and water ground tiles: Tiny Texture Pack 2 and 3 by Screaming Brain Studios (same packs and terms as the other level textures above).
+- Characters, guns, arms, cars: the library models listed above.
