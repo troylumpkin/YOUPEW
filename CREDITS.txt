@@ -88,3 +88,8 @@ LIBRARY MODELS (models.json / models.png, baked from these packs; terms read on 
 BATTLE ROYALE ISLAND
 - Sand, grass, rock and water ground tiles: Tiny Texture Pack 2 and 3 by Screaming Brain Studios (same packs and terms as the other level textures above).
 - Characters, guns, arms, cars: the library models listed above.
+- Jeep engine, engine start, engine stop and door: the sound effects that come with "PSX Style Cars" by GGBot (CC0 1.0, listed above).
+- Helicopter rotor and the cargo plane's engines: the helicopter and propeller loops already listed above (RedBeats, Mish7913), slowed down.
+- Rocket launch: a cannon shot from "25 CC0 bang / firework SFX" by rubberduck (listed above), with the air whoosh (pyranostudios).
+- The jeep, the helicopter, the cargo plane and the rocket launcher are not library models: none of the downloaded packs has one,
+  so they are put together in the game from plain boxes and tubes covered with the library textures (camouflage, metal, glass, tyres).
