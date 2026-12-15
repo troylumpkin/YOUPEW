@@ -89,7 +89,16 @@ BATTLE ROYALE ISLAND
 - Sand, grass, rock and water ground tiles: Tiny Texture Pack 2 and 3 by Screaming Brain Studios (same packs and terms as the other level textures above).
 - Characters, guns, arms, cars: the library models listed above.
 - Jeep engine, engine start, engine stop and door: the sound effects that come with "PSX Style Cars" by GGBot (CC0 1.0, listed above).
-- Helicopter rotor and the cargo plane's engines: the helicopter and propeller loops already listed above (RedBeats, Mish7913), slowed down.
+- Helicopter rotor: the helicopter loop already listed above (RedBeats), slowed down.
+- Cargo plane's engines (br_plane.wav): "Airplane Prop Loop", propeller recording by jakobthiesen, edited to loop by AntumDeluge.
+  CC-BY 3.0 (https://creativecommons.org/licenses/by/3.0/)   opengameart.org/content/airplane-prop-loop
+  Changed here: converted to mono and resampled.
+- Free-fall wind (br_fall.wav): "Wind Whoosh Loop" by SketchMan3, CC0   /content/wind-whoosh-loop
+- Island ambience, wind and birds (br_island.mp3): "Birds and Wind - Ambient" from "Birds and Wind (ambient, birds, wind and synth)"
+  by Spring Spring, CC0   /content/birds-and-wind-ambient-birds-wind-and-synth
+- Surf on the shore (br_wave1-4.wav): "Beach Ocean Waves" by jasinski (via qubodup), CC0   /content/beach-ocean-waves
+- Music (br_music.mp3): "Rock Theme Song" (looping version) by Umplix, CC0   /content/rock-theme-song
+  These were downloaded and their licences checked on the source pages on 15 December 2026; quieter ones were raised in volume.
 - Rocket launch: a cannon shot from "25 CC0 bang / firework SFX" by rubberduck (listed above), with the air whoosh (pyranostudios).
 - The jeep, the helicopter, the cargo plane and the rocket launcher are not library models: none of the downloaded packs has one,
   so they are put together in the game from plain boxes and tubes covered with the library textures (camouflage, metal, glass, tyres).

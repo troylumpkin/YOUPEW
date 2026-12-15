@@ -593,7 +593,7 @@ function ainit(){if(AC){if(AC.state==='suspended')AC.resume();return}
   for(const k of['k1','k2','k3','k4','k5','k6','start','dead','win','lose','g_rifle1','g_rifle2','g_pistol1','g_pistol2','g_shot1','g_shot2','g_snipe1','g_snipe2','g_bot1','g_bot2','g_boom1','g_boom2'])get(k+'.wav').then(dec).then(b=>{RB[k]=b;sndN++;help()}).catch(()=>{});
   // one strip of short library clips, cut apart here
   get('sfx.wav').then(dec).then(b=>{const q=b.sampleRate/24000,d=b.getChannelData(0);for(const k in SFX){const o=Math.round(SFX[k][0]*q),n=Math.max(1,Math.min(d.length-o,Math.round(SFX[k][1]*q))),c=AC.createBuffer(1,n,b.sampleRate);c.getChannelData(0).set(d.subarray(o,o+n));RB[k]=c;sndN++}help();amb()}).catch(()=>{})}
-let ambS=null;function amb(){if(ambS||!AC||!RB.wind)return;try{ambS=AC.createBufferSource();ambS.buffer=RB.wind;ambS.loop=true;const g=AC.createGain();g.gain.value=.16;ambS.connect(g);g.connect(MG);ambS.start()}catch(e){}}
+let ambS=null,ambG=null;function amb(){if(ambS||!AC||!RB.wind)return;try{ambS=AC.createBufferSource();ambS.buffer=RB.wind;ambS.loop=true;const g=ambG=AC.createGain();g.gain.value=.16;ambS.connect(g);g.connect(MG);ambS.start()}catch(e){}}
 function radio(k,delay,force){if(!AC)return;const now=AC.currentTime;if(now<radioT&&!force)return;const d=delay||0;smp('static',.4,0,1,d);if(!RB[k])return;try{const a=AC.createBufferSource(),g=AC.createGain(),f=AC.createBiquadFilter();a.buffer=RB[k];f.type='lowpass';f.frequency.value=1700;g.gain.value=.9;a.connect(f);f.connect(g);g.connect(MG);a.start(now+d+.14);radioT=now+d+.14+RB[k].duration;smp('blip',.4,0,1,d+.2+RB[k].duration)}catch(e){}}
 // a recorded clip from the sound library, with a little pitch variation
 function smp(k,v,p,rate,delay,keep,bus){const b=RB[k];if(!AC||!b)return false;if(v<.004)return true;try{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=b;s.playbackRate.value=(rate||1)*(.96+Math.random()*.08);g.gain.value=v;s.connect(g);aout(g,p,bus);s.start(AC.currentTime+(delay||0));if(keep)keep.push(s)}catch(e){}return true}
@@ -859,7 +859,7 @@ function brNew(){return BRNAMES.map((name,i)=>({br:1,name,col:[.8,.5,.3],pitch:7
 // anyone still riding in the plane is not drawn (they would all be standing inside each other, and inside you)
 function brHide(e){const pl=RY.plane;if(!e.alive||pl.t>pl.T+1.5)return false;const q=brPlaneAt(Math.min(pl.t,pl.T));return Math.abs(e.p[0]-q[0])<3&&Math.abs(e.p[2]-q[2])<3&&Math.abs(e.p[1]-q[1])<4}
 function brPlaneAt(t){const pl=RY.plane,k=t/pl.T;return[lerp(pl.a[0],pl.b[0],k),pl.y,lerp(pl.a[1],pl.b[1],k)]}
-function brStart(){const pl=RY.plane,n=Math.max(0,BRN-1-BRH),q=brPlaneAt(0),vc=LV.vc;P.p=[q[0],q[1]-1.3,q[2]];P.v=[0,0,0];P.ground=false;
+function brStart(){brSndLoad();brMusic(.45);const pl=RY.plane,n=Math.max(0,BRN-1-BRH),q=brPlaneAt(0),vc=LV.vc;P.p=[q[0],q[1]-1.3,q[2]];P.v=[0,0,0];P.ground=false;
   B.forEach((b,i)=>{if(i>=n){b.alive=false;b.deadT=9;return}b.alive=true;b.hp=100;b.deadT=0;b.st=0;b.armed=0;b.wpn=0;b.kills=0;b.goal=null;b.foe=null;b.dropT=pl.j0+Math.random()*(pl.j1-pl.j0-1);const g=brPlaneAt(b.dropT),v=LV.vil[Math.random()*LV.vil.length|0];
     let x=g[0]+(Math.random()-.5)*200,z=g[2]+(Math.random()-.5)*200;if(Math.random()<.55){x=v[0]+(Math.random()-.5)*v[2]*1.6;z=v[1]+(Math.random()-.5)*v[2]*1.6}const r=Math.hypot(x,z);if(r>205){x*=205/r;z*=205/r}
     const dv=Math.hypot(x-vc[0],z-vc[1]);if(dv<VR+14){x=vc[0]+(x-vc[0])/(dv+.01)*(VR+14);z=vc[1]+(z-vc[1])/(dv+.01)*(VR+14)}b.land=[x,z];b.p=[q[0],q[1]-1.3,q[2]]})}
@@ -965,9 +965,29 @@ function brHud(){let h=$('brh');if(!h){h=document.createElement('div');h.id='brh
    A vehicle belongs to whoever is driving it: that machine moves it and tells the others where it is. Parked ones stay where they were left.
    Every engine is a looping library recording whose loudness follows its distance from you. */
 let VEH=[],VD=null,ROCK=[],PLS=null,XLOC=0,brMus=null,brMusG=null,brMusL=0,brMusV=0;
-const VXIT={xit:1},VNAME=['JEEP','HELICOPTER'],BRMUS='';   // BRMUS: the music file for this mode ('' = none yet)
+const VXIT={xit:1},VNAME=['JEEP','HELICOPTER'],BRMUS='br_music.mp3';   // BRMUS: the music file for this mode (Rock Theme Song, Umplix, CC0)
 const rk=w=>WPN[w].rpg?4:w%4;   // which ammunition a gun uses (rockets are their own kind)
-function vehQuiet(){for(const v of VEH)if(v.snd){try{v.snd.a.stop()}catch(e){}v.snd=null}if(PLS){try{PLS.a.stop()}catch(e){}PLS=null}}
+function vehQuiet(){for(const v of VEH)if(v.snd){try{v.snd.a.stop()}catch(e){}v.snd=null}if(PLS){try{PLS.a.stop()}catch(e){}PLS=null}brAmbQuiet()}
+/* island sound: the rush of air in free fall, wind and birds on the island, surf when you are near the shore.
+   Library recordings (OpenGameArt, see CREDITS.txt), loaded the first time a Battle Royale match starts. */
+const BRA={fall:null,isl:null,wt:0,wc:0,shore:null,ld:0};
+function brSndLoad(){if(BRA.ld||!AC)return;BRA.ld=1;const get=(u,k)=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(b=>{RB[k]=b}).catch(()=>{});
+  get('br_plane.wav','br_plane');get('br_fall.wav','br_fall');for(let i=1;i<5;i++)get('br_wave'+i+'.wav','br_wave'+i);get('br_island.mp3','br_island')}
+function brLoop(k,trim){try{const b=RB[k];if(!b)return null;const a=AC.createBufferSource(),g=AC.createGain();a.buffer=b;a.loop=true;if(trim){a.loopStart=.05;a.loopEnd=b.duration-.08}g.gain.value=0;a.connect(g);g.connect(MG);a.start(0,Math.random()*b.duration*.8);return{a,g}}catch(e){return null}}
+function brAmbQuiet(){for(const k of['fall','isl'])if(BRA[k]){const l=BRA[k];BRA[k]=null;try{l.g.gain.setTargetAtTime(0,AC.currentTime,.15);l.a.stop(AC.currentTime+.6)}catch(e){}}if(ambG&&AC)ambG.gain.setTargetAtTime(.16,AC.currentTime,.5);BRA.shore=null}
+function brAmb(dt){if(!AC)return;brSndLoad();const now=AC.currentTime,live=state==='play',b=RY,dr=live&&b.ph>=0&&b.ph<2,fly=live&&b.ph===1;
+  // free fall: louder and higher the faster you drop; the canopy cuts most of it
+  if(!BRA.fall&&dr)BRA.fall=brLoop('br_fall');
+  if(BRA.fall){const sp=Math.hypot(P.v[0],P.v[1],P.v[2]),k=clamp(sp/38,0,1);BRA.fall.g.gain.setTargetAtTime(fly?(b.chute?.12+.25*k:.15+.75*k):b.ph===0&&live?.07:0,now,.15);BRA.fall.a.playbackRate.setTargetAtTime(.75+.45*k,now,.2)}
+  // wind and birds over the island: comes up as you get near the ground and stays while you are on it
+  const alt=P.p[1]-Math.max(TH(P.p[0],P.p[2]),BRSEA),il=!live||b.ph<0?0:b.ph===2?1:b.ph===1?clamp(1-alt/140,0,1):0;
+  if(!BRA.isl&&il>0)BRA.isl=brLoop('br_island',1);
+  if(BRA.isl)BRA.isl.g.gain.setTargetAtTime(.5*il,now,.6);
+  if(ambG)ambG.gain.setTargetAtTime(BRA.isl?.16*(1-il):.16,now,.5);
+  // surf: every second look for the nearest open sea around you, then let a wave break there now and then
+  if(!live||b.ph<1||alt>60){BRA.shore=null;return}
+  if((BRA.wc-=dt)<=0){BRA.wc=1;let best=null,bd=1e9;for(let a=0;a<16;a++){const c=Math.cos(a*.3927),sn=Math.sin(a*.3927);for(const r of[5,12,20,30,42,56]){if(r>=bd)break;const x=P.p[0]+c*r,z=P.p[2]+sn*r;if(TH(x,z)<BRSEA-.3&&Math.hypot(x,z)>172){best=[x,BRSEA,z];bd=r;break}}}BRA.shore=best}
+  if(BRA.shore&&(BRA.wt-=dt)<=0){BRA.wt=2.2+Math.random()*3.2;smpAt('br_wave'+(1+Math.random()*4|0),BRA.shore,3.2,.9+Math.random()*.2)}}
 function vehInit(){vehQuiet();VEH=((LV&&LV.vsp)||[]).map((s,i)=>({veh:1,i,k:s[3],p:[s[0],TH(s[0],s[1]),s[1]],yaw:s[2],sp:0,vx:0,vz:0,vy:0,pt:0,rl:0,hp:s[3]?380:300,drv:null,rot:0,spin:0,dead:0,own:0,mine:0,air:0,snd:null,hitT:0,up:0,tp:null,ty:0,tpt:0,trl:0}));VD=null;ROCK=[]}
 // the ground under a vehicle: the island, or a bridge deck or roof slab it can sit on
 function vehGnd(x,z,y){let g=TH(x,z);const S=LV.S;for(let i=0;i<S.length;i++){const s=S[i];if(s.dead||x<s[0]||x>s[3]||z<s[2]||z>s[5])continue;if(s[4]<=y+.7&&s[4]>g&&s[4]-s[1]<.45)g=s[4]}return g}
@@ -1030,7 +1050,7 @@ function vehStep(dt){const pl=RY.plane;
       const L=v.k?7:3.2,d=dist(cam,[v.p[0],v.p[1]+1,v.p[2]]),sa=v.k?Math.hypot(v.vx,v.vz):Math.abs(v.sp);v.snd.g.gain.setTargetAtTime(clamp((v.k?.2+.8*v.spin:.5+.5*Math.min(1,sa/20))*L*att(d/Math.sqrt(L))*(v.k?.2:.3),0,1),now,.08);v.snd.a.playbackRate.setTargetAtTime(v.k?.5+.55*v.spin:.72+sa/21,now,.1)}
     else if(v.snd){try{v.snd.a.stop()}catch(e){}v.snd=null}}
   // the cargo plane's four engines, as loud as it is near
-  if(live&&pl.t<pl.T+7){if(!PLS)PLS=mkL('prop',.5);if(PLS){const d=dist(cam,brPlaneAt(pl.t));PLS.g.gain.setTargetAtTime(RY.ph===0?.5:clamp(2.2*att(d/3),0,.75),now,.12)}}else if(PLS){try{PLS.a.stop()}catch(e){}PLS=null}}
+  brAmb(dt);if(live&&pl.t<pl.T+7){if(PLS&&!PLS.br&&RB.br_plane){try{PLS.a.stop()}catch(e){}PLS=null}if(!PLS){PLS=RB.br_plane?mkL('br_plane',.78):mkL('prop',.5);if(PLS)PLS.br=!!RB.br_plane}if(PLS){const d=dist(cam,brPlaneAt(pl.t));PLS.g.gain.setTargetAtTime(RY.ph===0?.5:clamp(2.2*att(d/3),0,.75),now,.12)}}else if(PLS){try{PLS.a.stop()}catch(e){}PLS=null}}
 function vehDraw(v){const p=v.p,dc=Math.hypot(p[0]-cam[0],p[2]-cam[2]);if(dc>430)return;OL=v.dead?Z3:glowAt(p[0],p[1]+1,p[2]);
   const R=vehMat(v),far=dc>150,dk=v.dead?.2:1,h=v.hitT>0?1.5:1,OD=[.6*dk*h,.7*dk*h,.44*dk*h],O2=[.5*dk*h,.58*dk*h,.36*dk*h],DK=[.3*dk,.3*dk,.33*dk],MT=[.75*dk,.75*dk,.8*dk],GL=[.8*dk,1*dk,1.08*dk],TY=[dk,dk,dk],SE=[.5*dk,.5*dk,.42*dk],at=c=>ap(R,c,p),
     bx=(c,hh,tile,tint,R2,tp)=>box(D,R2?m3(R,R2):R,at(c),hh[0],hh[1],hh[2],tile,tint,1.4,0,tp),Rz=m3(R,rotX(PI/2)),Rx=m3(R,rotZ(PI/2));
