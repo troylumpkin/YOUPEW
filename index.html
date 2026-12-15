@@ -192,9 +192,9 @@ const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,rnd=(a,b)=>a+Math.random()*(b-a);
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const phone=$('phone'),cv=$('gl');
-let U=4,ROT=false,GOFF=0,touch=matchMedia('(pointer:coarse)').matches,state='card';
+let U=4,ROT=0,LAND=1,GOFF=0,touch=matchMedia('(pointer:coarse)').matches,state='card';
 // pointer position and movement in the game's own (landscape) frame, whichever way the page is turned
-const pl=e=>{const r=phone.getBoundingClientRect();return ROT?[e.clientY-r.top,r.width-(e.clientX-r.left)]:[e.clientX-r.left,e.clientY-r.top]},dl=(dx,dy)=>ROT?[dy,-dx]:[dx,dy];
+const pl=e=>{const r=phone.getBoundingClientRect();return ROT>0?[e.clientY-r.top,r.width-(e.clientX-r.left)]:ROT<0?[r.height-(e.clientY-r.top),e.clientX-r.left]:[e.clientX-r.left,e.clientY-r.top]},dl=(dx,dy)=>ROT>0?[dy,-dx]:ROT<0?[-dy,dx]:[dx,dy];
 
 /* ---------- texture atlas: atlas.png, 8x8 tiles of 128px ---------- */
 const AT=8;
@@ -1766,11 +1766,17 @@ let last=0,ready=false;const YP={MDL,HP,HGC,SMM,get cam(){return cam},setCam(c,y
 function loop(t){requestAnimationFrame(loop);if(!YP.auto||!ready)return;const dt=Math.min(.05,(t-last)/1000||.016);last=t;frame(dt,t)}
 
 /* ---------- layout and input ---------- */
-function resize(){const iw=innerWidth,ih=innerHeight;ROT=matchMedia('(pointer:coarse)').matches&&ih>iw*1.05;const aw=ROT?ih:iw,ah=ROT?iw:ih;
+// The game is always drawn landscape. A web page cannot stop a phone's browser from rotating (iPhone Safari has no orientation lock),
+// so when the browser shows the page upright the game is turned a quarter turn instead, toward whichever side the phone was last held
+// sideways (LAND: 1 = top of the phone to the left, -1 = to the right). The picture then stays put in the hand however the browser flips.
+function resize(){const iw=innerWidth,ih=innerHeight,port=matchMedia('(pointer:coarse)').matches&&ih>iw*1.05,so=screen.orientation,o=typeof window.orientation==='number'?window.orientation:so?(so.angle===90?90:so.angle===270?-90:0):0;
+  if(!port){if(o===90)LAND=1;else if(o===-90)LAND=-1}ROT=port?LAND:0;const aw=ROT?ih:iw,ah=ROT?iw:ih;
   let h=ah,w=Math.min(aw,Math.round(ah*19.5/9));if(w/h<1.25){w=aw;h=Math.min(ah,Math.round(aw*9/16))}
-  phone.style.width=w+'px';phone.style.height=h+'px';phone.style.transform='translate(-50%,-50%)'+(ROT?' rotate(90deg)':'');U=h/100;phone.style.setProperty('--u',U+'px');GOFF=clamp((w/h-.5)*.062,0,.11);
+  phone.style.width=w+'px';phone.style.height=h+'px';phone.style.transform='translate(-50%,-50%)'+(ROT?' rotate('+ROT*90+'deg)':'');U=h/100;phone.style.setProperty('--u',U+'px');GOFF=clamp((w/h-.5)*.062,0,.11);
   const k=Math.max(1,Math.round(h/250));cv.width=Math.ceil(w/k);cv.height=Math.ceil(h/k)}
-addEventListener('resize',resize);resize();
+addEventListener('resize',resize);addEventListener('orientationchange',()=>{resize();setTimeout(resize,300);setTimeout(resize,800)});resize();
+// where the browser can really lock the screen (some Android browsers), ask for that too
+addEventListener('pointerdown',()=>{try{const so=screen.orientation;if(so&&so.lock)so.lock('landscape').catch(()=>{})}catch(_){}},{once:true});
 function setTouch(v){if(touch===v)return;touch=v;phone.classList.toggle('touch',v);help()}
 function help(){$('help').textContent=GPD.gp?'CONTROLLER CONNECTED · left stick moves, click it to sprint · right stick looks · R2/RT fire · L2/LT aim · ✕/A jump · ○/B slide, tap to crouch, hold to lie down · □/X open a case, take a gun, or reload · △/Y switch guns · R1/RB frag · L1/LB fly the drone · touching the screen brings the touch controls back':touch?'Left thumb moves, push it far up to sprint · tap the right stick to jump · SLIDE: tap to crouch, hold to lie down · right thumb looks · drag FIRE to aim while shooting · tap a glowing case to open it · tap a gun on the ground to take it · tap the gun icons to switch · white medkits heal · yellow-banded boxes are ammo':'WASD move · mouse look · click fire · hold right-click to aim (or tap it, or press E) · space jump · shift run · C slide · G frag · X open a case or take a gun · 1 2 Q switch guns · V fly the drone · white medkits heal · yellow-banded boxes are ammo';
   $('hapi').textContent=(canVib?'Haptics on':'Haptics: no vibration in this browser')+' · Sound clips loaded: '+sndN+' of '+SND_TOTAL+' · Enemy AI: '+(typeof YUKA!=='undefined'?'Yuka':'built-in');
