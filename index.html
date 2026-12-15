@@ -1807,8 +1807,8 @@ function stick(zone,base,cb,dbl,tap,far){let id=null,ox=0,oy=0,tD=0,tU=-1e9,mxd=
   zone.addEventListener('pointermove',mv);
   const up=e=>{if(e.pointerId!==id)return;id=null;if(tap&&performance.now()-tD<240&&mxd<U*2.2)tap();if(dbl){tU=performance.now();dbl(false)}if(far)far(false);knob.style.transform='';base.classList.remove('on');base.style.cssText='';cb(0,0)};
   zone.addEventListener('pointerup',up);zone.addEventListener('pointercancel',up)}
-let sprD=false,sprF=false;const sprSet=()=>{const v=sprD||sprF;if(v!==I.sprint){I.sprint=v;$('lb').classList.toggle('spr',v);if(v)hap(12)}};
-stick($('lz'),$('lb'),(x,y)=>{I.mx=x;I.my=y},v=>{sprD=v;sprSet()},null,v=>{sprF=v;sprSet()});stick($('rz'),$('rb'),(x,y)=>{I.lx=x;I.ly=y},null,()=>{I.jump=1;hap(8)});
+const STK=1.5;let sprD=false,sprF=false;const sprSet=()=>{const v=sprD||sprF;if(v!==I.sprint){I.sprint=v;$('lb').classList.toggle('spr',v);if(v)hap(12)}};
+stick($('lz'),$('lb'),(x,y)=>{const d=Math.hypot(x,y)*STK,k=d>1?STK/d:STK;I.mx=x*k;I.my=y*k},v=>{sprD=v;sprSet()},null,v=>{sprF=v;sprSet()});stick($('rz'),$('rb'),(x,y)=>{const k=Math.sqrt(STK);I.lx=x*k;I.ly=y*k},null,()=>{I.jump=1;hap(8)});
 let slT=0,slHeld=false,slUsed=false;
 /* ---------- game controller ----------
    Bluetooth PlayStation and Xbox pads arrive through the browser's Gamepad API in the "standard" layout: sticks on axes 0-3,
