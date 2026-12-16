@@ -120,3 +120,13 @@ LEVEL KIT MODELS IN THE GAME (kit_interior, kit_abandoned, kit_trees .json/.webp
   (the Trees PSX textures come from textures.com: they ship inside the game's texture sheet only, not on their own).
   Used in Battle Royale: furniture on every floor of the tall blocks, drums and crates in the villages, taller trees on the hills.
   Used in Container Clash: the van, oil drums and stacked boxes in the yard, and city blocks from "Buildings" (kit_buildings) with tall trees beyond the fence.
+
+ROBOT DOG SOUNDS (dog_*.wav; licences checked on the OpenGameArt pages on 16 December 2026; cut, resampled and levelled here)
+- dog_servo.wav: a piece of "Robotic Mechanic Step Sounds" by Lee Barkovich (from archive.org Berklee44Barkovich), CC-BY 3.0   /content/robotic-mechanic-step-sounds
+- dog_turret.wav: "Stepper Motor Pack 1" (NEMA 17, 0.1 mm) by dklon, CC-BY 3.0   /content/stepper-motor-pack-1
+- dog_on.wav: "ROBOTIC_Transformation_Insect_01_Servos_Clicks_Digital" from "Robotic Transformations" by Mekaal, CC-BY 4.0 / 3.0   /content/robotic-transformations
+- dog_step.wav: "Mech Stomp / Step Sound" by hc, CC0, pitched up   /content/mech-stomp-step-sound
+- dog_off.wav: "Machine Shutting Down" by Cough-E, CC0   /content/machine-shutting-down
+- dog_hum.wav: "Electronic Device Loop" by qubodup, CC0   /content/electronic-device-loop
+  CC-BY 3.0: https://creativecommons.org/licenses/by/3.0/   CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/
+  The robot dog itself is built in the game from boxes; its turret uses the bot gunshot recordings above, pitched up.
