@@ -118,3 +118,7 @@ ROBOT DOG SOUNDS (dog_*.wav; licences checked on the OpenGameArt pages on 16 Dec
 - dog_hum.wav: "Electronic Device Loop" by qubodup, CC0   /content/electronic-device-loop
   CC-BY 3.0: https://creativecommons.org/licenses/by/3.0/   CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/
   The robot dog itself is built in the game from boxes; its turret uses the bot gunshot recordings above, pitched up.
+
+HD textures (atlas_hd.webp, built by tools/atlas_hd.py)
+- 50 Free Textures 5, by Nobiax (CC0): https://opengameart.org/content/50-free-textures-5-with-normalmaps
+- Seamless Textures (CC0): https://opengameart.org/content/seamless-textures
