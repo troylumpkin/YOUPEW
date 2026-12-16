@@ -102,3 +102,9 @@ BATTLE ROYALE ISLAND
 - Rocket launch: a cannon shot from "25 CC0 bang / firework SFX" by rubberduck (listed above), with the air whoosh (pyranostudios).
 - The jeep, the helicopter, the cargo plane and the rocket launcher are not library models: none of the downloaded packs has one,
   so they are put together in the game from plain boxes and tubes covered with the library textures (camouflage, metal, glass, tyres).
+
+LEVEL KIT MODELS IN THE GAME (kit_interior, kit_abandoned, kit_trees .json/.webp)
+  Cut down from the converted kits in library/level/ to the pieces the game places; models CC0 1.0 by Elbolilloduro (itch.io):
+  furniture from "Objects Interior (Village)", junk, drums and crates from "Abandoned House", trees from "Trees PSX"
+  (the Trees PSX textures come from textures.com: they ship inside the game's texture sheet only, not on their own).
+  Used in Battle Royale: furniture on every floor of the tall blocks, drums and crates in the villages, taller trees on the hills.
