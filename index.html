@@ -782,9 +782,25 @@ function brLevel(sd,R,H){const{add,sol,blk,crate,barrel,tires,pallet,mdl,office,
       const q=[cx+h-.8,0,cz+h-.34,cx+h-.2,8.95,cz+h-.2];q.lad=1;S.push(q);blk(cx+h-.82,0,cz+h-.27,cx+h-.74,8.95,cz+h-.2,T.PLANK,WOO,1);blk(cx+h-.26,0,cz+h-.27,cx+h-.18,8.95,cz+h-.2,T.PLANK,WOO,1);for(let y=.4;y<8.9;y+=.5)blk(cx+h-.74,y,cz+h-.26,cx+h-.26,y+.05,cz+h-.21,T.PLANK,WOO,1);
       blk(cx-h,8.7,cz-h,cx+h,9.5,cz-h+.12,T.CONC,tn,2);blk(cx-h,8.7,cz-h,cx-h+.12,9.5,cz+h,T.CONC,tn,2);blk(cx-h,8.7,cz+h-.12,cx+h-1.3,9.5,cz+h,T.CONC,tn,2);blk(cx+h-.12,8.7,cz-h,cx+h,9.5,cz+h-1.3,T.CONC,tn,2);
       mk(cx-1.4,8.7,cz-1.2,[0,1]);mk(cx-1.6,2.9,cz+1.2,[1,0]);amb.push({p:[cx-1.5,cz-1.5],on:true,t:0})};
+  // five- and six-storey blocks: switchback stairs inside from the street to the roof, windows on every side, loot on each floor
+  const highrise=(cx,cz,nf)=>{const H=4.5,FH=2.8,RS=FH/10,RN=.45,tn=R()<.5?[.86,.8,.7]:[.74,.78,.8],fl=[.66,.64,.6],x0=cx-3.2,x1=x0+10*RN,bA=[cz+1.55,cz+2.9],bB=[cz+2.95,cz+H-WT-.02];
+    for(let f=0;f<nf;f++){const y=f*FH,w=(m,door)=>door?[[m-.6,m+.6,0,2.15]]:[[m-3.4,m-1.9,.8,1.95,R()<.45],[m-.75,m+.75,.8,1.95,R()<.45],[m+1.9,m+3.4,.8,1.95,R()<.45]];
+      wall('x',cz-H,cx-H,cx+H,w(cx,f===0),T.CONC,tn,y);wall('x',cz+H,cx-H,cx+H,w(cx,0),T.CONC,tn,y);wall('z',cx-H,cz-H,cz+H,w(cz,0),T.CONC,tn,y);wall('z',cx+H,cz-H,cz+H,w(cz,f===0),T.CONC,tn,y);
+      // the flight up from this floor: odd floors climb back the other way in the next lane
+      const up=f%2===0,ln=up?bA:bB;for(let k=0;k<10;k++){const a=up?x0+k*RN:x1-(k+1)*RN;blk(a,y,ln[0],a+RN,y+(k+1)*RS,ln[1],T.PLATE,[1.15,1.15,1.2],1)}
+      // the slab above, with a hole over that flight
+      const yt=(f+1)*FH,top=f===nf-1,E=top?H+.2:H-WT,sl=(a,b,c,d)=>{if(b-a>.05&&d-c>.05)blk(a,yt-.2,c,b,yt,d,T.CONC,fl,2)};
+      sl(cx-E,cx+E,cz-E,ln[0]);sl(cx-E,cx+E,ln[1],cz+E);sl(cx-E,x0,ln[0],ln[1]);sl(x1,cx+E,ln[0],ln[1]);
+      if(!top){blk(x0,yt,ln[0]-.08,x1,yt+.9,ln[0],T.PLATE,[1,1,1.05],1);   // a rail along the open stairwell
+        if(R()<.7)mk(cx-2.6+R()*4.6,yt,cz-3.6,[0,1]);if(R()<.35)mk(cx-3.6,yt,cz-.6+R()*1.4,[1,0])}}
+    // roof: parapet all round, a rail round the stair hole, a water tank and a case worth the climb
+    const yr=nf*FH,E=H+.2,PC=[.8,.78,.74];blk(cx-E,yr,cz-E,cx+E,yr+.9,cz-E+.18,T.CONC,PC,2);blk(cx-E,yr,cz+E-.18,cx+E,yr+.9,cz+E,T.CONC,PC,2);blk(cx-E,yr,cz-E+.18,cx-E+.18,yr+.9,cz+E-.18,T.CONC,PC,2);blk(cx+E-.18,yr,cz-E+.18,cx+E,yr+.9,cz+E-.18,T.CONC,PC,2);
+    const ln=(nf-1)%2===0?bA:bB;blk(x0,yr,ln[0]-.08,x1,yr+.9,ln[0],T.PLATE,[1,1,1.05],1);
+    blk(cx+1.2,yr,cz-3.6,cx+3.6,yr+1.8,cz-1.2,T.PLATE,[.75,.8,.85],1);mk(cx-2.4,yr,cz-2.2,[1,0]);
+    lamps.push({p:[cx,yr+1.2,cz-E-.3],r:9,r2:81,on:true});lan.push([cx,yr+1.2,cz-E-.3])};
   const free=(x,z,m)=>!huts.some(h=>Math.abs(h[0]-x)<h[2]+m&&Math.abs(h[1]-z)<h[3]+m);
-  for(const v of vil){const n=v[2]>18?7:5,b0=R()*6.28,big=[];if(R()<.75)big.push(0);if(R()<.6)big.push(1);if(v[2]>18&&!big.length)big.push(0,1);
-    for(const kind of big)for(let q=0;q<40;q++){const a=R()*6.28,r=4+R()*(v[2]-9),cx=v[0]+Math.cos(a)*r,cz=v[1]+Math.sin(a)*r,hh=kind?3.2:3.8;if(huts.some(h=>Math.abs(h[0]-cx)<h[2]+hh&&Math.abs(h[1]-cz)<h[3]+hh))continue;kind?tower(cx,cz):office(cx,cz);huts.push([cx,cz,hh+1.5,hh+1.5]);break}
+  for(const v of vil){const n=v[2]>18?7:5,b0=R()*6.28,big=[];if(R()<.75)big.push(0);if(R()<.6)big.push(1);if(R()<.7||v===vil[0])big.unshift(2);if(v[2]>18&&big.length<2)big.push(0,1);
+    for(const kind of big)for(let q=0;q<40;q++){const a=R()*6.28,r=4+R()*(v[2]-(kind===2?11:9)),cx=v[0]+Math.cos(a)*r,cz=v[1]+Math.sin(a)*r,hh=kind===2?4.7:kind?3.2:3.8;if(huts.some(h=>Math.abs(h[0]-cx)<h[2]+hh&&Math.abs(h[1]-cz)<h[3]+hh))continue;kind===2?highrise(cx,cz,R()<.5?5:6):kind?tower(cx,cz):office(cx,cz);huts.push([cx,cz,hh+1.5,hh+1.5]);break}
     for(let k=0;k<n;k++){for(let q=0;q<30;q++){const a=b0+k*6.28/n+(R()-.5)*.5,r=6.5+R()*(v[2]-10.5),cx=v[0]+Math.cos(a)*r,cz=v[1]+Math.sin(a)*r,hw=2.2+R()*1.5,hd=2+R()*1.3;
         if(huts.some(h=>Math.abs(h[0]-cx)<h[2]+hw&&Math.abs(h[1]-cz)<h[3]+hd))continue;const ax=Math.abs(Math.cos(a))>Math.abs(Math.sin(a));hut(cx,cz,hw,hd,ax?(Math.cos(a)>0?2:3):(Math.sin(a)>0?0:1));huts.push([cx,cz,hw+1.4,hd+1.4]);break}}
     const spot=f=>{for(let q=0;q<40;q++){const a=R()*6.28,r=2+R()*(v[2]-3),x=v[0]+Math.cos(a)*r,z=v[1]+Math.sin(a)*r;if(free(x,z,1.1)){f(x,z);huts.push([x,z,.9,.9]);return}}};
