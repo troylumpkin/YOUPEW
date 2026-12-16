@@ -113,3 +113,9 @@ LEVEL KITS (library/level/), models CC0 1.0, by Elbolilloduro (itch.io); pages c
 - Village house and furniture: "Objects Interior (Village)"   elbolilloduro.itch.io/objects-interiorvillage-alpha
 - Abandoned house and contents: "Abandoned House"   elbolilloduro.itch.io/abandoned-house
   Converted for this project: textures shrunk into one sheet per kit, curved pieces smoothed.
+
+LEVEL KIT MODELS IN THE GAME (kit_interior, kit_abandoned, kit_trees .json/.webp)
+  Cut down from the converted kits in library/level/ to the pieces the game places; models CC0 1.0 by Elbolilloduro (itch.io):
+  furniture from "Objects Interior (Village)", junk, drums and crates from "Abandoned House", trees from "Trees PSX"
+  (the Trees PSX textures come from textures.com: they ship inside the game's texture sheet only, not on their own).
+  Used in Battle Royale: furniture on every floor of the tall blocks, drums and crates in the villages, taller trees on the hills.
