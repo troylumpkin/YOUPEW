@@ -2284,7 +2284,7 @@ function resize(){const iw=innerWidth,ih=innerHeight,port=matchMedia('(pointer:c
   if(!port){if(o===90)LAND=1;else if(o===-90)LAND=-1}ROT=port?LAND:0;const aw=ROT?ih:iw,ah=ROT?iw:ih;
   let h=ah,w=Math.min(aw,Math.round(ah*19.5/9));if(w/h<1.25){w=aw;h=Math.min(ah,Math.round(aw*9/16))}
   phone.style.width=w+'px';phone.style.height=h+'px';phone.style.transform='translate(-50%,-50%)'+(ROT?' rotate('+ROT*90+'deg)':'');U=h/100;phone.style.setProperty('--u',U+'px');GOFF=clamp((w/h-.5)*.062,0,.11);
-  const k=Math.max(1,Math.round(h/250));cv.width=Math.ceil(w/k);cv.height=Math.ceil(h/k)}
+  const k=Math.max(1,Math.round(h/480));/* about 480 rendered lines on a big screen (was 250); a phone already draws one per screen point */cv.width=Math.ceil(w/k);cv.height=Math.ceil(h/k)}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>{resize();setTimeout(resize,300);setTimeout(resize,800)});resize();
 // where the browser can really lock the screen (some Android browsers), ask for that too
 addEventListener('pointerdown',()=>{try{const so=screen.orientation;if(so&&so.lock)so.lock('landscape').catch(()=>{})}catch(_){}},{once:true});
