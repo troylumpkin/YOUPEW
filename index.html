@@ -2049,7 +2049,7 @@ void main(){vec3 c=texture2D(uS,v).rgb;
 function ppTarget(w,h,depth){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
   for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
   const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
-  let rb=null;if(depth){rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rb)}
+  let rb=null;if(depth){rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_STENCIL,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.RENDERBUFFER,rb)   /* 24-bit depth: 16 bits fights over a 1 km view */}
   const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,tex);return{t,f,rb,w,h,ok}}
 function ppSize(W,H){if(PP.w===W&&PP.h===H)return PP.ok;for(const k of['sc','b1','b2'])if(PP[k]){gl.deleteTexture(PP[k].t);gl.deleteFramebuffer(PP[k].f);if(PP[k].rb)gl.deleteRenderbuffer(PP[k].rb)}
   const bw=Math.max(1,W>>2),bh=Math.max(1,H>>2);PP.sc=ppTarget(W,H,1);PP.b1=ppTarget(bw,bh);PP.b2=ppTarget(bw,bh);PP.w=W;PP.h=H;if(!(PP.sc.ok&&PP.b1.ok&&PP.b2.ok))PP.ok=false;return PP.ok}
@@ -2073,11 +2073,11 @@ function shPass(draw){gl.uniform1f(LOC.uShK,0);if(!HD||!SH.ok||!MD.dir||state!==
   // snap to whole texels so shadow edges don't crawl as you move
   const cr=Math.round(dr(r)/tx)*tx-dr(r),cu=Math.round(dr(u)/tx)*tx-dr(u),cc=[c[0]+r[0]*cr+u[0]*cu,c[1]+r[1]*cr+u[1]*cu,c[2]+r[2]*cr+u[2]*cu],D=220,eye=[cc[0]+sd[0]*D,cc[1]+sd[1]*D,cc[2]+sd[2]*D];
   const n=1,fa=D*2+60,O=[1/R,0,0,0,0,1/R,0,0,0,0,-2/(fa-n),0,0,0,-(fa+n)/(fa-n),1],LVP=mul4(O,viewM(eye,{f,r,u}));
-  const vp=gl.getParameter(gl.VIEWPORT),fb=gl.getParameter(gl.FRAMEBUFFER_BINDING),cull=gl.isEnabled(gl.CULL_FACE);
-  gl.bindFramebuffer(gl.FRAMEBUFFER,SH.t.f);gl.viewport(0,0,SH.n,SH.n);gl.clearColor(1,1,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);
+  const fb=HD&&PP.ok?PP.sc.f:null,cull=gl.isEnabled(gl.CULL_FACE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,SH.t.f);gl.viewport(0,0,SH.n,SH.n);gl.clearColor(1,1,1,1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.disable(gl.CULL_FACE);
   gl.useProgram(SH.q);CL=SH.L;gl.uniformMatrix4fv(SH.L.uMVP,false,LVP);gl.uniform1i(SH.L.uTex,0);gl.uniform1f(SH.L.uMdl,0);gl.uniform2f(SH.L.uMS,MDL.aw||2048,MDL.ah||1024);
   draw();
-  CL=LOC;gl.useProgram(pr);gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(vp[0],vp[1],vp[2],vp[3]);if(cull)gl.enable(gl.CULL_FACE);
+  CL=LOC;gl.useProgram(pr);gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.viewport(0,0,cv.width,cv.height);if(cull)gl.enable(gl.CULL_FACE);
   gl.uniformMatrix4fv(LOC.uLVP,false,LVP);gl.uniform1f(LOC.uShK,GM===1?.32:.5);gl.clearColor(FOG[0],FOG[1],FOG[2],1)}
 const GRADE=[[1.03,1,.95],[.9,.97,1.1],[1.06,.98,.88]];
 function render(t){
@@ -2092,7 +2092,7 @@ function render(t){
   [gl.DEPTH_TEST,gl.BLEND,gl.CULL_FACE].forEach((k,i)=>st[i]?gl.enable(k):gl.disable(k))}
 function renderScene(t){
   if(LV.dirty)buildStatic();
-  const W=cv.width,H=cv.height,asp=W/H;gl.viewport(0,0,W,H);gl.clearColor(FOG[0],FOG[1],FOG[2],1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  const W=cv.width,H=cv.height,asp=W/H;gl.viewport(0,0,W,H);gl.clearColor(FOG[0],FOG[1],FOG[2],1);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);   // depth writes back on first, or the clear skips the depth buffer
   let fov=1.6,yaw,pitch,roll=0;const sk=trauma*trauma,nx=(k)=>(Math.sin(gT*41+k*13)+Math.sin(gT*27.3+k*7))*.5;
   if(state==='play'){const e=eyeOf(P);cam=[e[0]+nx(1)*sk*.06,e[1]+(P.alive?Math.sin(P.bob)*.035*P.mv*(1-P.adsT*.7)+P.dip:-1+nx(2)*.02)+nx(3)*sk*.06,e[2]];
     const mk=P.mant?clamp(P.mant.t/P.mant.d,0,1):0;yaw=P.yaw+nx(4)*sk*.05;pitch=P.pitch+nx(5)*sk*.05+(P.alive?0:-.5)-Math.sin(mk*PI)*.3;roll=P.lean+nx(6)*sk*.07+(P.alive?0:.5)+Math.sin(mk*PI*2)*.05;fov=lerp(1.6,WPN[P.w].zf||(P.w%4===3?.3:1.22),P.adsT)+P.kick*.012*(P.w%4===3?1-P.adsT:1);
