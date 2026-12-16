@@ -1,7 +1,7 @@
 """Loop subdivision with creases for YouPew library meshes (one level = 4x triangles).
 Hard edges (authored normal split + a fold, boundaries, non-manifold, sharp folds) stay sharp; curved areas get rounder."""
 import numpy as np
-def subdivide(P,N,UV,PART,F,crease_deg=38,hard_deg=70,smooth_w=1.0):
+def subdivide(P,N,UV,PART,F,crease_deg=38,hard_deg=70,smooth_w=1.0,return_linear=False):
     nv=len(P)
     # weld coincident vertices of the same part into topology ids
     key={};W=np.zeros(nv,int)
@@ -52,9 +52,8 @@ def subdivide(P,N,UV,PART,F,crease_deg=38,hard_deg=70,smooth_w=1.0):
     lin_orig=WP
     AP=np.vstack([NP,np.array(EP).reshape(-1,3)])
     # partial smoothing for hard-surface pieces: blend toward the flat split
-    if smooth_w<1:
-        LP=np.vstack([WP,np.array([.5*(WP[a]+WP[b]) for (a,b) in E]).reshape(-1,3)])
-        AP=LP+(AP-LP)*smooth_w
+    LP=np.vstack([WP,np.array([.5*(WP[a]+WP[b]) for (a,b) in E]).reshape(-1,3)])
+    if smooth_w<1:AP=LP+(AP-LP)*smooth_w
     APART=np.concatenate([WPART,np.array(EPART,int)])
     # new faces, corner uvs, and per-corner crease flags on new edges
     NF=[];NUV=[];NCR=[]
@@ -67,6 +66,7 @@ def subdivide(P,N,UV,PART,F,crease_deg=38,hard_deg=70,smooth_w=1.0):
         NF+= [(a,ab,ca),(ab,b,bc),(ca,bc,c),(ab,bc,ca)]
         NUV+=[ua,uab,uca, uab,ub,ubc, uca,ubc,uc, uab,ubc,uca]
         NCR+=[(cab,False,cca),(cab,cbc,False),(False,cbc,cca),(False,False,False)]
+    if return_linear:return AP,APART,np.array(NF),np.array(NUV),NCR,LP
     return AP,APART,np.array(NF),np.array(NUV),NCR
 def normals(P,F,CR):
     """per-corner normals smoothed over faces around a vertex, not across crease edges"""

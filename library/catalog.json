@@ -17,7 +17,23 @@
   },
   {
    "id": "level",
-   "title": "Level pieces"
+   "title": "Street props and cars"
+  },
+  {
+   "id": "kit_buildings",
+   "title": "City buildings"
+  },
+  {
+   "id": "kit_trees",
+   "title": "Trees"
+  },
+  {
+   "id": "kit_interior",
+   "title": "Village house and furniture"
+  },
+  {
+   "id": "kit_abandoned",
+   "title": "Abandoned house and contents"
   }
  ],
  "texture": "models.png (the game's model sheet, at the repo root)",
@@ -60,7 +76,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "sol1",
@@ -99,7 +117,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "sol2",
@@ -138,7 +158,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "sol3",
@@ -177,7 +199,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "sol4",
@@ -216,7 +240,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "sol5",
@@ -255,7 +281,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "zom0",
@@ -294,7 +322,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "zom1",
@@ -333,7 +363,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "zom2",
@@ -372,7 +404,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "zom3",
@@ -411,7 +445,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "zom4",
@@ -450,7 +486,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "zom5",
@@ -489,7 +527,9 @@
     "shoulder_r",
     "elbow_r",
     "hand_r"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "rifle",
@@ -512,7 +552,9 @@
     "first-person",
     "3 parts: body, slide or pump, magazine"
    ],
-   "note": "Already above the PS2 budget, kept as it is"
+   "note": "Already above the PS2 budget, kept as it is",
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "rifle_l",
@@ -534,7 +576,9 @@
     "weapon",
     "third-person",
     "goes in an enemy right hand"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "shotgun",
@@ -556,7 +600,9 @@
     "weapon",
     "first-person",
     "3 parts: body, slide or pump, magazine"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "shotgun_l",
@@ -578,7 +624,9 @@
     "weapon",
     "third-person",
     "goes in an enemy right hand"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "pistol",
@@ -600,7 +648,9 @@
     "weapon",
     "first-person",
     "3 parts: body, slide or pump, magazine"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "pistol_l",
@@ -622,7 +672,9 @@
     "weapon",
     "third-person",
     "goes in an enemy right hand"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "smg",
@@ -645,7 +697,9 @@
     "first-person",
     "3 parts: body, slide or pump, magazine"
    ],
-   "note": "Already above the PS2 budget, kept as it is"
+   "note": "Already above the PS2 budget, kept as it is",
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "smg_l",
@@ -667,7 +721,9 @@
     "weapon",
     "third-person",
     "goes in an enemy right hand"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "arms",
@@ -688,7 +744,9 @@
    "tags": [
     "player",
     "rig: hand_r, forearm_r, hand_l, forearm_l"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "car0",
@@ -710,7 +768,9 @@
     "vehicle",
     "cover",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "car1",
@@ -732,7 +792,9 @@
     "vehicle",
     "cover",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "car2",
@@ -754,7 +816,9 @@
     "vehicle",
     "cover",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "car3",
@@ -776,7 +840,9 @@
     "vehicle",
     "cover",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "car4",
@@ -798,7 +864,9 @@
     "vehicle",
     "cover",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "jersey",
@@ -820,7 +888,9 @@
     "prop",
     "cover",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "jersey2",
@@ -842,7 +912,9 @@
     "prop",
     "cover",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "cone",
@@ -864,7 +936,9 @@
     "prop",
     "decor",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "barrel",
@@ -886,7 +960,9 @@
     "prop",
     "cover",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "dumpster",
@@ -908,7 +984,9 @@
     "prop",
     "cover",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "trashcan",
@@ -930,7 +1008,9 @@
     "prop",
     "decor",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "trashbag",
@@ -952,7 +1032,9 @@
     "prop",
     "decor",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "barrier",
@@ -974,7 +1056,9 @@
     "prop",
     "cover",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "aframe",
@@ -996,7 +1080,9 @@
     "prop",
     "decor",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
   },
   {
    "id": "bollard",
@@ -1018,7 +1104,4856 @@
     "prop",
     "decor",
     "level"
-   ]
+   ],
+   "file": "ps2_models.json",
+   "sheet": "../models.png"
+  },
+  {
+   "id": "bld_building_06",
+   "name": "City building 7",
+   "group": "kit_buildings",
+   "kind": "kit",
+   "kit": "buildings",
+   "file": "level/buildings.json",
+   "sheet": "level/buildings.webp",
+   "tris_before": 700,
+   "tris": 700,
+   "size_m": [
+    33.45,
+    14.47,
+    18.67
+   ],
+   "tags": [
+    "building",
+    "exterior",
+    "city"
+   ],
+   "source": {
+    "pack": "Buildings by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/buildings",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "bld_building_08",
+   "name": "City building 9",
+   "group": "kit_buildings",
+   "kind": "kit",
+   "kit": "buildings",
+   "file": "level/buildings.json",
+   "sheet": "level/buildings.webp",
+   "tris_before": 638,
+   "tris": 638,
+   "size_m": [
+    15.52,
+    12.97,
+    13.95
+   ],
+   "tags": [
+    "building",
+    "exterior",
+    "city"
+   ],
+   "source": {
+    "pack": "Buildings by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/buildings",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "bld_building_07",
+   "name": "City building 8",
+   "group": "kit_buildings",
+   "kind": "kit",
+   "kit": "buildings",
+   "file": "level/buildings.json",
+   "sheet": "level/buildings.webp",
+   "tris_before": 696,
+   "tris": 696,
+   "size_m": [
+    24.88,
+    14.8,
+    16.24
+   ],
+   "tags": [
+    "building",
+    "exterior",
+    "city"
+   ],
+   "source": {
+    "pack": "Buildings by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/buildings",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "bld_building_05",
+   "name": "City building 6",
+   "group": "kit_buildings",
+   "kind": "kit",
+   "kit": "buildings",
+   "file": "level/buildings.json",
+   "sheet": "level/buildings.webp",
+   "tris_before": 1710,
+   "tris": 1710,
+   "size_m": [
+    29.79,
+    18.82,
+    19.1
+   ],
+   "tags": [
+    "building",
+    "exterior",
+    "city"
+   ],
+   "source": {
+    "pack": "Buildings by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/buildings",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "bld_building_09",
+   "name": "City building 10",
+   "group": "kit_buildings",
+   "kind": "kit",
+   "kit": "buildings",
+   "file": "level/buildings.json",
+   "sheet": "level/buildings.webp",
+   "tris_before": 884,
+   "tris": 884,
+   "size_m": [
+    16.89,
+    11.89,
+    13.86
+   ],
+   "tags": [
+    "building",
+    "exterior",
+    "city"
+   ],
+   "source": {
+    "pack": "Buildings by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/buildings",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "bld_building_04",
+   "name": "City building 5",
+   "group": "kit_buildings",
+   "kind": "kit",
+   "kit": "buildings",
+   "file": "level/buildings.json",
+   "sheet": "level/buildings.webp",
+   "tris_before": 738,
+   "tris": 738,
+   "size_m": [
+    25.49,
+    18.57,
+    18.15
+   ],
+   "tags": [
+    "building",
+    "exterior",
+    "city"
+   ],
+   "source": {
+    "pack": "Buildings by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/buildings",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "bld_building_02",
+   "name": "City building 3",
+   "group": "kit_buildings",
+   "kind": "kit",
+   "kit": "buildings",
+   "file": "level/buildings.json",
+   "sheet": "level/buildings.webp",
+   "tris_before": 1884,
+   "tris": 1884,
+   "size_m": [
+    40.8,
+    26.34,
+    22.88
+   ],
+   "tags": [
+    "building",
+    "exterior",
+    "city"
+   ],
+   "source": {
+    "pack": "Buildings by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/buildings",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "bld_building",
+   "name": "City building 1",
+   "group": "kit_buildings",
+   "kind": "kit",
+   "kit": "buildings",
+   "file": "level/buildings.json",
+   "sheet": "level/buildings.webp",
+   "tris_before": 920,
+   "tris": 920,
+   "size_m": [
+    28.18,
+    19.6,
+    19.43
+   ],
+   "tags": [
+    "building",
+    "exterior",
+    "city"
+   ],
+   "source": {
+    "pack": "Buildings by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/buildings",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "bld_building_01",
+   "name": "City building 2",
+   "group": "kit_buildings",
+   "kind": "kit",
+   "kit": "buildings",
+   "file": "level/buildings.json",
+   "sheet": "level/buildings.webp",
+   "tris_before": 1046,
+   "tris": 1046,
+   "size_m": [
+    34.05,
+    23.55,
+    19.51
+   ],
+   "tags": [
+    "building",
+    "exterior",
+    "city"
+   ],
+   "source": {
+    "pack": "Buildings by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/buildings",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "bld_building_03",
+   "name": "City building 4",
+   "group": "kit_buildings",
+   "kind": "kit",
+   "kit": "buildings",
+   "file": "level/buildings.json",
+   "sheet": "level/buildings.webp",
+   "tris_before": 1320,
+   "tris": 1320,
+   "size_m": [
+    23.19,
+    18.8,
+    17.15
+   ],
+   "tags": [
+    "building",
+    "exterior",
+    "city"
+   ],
+   "source": {
+    "pack": "Buildings by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/buildings",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "tree_tree",
+   "name": "Tree 1",
+   "group": "kit_trees",
+   "kind": "kit",
+   "kit": "trees",
+   "file": "level/trees.json",
+   "sheet": "level/trees.webp",
+   "tris_before": 546,
+   "tris": 546,
+   "size_m": [
+    15.56,
+    19.89,
+    14.08
+   ],
+   "tags": [
+    "tree",
+    "nature",
+    "exterior"
+   ],
+   "source": {
+    "pack": "Trees PSX by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/trees-psx",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "tree_tree_7",
+   "name": "Tree 8",
+   "group": "kit_trees",
+   "kind": "kit",
+   "kit": "trees",
+   "file": "level/trees.json",
+   "sheet": "level/trees.webp",
+   "tris_before": 274,
+   "tris": 274,
+   "size_m": [
+    4.88,
+    10.42,
+    5.09
+   ],
+   "tags": [
+    "tree",
+    "nature",
+    "exterior"
+   ],
+   "source": {
+    "pack": "Trees PSX by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/trees-psx",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "tree_tree_6",
+   "name": "Tree 7",
+   "group": "kit_trees",
+   "kind": "kit",
+   "kit": "trees",
+   "file": "level/trees.json",
+   "sheet": "level/trees.webp",
+   "tris_before": 341,
+   "tris": 341,
+   "size_m": [
+    5.47,
+    8.09,
+    6.06
+   ],
+   "tags": [
+    "tree",
+    "nature",
+    "exterior"
+   ],
+   "source": {
+    "pack": "Trees PSX by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/trees-psx",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "tree_tree_5",
+   "name": "Tree 6",
+   "group": "kit_trees",
+   "kind": "kit",
+   "kit": "trees",
+   "file": "level/trees.json",
+   "sheet": "level/trees.webp",
+   "tris_before": 294,
+   "tris": 294,
+   "size_m": [
+    4.46,
+    7.78,
+    4.44
+   ],
+   "tags": [
+    "tree",
+    "nature",
+    "exterior"
+   ],
+   "source": {
+    "pack": "Trees PSX by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/trees-psx",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "tree_tree_2",
+   "name": "Tree 3",
+   "group": "kit_trees",
+   "kind": "kit",
+   "kit": "trees",
+   "file": "level/trees.json",
+   "sheet": "level/trees.webp",
+   "tris_before": 1166,
+   "tris": 1166,
+   "size_m": [
+    3.39,
+    4.43,
+    2.49
+   ],
+   "tags": [
+    "tree",
+    "nature",
+    "exterior"
+   ],
+   "source": {
+    "pack": "Trees PSX by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/trees-psx",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "tree_tree_1",
+   "name": "Tree 2",
+   "group": "kit_trees",
+   "kind": "kit",
+   "kit": "trees",
+   "file": "level/trees.json",
+   "sheet": "level/trees.webp",
+   "tris_before": 2342,
+   "tris": 2342,
+   "size_m": [
+    7.65,
+    15.26,
+    7.13
+   ],
+   "tags": [
+    "tree",
+    "nature",
+    "exterior"
+   ],
+   "source": {
+    "pack": "Trees PSX by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/trees-psx",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "tree_tree_3",
+   "name": "Tree 4",
+   "group": "kit_trees",
+   "kind": "kit",
+   "kit": "trees",
+   "file": "level/trees.json",
+   "sheet": "level/trees.webp",
+   "tris_before": 452,
+   "tris": 452,
+   "size_m": [
+    3.25,
+    9.23,
+    3.43
+   ],
+   "tags": [
+    "tree",
+    "nature",
+    "exterior"
+   ],
+   "source": {
+    "pack": "Trees PSX by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/trees-psx",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "tree_tree_4",
+   "name": "Tree 5",
+   "group": "kit_trees",
+   "kind": "kit",
+   "kit": "trees",
+   "file": "level/trees.json",
+   "sheet": "level/trees.webp",
+   "tris_before": 452,
+   "tris": 452,
+   "size_m": [
+    3.33,
+    9.24,
+    3.27
+   ],
+   "tags": [
+    "tree",
+    "nature",
+    "exterior"
+   ],
+   "source": {
+    "pack": "Trees PSX by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/trees-psx",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_cutlery",
+   "name": "Cutlery",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 40,
+   "tris": 160,
+   "size_m": [
+    0.18,
+    0.33,
+    0.16
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_gadgets",
+   "name": "Gadgets",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 20,
+   "tris": 20,
+   "size_m": [
+    1.04,
+    0.64,
+    0.09
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_tumbler",
+   "name": "Tumbler",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 32,
+   "tris": 128,
+   "size_m": [
+    0.09,
+    0.13,
+    0.09
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_plate",
+   "name": "Plate",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 44,
+   "tris": 176,
+   "size_m": [
+    0.31,
+    0.02,
+    0.31
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_plate_rack",
+   "name": "Plate rack",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 888,
+   "tris": 3552,
+   "size_m": [
+    0.51,
+    0.31,
+    0.71
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_trash_can_01",
+   "name": "Trash can",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 108,
+   "tris": 432,
+   "size_m": [
+    0.46,
+    0.68,
+    0.7
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_wardrobe_01",
+   "name": "Wardrobe 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 132,
+   "tris": 528,
+   "size_m": [
+    1.37,
+    1.98,
+    0.49
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_wardrobe",
+   "name": "Wardrobe 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 96,
+   "tris": 384,
+   "size_m": [
+    1.4,
+    1.92,
+    0.42
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_refrigerator_001",
+   "name": "Refrigerator",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 338,
+   "tris": 338,
+   "size_m": [
+    0.96,
+    2.09,
+    0.86
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_cupboard_01_003",
+   "name": "Cupboard 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 64,
+   "tris": 64,
+   "size_m": [
+    1.43,
+    0.88,
+    1.46
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_cupboard_01_002",
+   "name": "Cupboard 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 26,
+   "tris": 26,
+   "size_m": [
+    1.57,
+    0.88,
+    0.38
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_stove",
+   "name": "Stove",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 32,
+   "tris": 32,
+   "size_m": [
+    0.79,
+    1.09,
+    0.68
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_kitchen",
+   "name": "Kitchen",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 636,
+   "tris": 636,
+   "size_m": [
+    3.08,
+    1.4,
+    3.1
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_painting_06",
+   "name": "Painting",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 12,
+   "tris": 12,
+   "size_m": [
+    0.94,
+    0.95,
+    0.06
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_box_pizza_001",
+   "name": "Box pizza 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 12,
+   "tris": 12,
+   "size_m": [
+    0.63,
+    0.07,
+    0.63
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_box_pizza",
+   "name": "Box pizza 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 86,
+   "tris": 344,
+   "size_m": [
+    0.63,
+    0.48,
+    0.63
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_flower_table_01",
+   "name": "Flower table",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 74,
+   "tris": 296,
+   "size_m": [
+    0.27,
+    0.56,
+    0.27
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_focus_02",
+   "name": "Focus 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 162,
+   "tris": 648,
+   "size_m": [
+    0.23,
+    0.28,
+    0.23
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_focus_01",
+   "name": "Focus 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 104,
+   "tris": 416,
+   "size_m": [
+    0.23,
+    0.28,
+    0.25
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_focus",
+   "name": "Focus 3",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 82,
+   "tris": 328,
+   "size_m": [
+    0.26,
+    0.25,
+    0.27
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chair_05",
+   "name": "Chair 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 204,
+   "tris": 816,
+   "size_m": [
+    0.57,
+    1.04,
+    0.59
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chair_04",
+   "name": "Chair 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 168,
+   "tris": 672,
+   "size_m": [
+    0.55,
+    1.09,
+    0.55
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chair_03",
+   "name": "Chair 3",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 188,
+   "tris": 188,
+   "size_m": [
+    0.54,
+    1.14,
+    0.51
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_table_02",
+   "name": "Table 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 204,
+   "tris": 204,
+   "size_m": [
+    2.12,
+    0.84,
+    1.2
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_table_01",
+   "name": "Table 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 219,
+   "tris": 876,
+   "size_m": [
+    1.42,
+    0.91,
+    1.41
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_table",
+   "name": "Table 3",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 152,
+   "tris": 152,
+   "size_m": [
+    1.93,
+    0.94,
+    1.4
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_ceiling_fan_02",
+   "name": "Ceiling fan 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 111,
+   "tris": 444,
+   "size_m": [
+    0.43,
+    0.47,
+    0.43
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_ceiling_fan_01",
+   "name": "Ceiling fan 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 88,
+   "tris": 352,
+   "size_m": [
+    0.16,
+    0.56,
+    0.17
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_ceiling_fan",
+   "name": "Ceiling fan 3",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 116,
+   "tris": 464,
+   "size_m": [
+    0.43,
+    0.55,
+    0.43
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_cereal_bowl",
+   "name": "Cereal bowl",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 52,
+   "tris": 208,
+   "size_m": [
+    0.27,
+    0.15,
+    0.27
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_flan",
+   "name": "Flan",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 16,
+   "tris": 64,
+   "size_m": [
+    0.14,
+    0.13,
+    0.14
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_garbage_bags",
+   "name": "Garbage bags",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 34,
+   "tris": 136,
+   "size_m": [
+    0.49,
+    0.75,
+    0.52
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_box_strawberries",
+   "name": "Box strawberries",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 92,
+   "tris": 368,
+   "size_m": [
+    0.31,
+    0.08,
+    0.3
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_ice_cream_01",
+   "name": "Ice cream",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 40,
+   "tris": 160,
+   "size_m": [
+    0.34,
+    0.05,
+    0.23
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_can",
+   "name": "Can",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 32,
+   "tris": 128,
+   "size_m": [
+    0.13,
+    0.34,
+    0.12
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_palette",
+   "name": "Palette",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 84,
+   "tris": 336,
+   "size_m": [
+    0.11,
+    0.03,
+    0.31
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_cake_02",
+   "name": "Cake 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 26,
+   "tris": 104,
+   "size_m": [
+    0.36,
+    0.14,
+    0.29
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_fried_foods",
+   "name": "Fried foods",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 28,
+   "tris": 112,
+   "size_m": [
+    0.22,
+    0.06,
+    0.34
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_pizza",
+   "name": "Pizza",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 20,
+   "tris": 80,
+   "size_m": [
+    0.3,
+    0.03,
+    0.22
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_milk",
+   "name": "Milk",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 180,
+   "tris": 720,
+   "size_m": [
+    0.27,
+    0.46,
+    0.27
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chicken",
+   "name": "Chicken",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 222,
+   "tris": 888,
+   "size_m": [
+    0.45,
+    0.23,
+    0.47
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_meat",
+   "name": "Meat",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 36,
+   "tris": 144,
+   "size_m": [
+    0.21,
+    0.06,
+    0.33
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_cake_01",
+   "name": "Cake 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 44,
+   "tris": 176,
+   "size_m": [
+    0.36,
+    0.06,
+    0.36
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_bottle",
+   "name": "Bottle",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 104,
+   "tris": 416,
+   "size_m": [
+    0.13,
+    0.52,
+    0.12
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_cake",
+   "name": "Cake 3",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 16,
+   "tris": 64,
+   "size_m": [
+    0.34,
+    0.11,
+    0.28
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_armchair_08",
+   "name": "Armchair 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 204,
+   "tris": 816,
+   "size_m": [
+    2.81,
+    1.24,
+    0.89
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_armchair_07",
+   "name": "Armchair 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 148,
+   "tris": 148,
+   "size_m": [
+    2.22,
+    0.98,
+    0.73
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_armchair_06",
+   "name": "Armchair 3",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 182,
+   "tris": 728,
+   "size_m": [
+    2.46,
+    1.07,
+    0.92
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chair_02",
+   "name": "Chair 4",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 124,
+   "tris": 496,
+   "size_m": [
+    0.59,
+    1.37,
+    0.61
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chair_01",
+   "name": "Chair 5",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 232,
+   "tris": 928,
+   "size_m": [
+    0.65,
+    1.35,
+    0.65
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_armchair_05",
+   "name": "Armchair 4",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 240,
+   "tris": 960,
+   "size_m": [
+    1.22,
+    1.03,
+    1.05
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chair",
+   "name": "Chair 6",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 324,
+   "tris": 1296,
+   "size_m": [
+    0.73,
+    1.35,
+    0.64
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_armchair_04",
+   "name": "Armchair 5",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 186,
+   "tris": 744,
+   "size_m": [
+    2.79,
+    1.09,
+    1.15
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_armchair_03",
+   "name": "Armchair 6",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 160,
+   "tris": 640,
+   "size_m": [
+    1.45,
+    0.96,
+    1.15
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_armchair_02",
+   "name": "Armchair 7",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 170,
+   "tris": 680,
+   "size_m": [
+    1.02,
+    1.35,
+    0.81
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_armchair_01",
+   "name": "Armchair 8",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 136,
+   "tris": 544,
+   "size_m": [
+    0.9,
+    1.23,
+    0.84
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_armchair",
+   "name": "Armchair 9",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 164,
+   "tris": 656,
+   "size_m": [
+    0.9,
+    1.24,
+    0.85
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_ventilator_01_001",
+   "name": "Ventilator 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 478,
+   "tris": 1912,
+   "size_m": [
+    0.33,
+    0.69,
+    0.49
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_ventilator",
+   "name": "Ventilator 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 506,
+   "tris": 2024,
+   "size_m": [
+    0.59,
+    1.74,
+    0.66
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_ventilator_01",
+   "name": "Ventilator 3",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 568,
+   "tris": 2272,
+   "size_m": [
+    0.34,
+    0.53,
+    0.52
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_lamp_03",
+   "name": "Lamp 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 427,
+   "tris": 1708,
+   "size_m": [
+    0.31,
+    0.61,
+    0.43
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_lamp_02",
+   "name": "Lamp 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 236,
+   "tris": 944,
+   "size_m": [
+    0.32,
+    0.6,
+    0.25
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_lamp_01",
+   "name": "Lamp 3",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 174,
+   "tris": 696,
+   "size_m": [
+    0.47,
+    0.65,
+    0.25
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_fitment_02",
+   "name": "Fitment 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 64,
+   "tris": 256,
+   "size_m": [
+    1.7,
+    1.93,
+    0.56
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_fitment",
+   "name": "Fitment 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 36,
+   "tris": 144,
+   "size_m": [
+    1.92,
+    1.92,
+    0.55
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_bookcase_02",
+   "name": "Bookcase 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 80,
+   "tris": 80,
+   "size_m": [
+    1.66,
+    1.89,
+    0.72
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_bookcase",
+   "name": "Bookcase 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 20,
+   "tris": 20,
+   "size_m": [
+    1.71,
+    0.93,
+    0.41
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers_06_007",
+   "name": "Chest drawers 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 76,
+   "tris": 76,
+   "size_m": [
+    0.9,
+    0.97,
+    0.48
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers_06",
+   "name": "Chest drawers 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 307,
+   "tris": 307,
+   "size_m": [
+    0.9,
+    0.97,
+    0.48
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers_05_001",
+   "name": "Chest drawers 3",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 320,
+   "tris": 1280,
+   "size_m": [
+    1.74,
+    1.05,
+    0.68
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers_04_001",
+   "name": "Chest drawers 4",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 288,
+   "tris": 288,
+   "size_m": [
+    1.31,
+    0.94,
+    0.42
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers_04",
+   "name": "Chest drawers 5",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 124,
+   "tris": 124,
+   "size_m": [
+    1.31,
+    0.94,
+    0.42
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers_03_001",
+   "name": "Chest drawers 6",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 212,
+   "tris": 848,
+   "size_m": [
+    0.7,
+    0.93,
+    0.59
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers_03",
+   "name": "Chest drawers 7",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 80,
+   "tris": 320,
+   "size_m": [
+    0.7,
+    0.93,
+    0.59
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers_02_005",
+   "name": "Chest drawers 8",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 96,
+   "tris": 384,
+   "size_m": [
+    1.2,
+    0.95,
+    0.71
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers_02",
+   "name": "Chest drawers 9",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 260,
+   "tris": 1040,
+   "size_m": [
+    1.2,
+    0.95,
+    0.71
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers_01_003",
+   "name": "Chest drawers 10",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 232,
+   "tris": 232,
+   "size_m": [
+    1.0,
+    1.03,
+    0.66
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers_01",
+   "name": "Chest drawers 11",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 84,
+   "tris": 84,
+   "size_m": [
+    1.0,
+    1.03,
+    0.66
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_bed_04",
+   "name": "Bed 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 232,
+   "tris": 928,
+   "size_m": [
+    1.67,
+    1.22,
+    2.5
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_bed_03",
+   "name": "Bed 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 178,
+   "tris": 712,
+   "size_m": [
+    1.64,
+    1.1,
+    2.47
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_bed_02",
+   "name": "Bed 3",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 1254,
+   "tris": 5016,
+   "size_m": [
+    1.73,
+    1.34,
+    2.58
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_bed_01",
+   "name": "Bed 4",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 290,
+   "tris": 1160,
+   "size_m": [
+    2.03,
+    1.34,
+    2.59
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_books",
+   "name": "Books",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 12,
+   "tris": 12,
+   "size_m": [
+    0.26,
+    0.06,
+    0.38
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_alarm_clock_01",
+   "name": "Alarm clock 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 36,
+   "tris": 144,
+   "size_m": [
+    0.4,
+    0.17,
+    0.17
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_alarm_clock",
+   "name": "Alarm clock 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 12,
+   "tris": 12,
+   "size_m": [
+    0.34,
+    0.16,
+    0.17
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_desk_lamp_01",
+   "name": "Desk lamp",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 180,
+   "tris": 720,
+   "size_m": [
+    0.45,
+    0.63,
+    0.45
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_radio_02",
+   "name": "Radio 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 55,
+   "tris": 55,
+   "size_m": [
+    0.31,
+    0.45,
+    0.2
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_radio_01",
+   "name": "Radio 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 17,
+   "tris": 17,
+   "size_m": [
+    0.53,
+    0.7,
+    0.24
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_radio_03",
+   "name": "Radio 3",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 127,
+   "tris": 508,
+   "size_m": [
+    0.33,
+    0.43,
+    0.11
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_phone_01",
+   "name": "Phone 1",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 236,
+   "tris": 944,
+   "size_m": [
+    0.38,
+    0.14,
+    0.24
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_phone",
+   "name": "Phone 2",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 248,
+   "tris": 992,
+   "size_m": [
+    0.38,
+    0.14,
+    0.24
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "village_house",
+   "name": "Village house shell",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 9099,
+   "tris": 9099,
+   "size_m": [
+    12.85,
+    5.51,
+    13.28
+   ],
+   "tags": [
+    "building",
+    "house",
+    "exterior",
+    "interior"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_lamp",
+   "name": "Lamp 4",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 183,
+   "tris": 732,
+   "size_m": [
+    0.52,
+    0.64,
+    0.28
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_chest_drawers",
+   "name": "Chest drawers 12",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 136,
+   "tris": 544,
+   "size_m": [
+    1.09,
+    0.89,
+    0.69
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "int_bed",
+   "name": "Bed 5",
+   "group": "kit_interior",
+   "kind": "kit",
+   "kit": "interior",
+   "file": "level/interior.json",
+   "sheet": "level/interior.webp",
+   "tris_before": 114,
+   "tris": 456,
+   "size_m": [
+    1.43,
+    1.22,
+    2.57
+   ],
+   "tags": [
+    "interior",
+    "furniture"
+   ],
+   "source": {
+    "pack": "Objects Interior (Village) by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/objects-interiorvillage-alpha",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_antenna",
+   "name": "TV aerial",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 304,
+   "tris": 1216,
+   "size_m": [
+    0.52,
+    2.2,
+    0.67
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_van",
+   "name": "Van",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 1452,
+   "tris": 5808,
+   "size_m": [
+    4.51,
+    2.3,
+    3.07
+   ],
+   "tags": [
+    "vehicle",
+    "exterior"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "abandoned_house",
+   "name": "Abandoned house (whole, with windows and doors)",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 19971,
+   "tris": 19971,
+   "size_m": [
+    43.97,
+    12.61,
+    49.19
+   ],
+   "tags": [
+    "building",
+    "house",
+    "exterior",
+    "interior"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_lavadora_001",
+   "name": "Washing machine",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 120,
+   "tris": 480,
+   "size_m": [
+    0.78,
+    1.29,
+    0.87
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_refrigerador",
+   "name": "Fridge",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 58,
+   "tris": 58,
+   "size_m": [
+    0.96,
+    2.2,
+    0.7
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_estufa",
+   "name": "Cooker",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 1565,
+   "tris": 6260,
+   "size_m": [
+    1.09,
+    1.51,
+    1.79
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_colchon_001",
+   "name": "Mattress 1",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 96,
+   "tris": 384,
+   "size_m": [
+    2.4,
+    0.53,
+    1.93
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_colchon",
+   "name": "Mattress 2",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 76,
+   "tris": 304,
+   "size_m": [
+    2.39,
+    0.2,
+    1.31
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_papel",
+   "name": "Toilet roll",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 56,
+   "tris": 224,
+   "size_m": [
+    0.17,
+    0.13,
+    0.13
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_lavadero",
+   "name": "Laundry sink",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 728,
+   "tris": 2912,
+   "size_m": [
+    0.55,
+    0.89,
+    0.74
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_lavabo",
+   "name": "Washbasin",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 960,
+   "tris": 3840,
+   "size_m": [
+    1.2,
+    1.26,
+    0.73
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_fusil",
+   "name": "Rifle (prop)",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 12,
+   "tris": 12,
+   "size_m": [
+    0.02,
+    0.06,
+    0.02
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_escaleras_pisina",
+   "name": "Pool ladder",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 228,
+   "tris": 228,
+   "size_m": [
+    3.2,
+    1.39,
+    5.27
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_escalera",
+   "name": "Ladder",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 300,
+   "tris": 300,
+   "size_m": [
+    0.62,
+    1.74,
+    0.73
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_cesta_001",
+   "name": "Basket",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 114,
+   "tris": 456,
+   "size_m": [
+    0.74,
+    0.47,
+    0.77
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_cofre_001",
+   "name": "Chest",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 44,
+   "tris": 176,
+   "size_m": [
+    0.9,
+    0.79,
+    0.65
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_anaquel_001",
+   "name": "Wall shelf",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 72,
+   "tris": 72,
+   "size_m": [
+    1.24,
+    1.13,
+    0.4
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_closet_003",
+   "name": "Wardrobe 3",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 122,
+   "tris": 122,
+   "size_m": [
+    0.68,
+    2.33,
+    1.2
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_cama_001",
+   "name": "Bed 6",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 632,
+   "tris": 632,
+   "size_m": [
+    1.43,
+    1.16,
+    2.51
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_barandal_003",
+   "name": "Railing 1",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 380,
+   "tris": 1520,
+   "size_m": [
+    5.21,
+    1.39,
+    1.88
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_barandal",
+   "name": "Railing 2",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 334,
+   "tris": 334,
+   "size_m": [
+    6.42,
+    4.0,
+    0.14
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_caja_fusiles",
+   "name": "Rifle crate",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 28,
+   "tris": 28,
+   "size_m": [
+    0.07,
+    0.38,
+    0.19
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_alfonbra_004",
+   "name": "Rug",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 2,
+   "tris": 2,
+   "size_m": [
+    4.23,
+    0.0,
+    2.25
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_tasa_bano",
+   "name": "Toilet",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 632,
+   "tris": 632,
+   "size_m": [
+    16.64,
+    4.48,
+    9.52
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_cortina",
+   "name": "Curtain 1",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 16,
+   "tris": 16,
+   "size_m": [
+    1.97,
+    1.78,
+    1.11
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_cortina_001",
+   "name": "Curtain 2",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 32,
+   "tris": 32,
+   "size_m": [
+    0.06,
+    1.8,
+    0.9
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_cortinas_001",
+   "name": "Curtains",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 320,
+   "tris": 320,
+   "size_m": [
+    3.73,
+    2.0,
+    0.13
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_banera_001",
+   "name": "Bathtub",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 408,
+   "tris": 1632,
+   "size_m": [
+    1.01,
+    0.88,
+    1.97
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_cortina_005",
+   "name": "Curtain 3",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 20,
+   "tris": 20,
+   "size_m": [
+    1.79,
+    1.78,
+    0.05
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_tabla",
+   "name": "Plank",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 1016,
+   "tris": 1016,
+   "size_m": [
+    1.88,
+    0.59,
+    1.31
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_secadora_001",
+   "name": "Tumble dryer",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 60,
+   "tris": 240,
+   "size_m": [
+    0.78,
+    1.12,
+    0.78
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_al",
+   "name": "Shelf unit 1",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 84,
+   "tris": 84,
+   "size_m": [
+    0.6,
+    1.04,
+    1.04
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_al_010",
+   "name": "Shelf unit 2",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 94,
+   "tris": 94,
+   "size_m": [
+    0.54,
+    0.82,
+    1.13
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_al_007",
+   "name": "Shelf unit 3",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 66,
+   "tris": 66,
+   "size_m": [
+    1.04,
+    0.92,
+    0.6
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_al_006",
+   "name": "Shelf unit 4",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 128,
+   "tris": 128,
+   "size_m": [
+    0.5,
+    0.83,
+    1.56
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_al_005",
+   "name": "Shelf unit 5",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 34,
+   "tris": 34,
+   "size_m": [
+    0.5,
+    0.83,
+    1.14
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_al_003",
+   "name": "Shelf unit 6",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 710,
+   "tris": 2840,
+   "size_m": [
+    1.99,
+    1.5,
+    2.11
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_almohada",
+   "name": "Cushion 1",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 92,
+   "tris": 368,
+   "size_m": [
+    0.83,
+    0.2,
+    0.78
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_almohada_001",
+   "name": "Cushion 2",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 48,
+   "tris": 192,
+   "size_m": [
+    0.64,
+    0.22,
+    0.64
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_almohada_009",
+   "name": "Cushion 3",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 276,
+   "tris": 1104,
+   "size_m": [
+    0.78,
+    0.2,
+    2.52
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_almohada_007",
+   "name": "Cushion 4",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 744,
+   "tris": 2976,
+   "size_m": [
+    2.32,
+    0.64,
+    0.81
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_barril",
+   "name": "Barrel",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 24,
+   "tris": 96,
+   "size_m": [
+    0.69,
+    0.97,
+    0.68
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_basura",
+   "name": "Rubbish 1",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 222,
+   "tris": 888,
+   "size_m": [
+    2.22,
+    0.21,
+    2.15
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_basura_001",
+   "name": "Rubbish 2",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 12,
+   "tris": 48,
+   "size_m": [
+    3.42,
+    0.32,
+    4.52
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_caja",
+   "name": "Box 1",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 124,
+   "tris": 124,
+   "size_m": [
+    1.17,
+    1.38,
+    1.73
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_caja_031",
+   "name": "Box 2",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 112,
+   "tris": 112,
+   "size_m": [
+    2.24,
+    2.2,
+    0.9
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_caja_030",
+   "name": "Box 3",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 38,
+   "tris": 38,
+   "size_m": [
+    0.67,
+    0.24,
+    0.44
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_caja_029",
+   "name": "Box 4",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 280,
+   "tris": 280,
+   "size_m": [
+    5.46,
+    1.43,
+    0.94
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_caja_028",
+   "name": "Box 5",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 176,
+   "tris": 176,
+   "size_m": [
+    2.41,
+    2.22,
+    0.9
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_caja_027",
+   "name": "Box 6",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 156,
+   "tris": 156,
+   "size_m": [
+    2.41,
+    2.22,
+    0.9
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_caja_023",
+   "name": "Box 7",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 100,
+   "tris": 100,
+   "size_m": [
+    1.73,
+    0.97,
+    1.17
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_caja_009",
+   "name": "Box 8",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 12,
+   "tris": 12,
+   "size_m": [
+    0.54,
+    0.45,
+    0.8
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_cuadro",
+   "name": "Picture",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 155,
+   "tris": 620,
+   "size_m": [
+    1.81,
+    1.18,
+    0.03
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_estanteria_008",
+   "name": "Shelving",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 224,
+   "tris": 224,
+   "size_m": [
+    2.78,
+    1.16,
+    2.2
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_estante",
+   "name": "Shelf",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 522,
+   "tris": 522,
+   "size_m": [
+    0.65,
+    2.13,
+    2.58
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_foco_015",
+   "name": "Light bulb",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 43,
+   "tris": 172,
+   "size_m": [
+    0.18,
+    0.17,
+    0.19
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_tele_003",
+   "name": "TV 1",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 46,
+   "tris": 184,
+   "size_m": [
+    0.71,
+    0.48,
+    0.48
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_tele",
+   "name": "TV 2",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 70,
+   "tris": 280,
+   "size_m": [
+    0.5,
+    0.59,
+    0.65
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_ventilador_006",
+   "name": "Fan",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 428,
+   "tris": 1712,
+   "size_m": [
+    2.17,
+    0.51,
+    2.07
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_lampara3_007",
+   "name": "Table lamp",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 244,
+   "tris": 976,
+   "size_m": [
+    0.37,
+    1.53,
+    0.37
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_lampara2_010",
+   "name": "Floor lamp",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 211,
+   "tris": 844,
+   "size_m": [
+    0.31,
+    0.5,
+    0.42
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_lampara1_001",
+   "name": "Ceiling lamp 1",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 221,
+   "tris": 884,
+   "size_m": [
+    0.3,
+    0.44,
+    0.3
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_lampara1",
+   "name": "Ceiling lamp 2",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 79,
+   "tris": 316,
+   "size_m": [
+    0.3,
+    0.44,
+    0.3
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_librero_006",
+   "name": "Bookcase 3",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 654,
+   "tris": 654,
+   "size_m": [
+    0.4,
+    3.32,
+    5.36
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_librero_005",
+   "name": "Bookcase 4",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 80,
+   "tris": 80,
+   "size_m": [
+    0.37,
+    2.22,
+    1.15
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_mesa_trabajo",
+   "name": "Workbench",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 392,
+   "tris": 392,
+   "size_m": [
+    0.85,
+    1.83,
+    1.61
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_mesa_015",
+   "name": "Table 4",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 88,
+   "tris": 352,
+   "size_m": [
+    0.68,
+    0.74,
+    0.94
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_mesa_013",
+   "name": "Table 5",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 156,
+   "tris": 624,
+   "size_m": [
+    1.28,
+    1.17,
+    2.26
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_mesa_011",
+   "name": "Table 6",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 258,
+   "tris": 1032,
+   "size_m": [
+    0.44,
+    1.78,
+    1.07
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_mesa_009",
+   "name": "Table 7",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 284,
+   "tris": 1136,
+   "size_m": [
+    3.67,
+    0.89,
+    1.59
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_mesa_008",
+   "name": "Table 8",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 108,
+   "tris": 108,
+   "size_m": [
+    1.15,
+    0.84,
+    1.84
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_mesa_006",
+   "name": "Table 9",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 124,
+   "tris": 124,
+   "size_m": [
+    0.75,
+    0.97,
+    1.74
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_mesa_005",
+   "name": "Table 10",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 212,
+   "tris": 848,
+   "size_m": [
+    3.64,
+    0.89,
+    1.66
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_silla_022",
+   "name": "Chair 7",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 226,
+   "tris": 904,
+   "size_m": [
+    1.19,
+    0.69,
+    1.4
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_silla_007",
+   "name": "Chair 8",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 210,
+   "tris": 840,
+   "size_m": [
+    1.41,
+    0.48,
+    0.79
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_sillon_014",
+   "name": "Armchair 10",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 170,
+   "tris": 680,
+   "size_m": [
+    0.95,
+    1.39,
+    2.59
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_sillon_013",
+   "name": "Armchair 11",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 290,
+   "tris": 1160,
+   "size_m": [
+    1.15,
+    1.47,
+    0.92
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_sillon_010",
+   "name": "Armchair 12",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 168,
+   "tris": 672,
+   "size_m": [
+    1.28,
+    1.18,
+    1.03
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_sillon_009",
+   "name": "Armchair 13",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 208,
+   "tris": 208,
+   "size_m": [
+    1.02,
+    1.18,
+    2.93
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_sillon_007",
+   "name": "Armchair 14",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 176,
+   "tris": 704,
+   "size_m": [
+    1.64,
+    1.03,
+    1.68
+   ],
+   "tags": [
+    "interior",
+    "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
   }
  ]
 }

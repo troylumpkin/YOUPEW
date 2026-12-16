@@ -106,3 +106,10 @@ BATTLE ROYALE ISLAND
 PS2 MESH LIBRARY (library/)
 - library/ps2_models.json holds the same library models listed above, subdivided by this project for more detail.
   Same packs, same terms; nothing new was downloaded.
+
+LEVEL KITS (library/level/), models CC0 1.0, by Elbolilloduro (itch.io); pages checked 16 December 2026
+- City buildings: "Buildings"   elbolilloduro.itch.io/buildings
+- Trees: "Trees PSX"   elbolilloduro.itch.io/trees-psx   (the pack notes its textures come from textures.com and are not to be redistributed on their own)
+- Village house and furniture: "Objects Interior (Village)"   elbolilloduro.itch.io/objects-interiorvillage-alpha
+- Abandoned house and contents: "Abandoned House"   elbolilloduro.itch.io/abandoned-house
+  Converted for this project: textures shrunk into one sheet per kit, curved pieces smoothed.

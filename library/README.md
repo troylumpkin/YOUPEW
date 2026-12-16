@@ -17,6 +17,24 @@ Open `library/index.html` on the site to compare each mesh with the one the game
 - `tools/` rebuilds the library: `python3 library/tools/build.py models.json library/ps2_models.json`,
   then `python3 library/tools/catalog.py models.json library/ps2_models.json library/catalog.json`.
 
+## Level kits (library/level/)
+
+Four kits converted from free packs by Elbolilloduro (models CC0). Each kit is one mesh file plus its own texture sheet,
+so a game loads only the kits it uses.
+
+| Kit | Files | Objects | What's in it |
+|---|---|---|---|
+| City buildings | level/buildings.json, .webp | 10 | 4 to 8 storey city blocks with shopfronts, 17 to 26 m tall |
+| Trees | level/trees.json, .webp | 8 | trees 2.5 to 15 m tall, branch cards with see-through leaves |
+| Village house and furniture | level/interior.json, .webp | 95 | a furnished bungalow shell, beds, chairs, sofas, kitchen, lamps, food, radios |
+| Abandoned house and contents | level/abandoned.json, .webp | 80 | a whole two-storey house with pool and patio, a van, old furniture, boxes, rubbish |
+
+Every kit model is one rigid part, in metres, Y up, origin at the centre of its floor, with half sizes `hx`, `hz` and height `hy`
+(the same fields the street props use). Draw it like a street prop (`mdlS`), with the kit's sheet bound instead of models.png
+and `uMS` set to the kit's `aw`, `ah`. Curved pieces got one level of smoothing; flat walls and boxes were left as they were,
+because extra triangles on a flat wall change nothing on screen. The textures came with the packs: use them inside games, don't
+hand them out as a texture pack.
+
 ## Using it in a custom game
 
 1. Pick the meshes from `catalog.json` by group and tags (for example every `enemies` entry tagged `zombie`).
