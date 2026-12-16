@@ -3979,31 +3979,6 @@
    }
   },
   {
-   "id": "ab_van",
-   "name": "Van",
-   "group": "kit_abandoned",
-   "kind": "kit",
-   "kit": "abandoned",
-   "file": "level/abandoned.json",
-   "sheet": "level/abandoned.webp",
-   "tris_before": 1452,
-   "tris": 5808,
-   "size_m": [
-    4.51,
-    2.3,
-    3.07
-   ],
-   "tags": [
-    "vehicle",
-    "exterior"
-   ],
-   "source": {
-    "pack": "Abandoned House by Elbolilloduro (itch.io)",
-    "url": "https://elbolilloduro.itch.io/abandoned-house",
-    "licence": "CC0 (models); textures came with the pack, use them inside games only"
-   }
-  },
-  {
    "id": "abandoned_house",
    "name": "Abandoned house (whole, with windows and doors)",
    "group": "kit_abandoned",
@@ -5948,6 +5923,31 @@
    "tags": [
     "interior",
     "abandoned"
+   ],
+   "source": {
+    "pack": "Abandoned House by Elbolilloduro (itch.io)",
+    "url": "https://elbolilloduro.itch.io/abandoned-house",
+    "licence": "CC0 (models); textures came with the pack, use them inside games only"
+   }
+  },
+  {
+   "id": "ab_van",
+   "name": "Van",
+   "group": "kit_abandoned",
+   "kind": "kit",
+   "kit": "abandoned",
+   "file": "level/abandoned.json",
+   "sheet": "level/abandoned.webp",
+   "tris_before": 4607,
+   "tris": 4607,
+   "size_m": [
+    6.76,
+    2.57,
+    3.08
+   ],
+   "tags": [
+    "vehicle",
+    "exterior"
    ],
    "source": {
     "pack": "Abandoned House by Elbolilloduro (itch.io)",

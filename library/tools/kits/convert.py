@@ -33,7 +33,7 @@ def big(name):
 def rab(c):
     g=c[1]
     if g in SKIP:return None
-    if g=='Ban':return None if c[-1].startswith('Puerta_Tra') or (len(c)>2 and c[2].startswith('Puerta_Tra')) else 'ab_van'
+    if g=='Ban':return None  # the .glb has no van body; the van comes from the .fbx below
     if g in HOUSE:return 'abandoned_house'
     if g=='Casa':return 'abandoned_house' if big(c[2]) else 'ab_'+slug(c[2])
     if g=='Reseptor_Señal':return 'ab_antenna'
@@ -52,6 +52,7 @@ def tris_of(s,L,scale):
             bc=getattr(mat,'baseColorFactor',None)
             if bc is None:bc=getattr(mat,'main_color',None)
             if bc is not None:col=tuple(int(x) for x in np.array(bc)[:3])
+        if img is None and getattr(mat,'name','')=='Ban':col=(62,64,68)  # its texture is missing from the pack
         if np.linalg.det(R)<0:F=F[:,::-1]
         if img is None or uv is None:uv=np.zeros((len(V),2));key=('col',)+col;img=None
         else:key=('img',__import__('hashlib').md5(img.tobytes()).hexdigest())
@@ -84,6 +85,9 @@ def clip_cells(P,N,U):
             tri=[0,i,i+1];u=np.array([uu[j] for j in tri]);c=np.floor(u.mean(0)+1e-9)
             out.append((np.array([pp[j] for j in tri]),np.array([nn[j] for j in tri]),u-c))
     return out
+# the van: only the .fbx export has its body (its Ban.jpg texture is not in the pack, so the body takes its plain material colour)
+s=load('/home/user/conv/abandoned_fbx.gltf')
+packs.append(('abandoned',s,.01,collect(s,lambda c:'ab_van' if len(c)>2 and c[2]=='Ban' else None)))
 objects={}
 for pack,s,scale,O in packs:
     if scale is None:
