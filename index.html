@@ -68,7 +68,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #fpvr{position:absolute;left:calc(var(--u)*4);top:calc(var(--u)*24)}#fpvt{position:absolute;left:calc(var(--u)*4);top:calc(var(--u)*29);line-height:1.5}
 #fpvl{display:none;position:absolute;left:0;right:0;top:44%;text-align:center;font-size:calc(var(--u)*6)}
 .fpv #fpv{display:block}.fpv #gl{filter:grayscale(1) contrast(1.18) brightness(1.02)}.fpv #cross,.fpv #dot,.fpv #scope,.fpv #inv,.fpv #act,.fpv #ammo{display:none!important}
-.lost #fpvl{display:block}.lost #gl{filter:grayscale(1) contrast(3) brightness(.5)}
+.fpv.dogcam #gl{filter:saturate(.6) contrast(1.12) hue-rotate(-8deg)}.dogcam #fpvr{top:calc(var(--u)*62)}.dogcam #fpvt{top:calc(var(--u)*67)}.dogcam #fpv:after{content:'';position:absolute;left:50%;top:50%;width:calc(var(--u)*3);height:calc(var(--u)*3);transform:translate(-50%,-50%);border:calc(var(--u)*.35) solid #e8ffe8cc;border-radius:50%}.lost #fpvl{display:block}.lost #gl{filter:grayscale(1) contrast(3) brightness(.5)}
 .sb.spr i{background:var(--acc)!important}
 #credp{position:absolute;inset:0;z-index:9;background:#0b0b10f5;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(var(--u)*3);text-align:left}#credp[hidden]{display:none}
 #credt{white-space:pre-wrap;font:inherit;font-size:calc(var(--u)*2.3);line-height:1.5;color:#ddd;margin:calc(var(--u)*2) 0 0}
@@ -723,7 +723,7 @@ function damage(t,amt,from,head){if(t.dog){dogHit(t,amt);return}if(!t.alive||sta
   if(t.hp<=0)kill(t,from,head)}
 function kill(t,from,head){if(NET.on&&(t===P||(!t.rp&&NET.host)))netEv(['k',idOf(t),idOf(from),head?1:0]);t.alive=false;t.deaths++;t.deadT=0;t.respT=3.4;if(t.brain){t.brain.clearSubgoals();t.active=false;t.perched=false}if(t.cov){t.cov.user=null;t.cov=null}
   if(from&&from!==t){from.kills++;if(!t.zom)feed(`<em>${from.name}</em> ▸ ${t.name}${head?' ✛':''}`)}else if(!t.zom)feed(`${t.name} went down`);
-  if(t===P){if(DR)droneOff();if(VD)vehLeave(1);P.respT=2.8;killer=from&&from!==P?from.name:null;I.fire=false;relStop();smp('die'+rv(3),.7,0,.9);smp('land2',.6,0,.8,.25);hap([60,50,120]);shakeAdd(.7);if(Math.random()<.6)radio('dead',.3)}
+  if(t===P){if(DR)droneOff();if(DG)dogExit();if(VD)vehLeave(1);P.respT=2.8;killer=from&&from!==P?from.name:null;I.fire=false;relStop();smp('die'+rv(3),.7,0,.9);smp('land2',.6,0,.8,.25);hap([60,50,120]);shakeAdd(.7);if(Math.random()<.6)radio('dead',.3)}
   else{botDrop(t);t.fall=Math.random()<.5?1:-1;if(t.zom)zGib(t,head);yell(t,true);blood([t.p[0],t.p[1]+1,t.p[2]],[0,.5,0],true);if(!RY)decal([t.p[0],0,t.p[2]],1,1,1.05,T.BLOOD,[.14,.85,.9],null)}
   if(from===P&&t!==P){if(!t.zom)SND.kill();hap([15,30,25]);msg(head?'HEADSHOT':'+1 KILL',1.1);if(!t.zom)radio('k'+(1+(Math.random()*6|0)),.45)}
   if(t.zom){blood([t.p[0],1.2,t.p[2]],[0,.6,0],true);if(Z)Z.kills++}
@@ -987,38 +987,52 @@ function brPlane(q,d){const R=rotY(Math.atan2(-d[0],-d[1])),G1=[.5,.54,.5],G2=[.
 function brCanopy(p,far){const cx=p[0],cy=p[1],cz=p[2],n=8,rg=[[6.3,.32],[5.78,1.78],[4.75,2.55]],OR=[1.3,.5,.12],WH=[1.25,1.18,1.05];OL=Z3;
   const pt=(k,i)=>{const a=i/n*6.2832;return[cx+Math.cos(a)*rg[k][1],cy+rg[k][0],cz+Math.sin(a)*rg[k][1]]};
   for(let i=0;i<n;i++){const tn=i%2?WH:OR;for(let k=0;k<2;k++)quad4(D,pt(k+1,i+1),pt(k+1,i),pt(k,i),pt(k,i+1),T.WHITE,tn,1,1,true);if(!far)limb(D,ID3,Z3,pt(2,i),[cx,cy+1.75,cz],.012,T.WHITE,[.22,.22,.22])}}
-/* ---------- ROBOT DOG: found in some Battle Royale cases. Runs at your heel, goes for any fighter it can see and shoots from its back turret.
-   Half your health (50), a 90-second battery, and the other fighters shoot at it: at zero it blows apart. Yours alone: a friend does not see it. */
-let DOG=null;const DOGBAT=90,DOGHP=50;
-function dogSpawn(at){DOG={dog:1,name:'ROBOT DOG',p:[at[0],TH(at[0],at[2]),at[2]],yaw:P.yaw,ty:P.yaw,hp:DOGHP,bat:DOGBAT,alive:true,cr:1,pr:0,kills:0,deaths:0,foe:null,think:0,cool:.4,burst:5,walk:0,sd:1,stk:0,deadT:0,off:0,flashT:0};
-  smp('blip',.8,0,1.2);smp('blip',.8,0,1.7,.12);smp('r_cock',.8,0,1,.2);msg('ROBOT DOG ONLINE<small>it follows you and fights for '+DOGBAT+' seconds</small>',2.2);hap([20,30,20,30,60])}
-function dogHit(d,amt){if(!d.alive)return;d.hp-=amt;d.flashT=.12;smpAt('ric'+rv(3),d.p,1.2);if(d.hp<=0){d.alive=false;d.deadT=0;const c=[d.p[0],d.p[1]+.5,d.p[2]];
+/* ---------- ROBOT DOG: a remote-controlled robot dog, found in some Battle Royale cases. Like the FPV drone you see through its camera:
+   run it (fast), look and aim with the turret on its back, FIRE shoots. Press the dog key again to hand back to your own eyes; it waits where you left it.
+   50 health (half yours), a 90-second battery that drains while you drive it (and slowly while it waits), and the other fighters shoot at it. */
+let DOG=null,DG=null;const DOGBAT=90,DOGHP=50,DL={};
+function dogLoop(k,g){if(DL[k]||!AC||!RB[k])return DL[k]||null;try{const a=AC.createBufferSource(),n=AC.createGain();a.buffer=RB[k];a.loop=true;n.gain.value=0;a.connect(n);n.connect(MG);a.start(0,Math.random()*RB[k].duration);DL[k]={a,g:n}}catch(e){}return DL[k]||null}
+function dogQuiet(){for(const k in DL){try{DL[k].g.gain.setTargetAtTime(0,AC.currentTime,.08);DL[k].a.stop(AC.currentTime+.4)}catch(e){}delete DL[k]}}
+function dogToggle(){if(!RY||RY.ph!==2||state!=='play'||!P.alive||DR)return;if(DG){dogExit();return}
+  if(!DOG&&P.dogK>0){P.dogK=0;hudC.inv=null;const f=basis(P.yaw,0,0),x=P.p[0]+f.f[0]*1.4,z=P.p[2]+f.f[2]*1.4;
+    DOG={dog:1,name:'ROBOT DOG',p:[x,Math.max(P.p[1],TH(x,z)),z],yaw:P.yaw,ty:P.yaw,tp:-.05,hp:DOGHP,bat:DOGBAT,alive:true,cr:1,pr:0,kills:0,deaths:0,walk:0,ph:0,mv:0,sd:1,stk:0,deadT:0,off:0,flashT:0,cool:0,v:[0,0]};smp('dog_on',.9,0)}
+  if(!DOG||!DOG.alive)return;if(VD)vehLeave();DG=DOG;DG.ty=DG.yaw;DG.tp=-.05;I.fire=false;I.aimT=false;$('bA').classList.remove('tg');P.adsT=0;P.reloadT=0;relStop();
+  phone.classList.add('fpv','dogcam');$('fpvr').textContent='● K9-1  ROBOT DOG';smp('dog_on',.7,0,1.15);smp('static',.4,0,1,.05);hap([20,30,20]);msg('ROBOT DOG<small>move it like yourself · look to aim · fire shoots</small>',1.8)}
+function dogExit(lost){DG=null;dogQuiet();I.fire=false;hudC={};if(lost){phone.classList.add('lost');setTimeout(()=>{if(!DG)phone.classList.remove('fpv','dogcam','lost')},800)}else{phone.classList.remove('fpv','dogcam','lost');smp('blip',.6,0,.8)}$('fpvr').textContent='● REC  FPV-1'}
+function dogHit(d,amt){if(!d.alive)return;d.hp-=amt;d.flashT=.12;smpAt('ric'+rv(3),d.p,1.2);if(d===DG){shakeAdd(.15);hap(25);dmgA=Math.min(1,dmgA+amt/60)}if(d.hp<=0){d.alive=false;d.deadT=0;const c=[d.p[0],d.p[1]+.5,d.p[2]];
   for(let i=0;i<10;i++)part([c[0]+rnd(-.4,.4),c[1]+rnd(0,.6),c[2]+rnd(-.4,.4)],[rnd(-1,1),rnd(1,3),rnd(-1,1)],rnd(.25,.5),rnd(.6,1.2),i%2?T.FIRE:T.FL1,[1.5,1.2,.8],1,0,2.6);
-  for(let i=0;i<14;i++)part(c,[rnd(-7,7),rnd(1,9),rnd(-7,7)],rnd(.4,.9),.04,T.GLOW,[1.6,1.1,.4],1,14);chunk(c,T.PLATE,[.6,.6,.62],6,6,.1);light(c,[2.4,1.7,.9],16,.5);sndAt('boom',c,2.4);
-  if(dist(c,P.p)<40)msg('ROBOT DOG DESTROYED',1.6);feed('<em>ROBOT DOG</em> destroyed')}}
-function dogHud(){let e=$('dogh');if(!DOG||!DOG.alive||!RY){if(e)e.style.display='none';return}
+  for(let i=0;i<14;i++)part(c,[rnd(-7,7),rnd(1,9),rnd(-7,7)],rnd(.4,.9),.04,T.GLOW,[1.6,1.1,.4],1,14);chunk(c,T.PLATE,[.6,.6,.62],6,6,.1);light(c,[2.4,1.7,.9],16,.5);sndAt('boom',c,2.4);smpAt('dog_off',c,2,1.3);
+  if(d===DG)dogExit(true);msg('ROBOT DOG DESTROYED',1.6);feed('<em>ROBOT DOG</em> destroyed')}}
+function dogHud(){let e=$('dogh');if(!DOG||!DOG.alive||!RY||DG){if(e)e.style.display='none';return}
   if(!e){e=document.createElement('div');e.id='dogh';e.style.cssText='position:absolute;left:calc(var(--u)*1.6);top:calc(var(--u)*72);padding:calc(var(--u)*.6) calc(var(--u)*1.2);background:rgba(10,8,14,.6);color:#9ef;font:bold calc(var(--u)*2.6px)/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;pointer-events:none;z-index:5';phone.appendChild(e)}
-  e.style.display='';const b=Math.ceil(DOG.bat),t='DOG  HP '+Math.max(0,Math.ceil(DOG.hp))+'  ·  BATTERY '+b+'s';if(e.textContent!==t){e.textContent=t;e.style.color=DOG.bat<15?'#f96':'#9ef'}}
-function dogStep(dt){const d=DOG;if(!d){return}
+  e.style.display='';const k=pad?'D-PAD DOWN':touch?'TAP DOG':'B',t='DOG WAITING · HP '+Math.max(0,Math.ceil(DOG.hp))+' · BAT '+Math.ceil(DOG.bat/DOGBAT*100)+'% · '+k+' TO DRIVE';if(e.textContent!==t){e.textContent=t;e.style.color=DOG.bat<15?'#f96':'#9ef'}}
+// every frame in Battle Royale: battery, the wreck, the waiting dog's sounds
+function dogStep(dt){const d=DOG;if(!d){dogHud();return}
   if(!d.alive){d.deadT+=dt;if(d.deadT>(d.off?25:12))DOG=null;dogHud();return}
-  d.flashT=Math.max(0,d.flashT-dt);if((d.bat-=dt)<=0){d.alive=false;d.off=1;d.deadT=0;smpAt('blip',d.p,1.2,.6);msg('ROBOT DOG BATTERY DEAD',1.6);dogHud();return}
-  if(d.bat<15&&(d.bat%3)<dt)smp('blip',.35,0,.8);
-  // pick a fighter it can see; the nearest wins
-  if((d.think-=dt)<=0){d.think=.25;let best=null,bd=42;const eb=[d.p[0],d.p[1]+.8,d.p[2]];for(const e of B){if(!e.alive||e.st<2)continue;const q=dist(e.p,d.p);if(q<bd&&los(eb,chestOf(e))){bd=q;best=e}}d.foe=best;d.fd=bd}
-  const f=d.foe&&d.foe.alive?d.foe:null,pd=Math.hypot(P.p[0]-d.p[0],P.p[2]-d.p[2]);let tx=null,tz=null,sp=0;
-  if(pd>70||(!P.alive&&pd>8)){if(P.alive){d.p=[P.p[0]+Math.sin(P.yaw)*2,0,P.p[2]+Math.cos(P.yaw)*2];d.p[1]=TH(d.p[0],d.p[2])}}
-  else if(f&&pd<45){const dx=f.p[0]-d.p[0],dz=f.p[2]-d.p[2];if(d.fd>13){tx=f.p[0];tz=f.p[2];sp=15}else if(d.fd<7){tx=d.p[0]-dx;tz=d.p[2]-dz;sp=9}else{tx=d.p[0]-dz*d.sd;tz=d.p[2]+dx*d.sd;sp=8}if(Math.random()<dt*.6)d.sd=-d.sd}
-  else if(pd>3.5){tx=P.p[0]+Math.sin(P.yaw)*1.6;tz=P.p[2]+Math.cos(P.yaw)*1.6;sp=Math.min(17,4+pd*1.6)}
-  if(tx!==null){const ox=d.p[0],oz=d.p[2];brMove(d,tx,tz,sp,dt);const mv=Math.hypot(d.p[0]-ox,d.p[2]-oz);if(mv>1e-4){d.yaw=Math.atan2(-(d.p[0]-ox),-(d.p[2]-oz));d.walk+=mv*1.6}d.mv=mv/dt}else d.mv=0;
-  // stay on whatever floor its master is on, roughly: up stairs and roofs the dog stands where you stand
-  if(P.p[1]-TH(P.p[0],P.p[2])>1.5&&pd<6){d.p[1]=lerp(d.p[1],P.p[1],1-Math.exp(-8*dt))}
-  // the turret turns on its own and fires in bursts
-  if(f){const a=Math.atan2(-(f.p[0]-d.p[0]),-(f.p[2]-d.p[2]));d.ty+=angD(d.ty,a)*(1-Math.exp(-10*dt));
-    if((d.cool-=dt)<=0&&Math.abs(angD(d.ty,a))<.25){const from=[d.p[0]-Math.sin(d.ty)*.55,d.p[1]+.82,d.p[2]-Math.cos(d.ty)*.55],to=chestOf(f),q=dist(from,to),hit=los(from,to)&&Math.random()<clamp(.8-q*.012,.25,.75);
-      let end=to;if(hit)damage(f,7+Math.random()*4,d);else{const o=.5+Math.random()*.8,aa=Math.random()*6.28;end=[to[0]+Math.cos(aa)*o,to[1]+Math.sin(aa)*o*.6,to[2]+Math.sin(aa)*o]}
-      tracers.push({a:from,b:end,life:.06});d.flashT=.05;light(from,[1.2,1,.6],7,.06);sndAt('bot',from,1.1);d.cool=--d.burst>0?.11:(d.burst=5,.55+Math.random()*.4)}}
-  else d.ty+=angD(d.ty,d.yaw)*(1-Math.exp(-5*dt));
+  d.flashT=Math.max(0,d.flashT-dt);d.bat-=dt*(d===DG?1:.25);
+  if(d.bat<=0){d.alive=false;d.off=1;d.deadT=0;smpAt('dog_off',d.p,2);msg('ROBOT DOG BATTERY DEAD',1.6);if(d===DG)dogExit(true);dogHud();return}
+  if(d!==DG){d.mv=lerp(d.mv,0,1-Math.exp(-6*dt));d.p[1]=Math.max(d.p[1]-9*dt,vehGnd(d.p[0],d.p[2],d.p[1]+.3))}
   dogHud()}
+// driving it: the same sticks and keys as walking, the camera rides on its back
+function dogGnd(x,z,y){let g=TH(x,z);const S=LV.S;for(let i=0;i<S.length;i++){const q=S[i];if(q.dead||q[4]>y+.45||q[4]<=g||x<q[0]-.2||x>q[3]+.2||z<q[2]-.2||z>q[5]+.2)continue;g=q[4]}return g}
+function dogCtl(dt){const d=DG;if(!d||!d.alive){dogExit(true);return}
+  const sens=.0026;d.ty-=mdx*sens;d.tp-=mdy*sens;mdx=mdy=0;
+  const lx=I.lx+GPD.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8,ly=I.ly+GPD.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.6,oy=d.ty;d.ty-=lx*Math.abs(lx)*3.41*dt;d.tp=clamp(d.tp-ly*Math.abs(ly)*2.2*dt,-1.1,.9);
+  let mx=I.mx+GPD.mx+((K.KeyD?1:0)-(K.KeyA?1:0)),mz=-I.my-GPD.my+((K.KeyW?1:0)-(K.KeyS?1:0));const il=Math.hypot(mx,mz);if(il>1){mx/=il;mz/=il}I.jump=0;I.slide=0;
+  const sy=Math.sin(d.ty),cy=Math.cos(d.ty),tx=(cy*mx-sy*mz)*17,tz=(-sy*mx-cy*mz)*17,k=1-Math.exp(-6*dt);d.v[0]=lerp(d.v[0],tx,k);d.v[1]=lerp(d.v[1],tz,k);
+  const sp=Math.hypot(d.v[0],d.v[1]),ox=d.p[0],oz=d.p[2];
+  {const y0=d.p[1];if(sp>.05)brMove(d,d.p[0]+d.v[0]/sp*2,d.p[2]+d.v[1]/sp*2,sp,dt);const g=dogGnd(d.p[0],d.p[2],y0);d.p[1]=g>=y0?g:Math.max(g,y0-11*dt)}   // up stairs and onto floors as well as over the hills
+  const mv=Math.hypot(d.p[0]-ox,d.p[2]-oz);d.mv=dt>0?mv/dt:0;if(mv>1e-4){d.yaw+=angD(d.yaw,Math.atan2(-(d.p[0]-ox),-(d.p[2]-oz)))*(1-Math.exp(-12*dt));const w0=d.walk;d.walk+=mv*1.6;if(Math.floor(w0*2.2/PI)!==Math.floor(d.walk*2.2/PI))smp('dog_step',.22+Math.min(.25,d.mv*.02),0,.9+Math.random()*.25)}
+  if(lavaAt(d.p[0],d.p[2])&&d.p[1]-TH(d.p[0],d.p[2])<.4)dogHit(d,40*dt);
+  // robot sounds: a hum while linked, servos with the legs, the turret motor when it swings
+  const now=AC?AC.currentTime:0,hm=dogLoop('dog_hum'),sv=dogLoop('dog_servo'),tu=dogLoop('dog_turret'),tr=Math.abs(angD(oy,d.ty))/Math.max(dt,1e-3);
+  if(hm)hm.g.gain.setTargetAtTime(.12,now,.2);if(sv){sv.g.gain.setTargetAtTime(Math.min(.55,d.mv*.04),now,.08);sv.a.playbackRate.setTargetAtTime(.8+Math.min(.7,d.mv/24),now,.1)}if(tu){tu.g.gain.setTargetAtTime(Math.min(.5,tr*.12),now,.05);tu.a.playbackRate.setTargetAtTime(1+Math.min(.6,tr*.1),now,.05)}
+  // the turret: bursts down the middle of the camera
+  if((d.cool-=dt)<=0&&(I.fire||K.KeyF)){d.cool=.1;const b=basis(d.ty,d.tp,0),from=[d.p[0]+b.f[0]*.5,d.p[1]+.82+b.f[1]*.5,d.p[2]+b.f[2]*.5],dir=[b.f[0]+rnd(-.012,.012),b.f[1]+rnd(-.012,.012),b.f[2]+rnd(-.012,.012)],l=Math.hypot(dir[0],dir[1],dir[2]);for(let a=0;a<3;a++)dir[a]/=l;
+    const r=rayS(from,dir,120);let bt=r.s?r.t:120,hb=null;
+    for(const e of HT){if(!e.alive||(e.br&&e.st<2))continue;const c=chestOf(e),vx=c[0]-from[0],vy=c[1]-.15-from[1],vz=c[2]-from[2],t=vx*dir[0]+vy*dir[1]+vz*dir[2];if(t<0||t>bt)continue;const qx=vx-dir[0]*t,qz=vz-dir[2]*t,qy=vy-dir[1]*t;if(qx*qx+qz*qz<.16&&Math.abs(qy)<.85){bt=t;hb=e}}
+    const end=[from[0]+dir[0]*bt,from[1]+dir[1]*bt,from[2]+dir[2]*bt];if(hb){damage(hb,8+Math.random()*4,P,end[1]-hb.p[1]>1.45);blood(end,[dir[0],.3,dir[2]],false)}else if(r.s&&bt<120)impact(end,r.ax,r.sg,dir,r.s);
+    tracers.push({a:from,b:end,life:.06});d.flashT=.05;light(from,[1.2,1,.6],7,.06);smp('g_bot'+rv(2),.55,0,1.45);shakeAdd(.04);hap(8)}}
 // a robot dog from boxes: body, head with a visor, four trotting legs, a turret on its back; s scales it (the loot box shows a small one)
 function drawDog(b,yaw,ty,s,d){const R=rotY(yaw),on=!d||d.alive,ph=d?d.walk*2.2:gT*3,mv=d?Math.min(1,(d.mv||0)/6):0,low=d&&!d.alive?-.22*s:0,G=d&&d.hp<=0?[.25,.22,.2]:d&&d.flashT>0?[2.6,2.6,2.6]:[1.45,1.5,1.58],
     pt=(c,h,t,tn)=>box(D,R,ap(R,[c[0]*s,c[1]*s+low,c[2]*s],b),h[0]*s,h[1]*s,h[2]*s,t,tn||G,0,0);
@@ -1029,7 +1043,7 @@ function drawDog(b,yaw,ty,s,d){const R=rotY(yaw),on=!d||d.alive,ph=d?d.walk*2.2:
   tp([0,.04,0],[.1,.05,.12],T.GBAR);tp([0,.09,-.06],[.07,.05,.09],T.GMET);tp([0,.1,-.34],[.022,.022,.22],T.GBAR);
   const bl=d?clamp(d.bat/DOGBAT,0,1):1;pt([0,.69,.3],[.05,.012,.05],T.WHITE,on?[2*(1-bl)+.2,2*bl+.2,.2]:[.1,.1,.1]);
   if(d&&d.alive&&d.flashT>0&&d.foe)bill(A,ap(Rt,[0,.1*s,-.6*s],tb),.22,T.FL1,[1.6,1.3,.8],Math.random()*6)}
-function brDraw(){const b=RY,pl=b.plane,zn=b.zone,vc=LV.vc;OL=Z3;if(DOG)drawDog(DOG.p,DOG.yaw,DOG.ty,1,DOG);
+function brDraw(){const b=RY,pl=b.plane,zn=b.zone,vc=LV.vc;OL=Z3;if(DOG&&DOG!==DG)drawDog(DOG.p,DOG.yaw,DOG.ty,1,DOG);
   if(pl.t<pl.T+4&&b.ph!==0)brPlane(brPlaneAt(pl.t),pl.d);
   if(pl.t<BRT0+7)for(const c of b.cl)bill(A,c,c[3],T.SMOKE,[.22,.15,.13],c[4]);
   for(const e of B)if(e.alive&&e.st===1&&e.chute)brCanopy(e.p,dist(e.p,cam)>120);if(b.ph===1&&b.chute)brCanopy(P.p,false);for(const e of NET.RP.values())if(e.alive&&e.tp&&!(e.vh>=0)&&e.p[1]-TH(e.p[0],e.p[2])>3&&e.p[1]-TH(e.p[0],e.p[2])<40)brCanopy(e.p,false);
@@ -1057,7 +1071,7 @@ function vehQuiet(){for(const v of VEH)if(v.snd){try{v.snd.a.stop()}catch(e){}v.
    Library recordings (OpenGameArt, see CREDITS.txt), loaded the first time a Battle Royale match starts. */
 const BRA={fall:null,isl:null,wt:0,wc:0,shore:null,ld:0};
 function brSndLoad(){if(BRA.ld||!AC)return;BRA.ld=1;const get=(u,k)=>fetch(u).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(b=>{RB[k]=b}).catch(()=>{});
-  get('br_plane.wav','br_plane');get('br_fall.wav','br_fall');for(let i=1;i<5;i++)get('br_wave'+i+'.wav','br_wave'+i);get('br_island.mp3','br_island')}
+  get('br_plane.wav','br_plane');for(const k of['dog_on','dog_off','dog_step','dog_servo','dog_turret','dog_hum'])get(k+'.wav',k);get('br_fall.wav','br_fall');for(let i=1;i<5;i++)get('br_wave'+i+'.wav','br_wave'+i);get('br_island.mp3','br_island')}
 function brLoop(k,trim){try{const b=RB[k];if(!b)return null;const a=AC.createBufferSource(),g=AC.createGain();a.buffer=b;a.loop=true;if(trim){a.loopStart=.05;a.loopEnd=b.duration-.08}g.gain.value=0;a.connect(g);g.connect(MG);a.start(0,Math.random()*b.duration*.8);return{a,g}}catch(e){return null}}
 function brAmbQuiet(){for(const k of['fall','isl'])if(BRA[k]){const l=BRA[k];BRA[k]=null;try{l.g.gain.setTargetAtTime(0,AC.currentTime,.15);l.a.stop(AC.currentTime+.6)}catch(e){}}if(ambG&&AC)ambG.gain.setTargetAtTime(.16,AC.currentTime,.5);BRA.shore=null}
 function brAmb(dt){if(!AC)return;brSndLoad();const now=AC.currentTime,live=state==='play',b=RY,dr=live&&b.ph>=0&&b.ph<2,fly=live&&b.ph===1;
@@ -1073,7 +1087,7 @@ function brAmb(dt){if(!AC)return;brSndLoad();const now=AC.currentTime,live=state
   if(!live||b.ph<1||alt>60){BRA.shore=null;return}
   if((BRA.wc-=dt)<=0){BRA.wc=1;let best=null,bd=1e9;for(let a=0;a<16;a++){const c=Math.cos(a*.3927),sn=Math.sin(a*.3927);for(const r of[5,12,20,30,42,56]){if(r>=bd)break;const x=P.p[0]+c*r,z=P.p[2]+sn*r;if(TH(x,z)<BRSEA-.3&&Math.hypot(x,z)>172){best=[x,BRSEA,z];bd=r;break}}}BRA.shore=best}
   if(BRA.shore&&(BRA.wt-=dt)<=0){BRA.wt=2.2+Math.random()*3.2;smpAt('br_wave'+(1+Math.random()*4|0),BRA.shore,3.2,.9+Math.random()*.2)}}
-function vehInit(){vehQuiet();DOG=null;dogHud();VEH=((LV&&LV.vsp)||[]).map((s,i)=>({veh:1,i,k:s[3],p:[s[0],TH(s[0],s[1]),s[1]],yaw:s[2],sp:0,vx:0,vz:0,vy:0,pt:0,rl:0,hp:s[3]?380:300,drv:null,rot:0,spin:0,dead:0,own:0,mine:0,air:0,snd:null,hitT:0,up:0,tp:null,ty:0,tpt:0,trl:0}));VD=null;ROCK=[]}
+function vehInit(){vehQuiet();if(DG)dogExit();DOG=null;P.dogK=0;dogHud();VEH=((LV&&LV.vsp)||[]).map((s,i)=>({veh:1,i,k:s[3],p:[s[0],TH(s[0],s[1]),s[1]],yaw:s[2],sp:0,vx:0,vz:0,vy:0,pt:0,rl:0,hp:s[3]?380:300,drv:null,rot:0,spin:0,dead:0,own:0,mine:0,air:0,snd:null,hitT:0,up:0,tp:null,ty:0,tpt:0,trl:0}));VD=null;ROCK=[]}
 // the ground under a vehicle: the island, or a bridge deck or roof slab it can sit on
 function vehGnd(x,z,y){let g=TH(x,z);const S=LV.S;for(let i=0;i<S.length;i++){const s=S[i];if(s.dead||x<s[0]||x>s[3]||z<s[2]||z>s[5])continue;if(s[4]<=y+.7&&s[4]>g&&s[4]-s[1]<.45)g=s[4]}return g}
 function vehHit(x,z,y,r,h){const S=LV.S;for(let i=0;i<S.length;i++){const s=S[i];if(s.dead||s.lad||s[4]<y+.9||s[1]>y+h||x+r<s[0]||x-r>s[3]||z+r<s[2]||z-r>s[5])continue;return s}return null}
@@ -1255,6 +1269,7 @@ function fire(){const w=WPN[P.w];if(P.reloadT>0||P.fireT>0||P.swapT>0)return;
   if(P.ammo[P.w]<=0)setTimeout(()=>{if(P.ammo[P.w]<=0)reload()},260)}
 function updPlayer(dt){
   if(DR&&P.alive){droneStep(dt);return}
+  if(DG&&P.alive){dogCtl(dt);return}
   const sens=.0026*(P.adsT>.5?(P.w%4===3?.225:.62):1);P.yaw-=mdx*sens;P.pitch-=mdy*sens;mdx=mdy=0;
   const sc=scoped(),lx=I.lx+(sc?I.mx*1.22:0)+GPD.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8,ly=I.ly+(sc?I.my*1.22:0)+GPD.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.6,ar=P.adsT>.5?(P.w%4===3?.24:.5):1;
   P.yaw-=lx*Math.abs(lx)*3.41*ar*dt;P.pitch=clamp(P.pitch-ly*Math.abs(ly)*2.2*ar*dt,-1.45,1.45);P.sway=lerp(P.sway,clamp(-lx*2,-1,1),1-Math.exp(-8*dt));
@@ -1618,7 +1633,7 @@ function lootStep(dt){let hd=1e9,hc=null;
       else if(k.k==='a'){let got=false;for(const w of P.slots)if(w>=0){const b=rk(w),cap=WPN[w].mag*5;if(P.res[b]<cap){P.res[b]=Math.min(cap,P.res[b]+WPN[w].mag*2);got=true}}if(!got)continue;smp('belt1',.8,0);smp('r_in',.9,0,1,.1);msg('+ AMMO',.9);hap([15,30,15]);hudC.am=null;if(P.ammo[P.w]<=0)reload()}
       else if(k.k==='h'){if(P.hp>=100)continue;P.hp=Math.min(100,P.hp+40);SND.med(.9,0);msg('+40 HEALTH',1);hap([20,40,20])}
       else if(k.k==='g'){if(P.nades>=4)continue;P.nades++;smp('belt2',.8,0);smp('clip2',.7,0,1,.08);msg('+ FRAG',.9);hap(15);hudC.am=null}
-      else if(k.k==='k'){if(DOG&&DOG.alive)continue;dogSpawn(k.p)}
+      else if(k.k==='k'){if(P.dogK||DOG)continue;P.dogK=1;smp('belt2',.8,0);smp('dog_on',.5,0,1.3,.1);msg('ROBOT DOG<small>'+(pad?'press D-pad down':touch?'tap the dog icon':'press B')+' to put it down and drive it</small>',2.2);hap([20,30,20])}
       else if(k.k==='u'){P.uavT=15;smp('blip',.8,0,1.25);smp('blip',.8,0,1.6,.14);smp('static',.35,0,1,.05);msg('UAV ONLINE<small>everyone shows on your map for 15 seconds</small>',2.2);hap([20,30,20,30,60])}
       else{if(P.drones>=2)continue;P.drones++;smp('belt2',.8,0);smp('blip',.7,0,1,.1);msg('FPV DRONE<small>'+(pad?'press L1 / LB to fly it':touch?'tap the drone icon to fly it':'press V to fly it')+'</small>',2);hap([20,30,20])}
       hudC.inv=null;LV.picks.splice(i,1)}}
@@ -1950,7 +1965,8 @@ function render(t){
   if(state==='play'){const e=eyeOf(P);cam=[e[0]+nx(1)*sk*.06,e[1]+(P.alive?Math.sin(P.bob)*.035*P.mv*(1-P.adsT*.7)+P.dip:-1+nx(2)*.02)+nx(3)*sk*.06,e[2]];
     const mk=P.mant?clamp(P.mant.t/P.mant.d,0,1):0;yaw=P.yaw+nx(4)*sk*.05;pitch=P.pitch+nx(5)*sk*.05+(P.alive?0:-.5)-Math.sin(mk*PI)*.3;roll=P.lean+nx(6)*sk*.07+(P.alive?0:.5)+Math.sin(mk*PI*2)*.05;fov=lerp(1.6,WPN[P.w].zf||(P.w%4===3?.3:1.22),P.adsT)+P.kick*.012*(P.w%4===3?1-P.adsT:1);
     if(DR){cam=[DR.p[0]+nx(1)*sk*.04,DR.p[1]+nx(3)*sk*.04,DR.p[2]];yaw=DR.yaw;pitch=DR.pitch;roll=DR.roll;fov=1.5}
-    if(RY&&RY.tp&&!DR&&P.alive){const f=basis(yaw,pitch,0).f,k=RY.tp;cam=[cam[0]-f[0]*k,cam[1]-f[1]*k+k*(VD?0:.2),cam[2]-f[2]*k]}}
+    if(DG){const f=basis(DG.ty,0,0).f,bb=Math.sin(DG.walk*2.2)*.025*Math.min(1,DG.mv/6);cam=[DG.p[0]+f[0]*.1+nx(1)*sk*.04,DG.p[1]+1.02+bb,DG.p[2]+f[2]*.1];yaw=DG.ty;pitch=DG.tp;roll=nx(6)*sk*.05;fov=1.45}
+    if(RY&&RY.tp&&!DR&&!DG&&P.alive){const f=basis(yaw,pitch,0).f,k=RY.tp;cam=[cam[0]-f[0]*k,cam[1]-f[1]*k+k*(VD?0:.2),cam[2]-f[2]*k]}}
   else{const a=t*.00012+LV.seed,rr=LV.br?230:LV.zm?19:34;cam=[Math.cos(a)*rr,LV.br?120:LV.zm?9:15,Math.sin(a)*rr];yaw=Math.atan2(cam[0],cam[2]);pitch=-.38;fov=1.35}
   camB=basis(yaw,pitch,roll);BR=camB.r;BU=camB.u;const pm=persp(asp>1?2*Math.atan(Math.tan(fov/2)/asp):fov,asp,.1,RY||LV.br?1000:260);
   gl.uniform2f(LOC.uRes,W,H);gl.uniform1f(LOC.uAdd,0);setLights(false);
@@ -1963,6 +1979,7 @@ function render(t){
   for(const b of B)drawBot(D,b);for(const e of NET.RP.values())if(e.tp){const v=RY&&e.vh>=0?VEH[e.vh]:null;if(!v)drawBot(D,e);else if(!v.k)drawBot(D,vehSeat(v,e))}
   if(RY)for(const v of VEH)vehDraw(v);
   if(VD){if(!VD.k)drawBot(D,vehSeat(VD,P))}else if(RY&&RY.tp&&P.alive&&!DR)drawBot(D,{name:P.name,col:[.8,.5,.3],pitch:110,p:P.p,yaw:P.yaw,cr:0,crT:0,walk:0,mvng:0,alive:true,deadT:9,hitT:0,flashT:0,fall:1,wpn:P.w%4===1?1:0,hp:100});
+  if(DG&&P.alive)drawBot(D,{name:P.name,col:[.8,.5,.3],pitch:110,p:P.p,yaw:P.yaw,cr:0,crT:0,walk:0,mvng:0,alive:true,deadT:9,hitT:0,flashT:0,fall:1,wpn:0,hp:100});
   if(DR&&P.alive&&B[0])drawBot(D,{col:B[0].col,pitch:110,p:P.p,yaw:P.yaw,cr:0,crT:0,walk:0,mvng:0,alive:true,deadT:9,hitT:0,flashT:0,fall:1,wpn:0,hp:100});
   for(const c of LV.cases)drawCase(c);if(LV.zm)zDraw();if(RY)brDraw();for(const k of LV.picks)drawPick(k);for(const F of FLY)drawFly(F);for(const c of FALL)drawFall(c);
   for(const q of LV.amb)if(q.on){const y=.36+Math.sin(gT*2.2+q.p[1])*.05,R=rotY(gT*.9),c=[q.p[0],y,q.p[1]];OL=[.45,.45,.4];box(D,R,c,.3,.17,.2,T.AMMO,[1.25,1.3,1.1],0,0);box(D,R,c,.31,.04,.21,T.WHITE,[2.2,1.7,.3],0,0);box(D,R,[c[0],y+.19,c[2]],.1,.02,.03,T.GBAR,[1.3,1.3,1.3],0,0);OL=Z3;bill(A,[c[0],y+.1,c[2]],.6,T.GLOW,[.35,.26,.05],0)}
@@ -1979,7 +1996,7 @@ function render(t){
   setLights(false);gl.enable(gl.BLEND);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.uniform1f(LOC.uAdd,1);
   gl.blendFunc(gl.ZERO,gl.ONE_MINUS_SRC_COLOR);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-4);drawMesh(SB);gl.disable(gl.POLYGON_OFFSET_FILL);
   gl.blendFunc(gl.ONE,gl.ONE);drawMesh(A);
-  if(state==='play'&&P.alive&&!DR&&!VD&&!(RY&&RY.ph<2)&&!(P.w%4===3&&P.adsT>.8)){
+  if(state==='play'&&P.alive&&!DR&&!DG&&!VD&&!(RY&&RY.ph<2)&&!(P.w%4===3&&P.adsT>.8)){
     gl.disable(gl.BLEND);gl.depthMask(true);gl.enable(gl.CULL_FACE);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform1f(LOC.uAdd,0);gl.uniform2f(LOC.uFog,1e5,2e5);
     gl.uniformMatrix4fv(LOC.uMVP,false,persp(asp>1?2*Math.atan(Math.tan(.5)/asp):1,asp,.03,10));G.n=0;GX.n=0;const mz=buildGun(G);drawMesh(G);if(GX.n){useMdl(1);drawMesh(GX);useMdl(0)}
     if(P.flashT>0){A.n=0;BR=[1,0,0];BU=[0,1,0];const s=(P.w%4===1?.12:.08)*(1-P.adsT*.45);bill(A,mz,s,T.FL1,[1.6,1.3,.8],Math.random()*6);bill(A,[mz[0],mz[1],mz[2]+.02],s*1.5,T.FL2,[1.1,.8,.4],Math.random()*.6-.3);bill(A,mz,s*2.6,T.GLOW,[.5,.35,.15],0);gl.enable(gl.BLEND);gl.depthMask(false);gl.uniform1f(LOC.uAdd,1);drawMesh(A)}
@@ -2103,8 +2120,9 @@ function hud(dt){
   let ld=null;for(const b of HT)if((b.rp||!NOBOT)&&(!ld||b.kills>ld.kills))ld=b;setT('sLead','ld',ld?`${ld.name} ${ld.kills}`:'')}
   const hp=Math.max(0,Math.ceil(P.hp));if(hudC.hp!==hp){hudC.hp=hp;$('hpb').style.width=hp+'%';$('hpb').style.background=hp>50?'var(--ok)':hp>25?'#ffc233':'var(--bad)';$('hpt').textContent=hp}
   const w=WPN[P.w];setT('ammo','am',`<b>${P.reloadT>0?'--':P.ammo[P.w]}</b>/${P.res[rk(P.w)]}<br><i>${w.name} · FRAG ${P.nades} · <u style="color:#ffd24a;text-decoration:none">◉ ${P.coins}</u></i>`);
-  const iv=P.slots.join()+'/'+P.si+'/'+P.drones;if(hudC.cn!==P.coins){hudC.cn=P.coins;hudC.am=null}if(hudC.inv!==iv){hudC.inv=iv;$('inv').innerHTML=P.slots.map((q,i)=>`<button class="sl${i===P.si?' cur':''}" data-s="${i}">${q<0?'':WICON[rk(q)]}<em>${q<0?'EMPTY':WPN[q].name}</em></button>`).join('')+(P.drones>0?`<button class="sl dr" data-s="d">${DICON}<em>DRONE${P.drones>1?' ×'+P.drones:''}</em></button>`:'')+''}
-  if(DR)setT('fpvt','fp',`BAT ${Math.max(0,Math.ceil(DR.t/22*100))}% · ALT ${DR.p[1].toFixed(1)}M · SPD ${Math.hypot(DR.v[0],DR.v[1],DR.v[2]).toFixed(0)}<br>${pad?'R2 / RT':touch?'FIRE':'CLICK'} TO DETONATE`);
+  const iv=P.slots.join()+'/'+P.si+'/'+P.drones+'/'+(P.dogK?1:DOG&&DOG.alive?2:0);if(hudC.cn!==P.coins){hudC.cn=P.coins;hudC.am=null}if(hudC.inv!==iv){hudC.inv=iv;$('inv').innerHTML=P.slots.map((q,i)=>`<button class="sl${i===P.si?' cur':''}" data-s="${i}">${q<0?'':WICON[rk(q)]}<em>${q<0?'EMPTY':WPN[q].name}</em></button>`).join('')+(P.drones>0?`<button class="sl dr" data-s="d">${DICON}<em>DRONE${P.drones>1?' ×'+P.drones:''}</em></button>`:'')+(P.dogK||(DOG&&DOG.alive)?`<button class="sl dr" data-s="k">${DICON}<em>DOG</em></button>`:'')+''}
+  if(DG)setT('fpvt','fp',`HP ${Math.max(0,Math.ceil(DG.hp))} · BAT ${Math.max(0,Math.ceil(DG.bat/DOGBAT*100))}% · SPD ${DG.mv.toFixed(0)}<br>${pad?'R2 / RT':touch?'FIRE':'CLICK'} SHOOTS · ${pad?'D-PAD DOWN':touch?'TAP DOG':'B'} TO EXIT`);
+  else if(DR)setT('fpvt','fp',`BAT ${Math.max(0,Math.ceil(DR.t/22*100))}% · ALT ${DR.p[1].toFixed(1)}M · SPD ${Math.hypot(DR.v[0],DR.v[1],DR.v[2]).toFixed(0)}<br>${pad?'R2 / RT':touch?'FIRE':'CLICK'} TO DETONATE`);
   dmgA=Math.max(0,dmgA-dt*.9);flashA=Math.max(0,flashA-dt*2.2);hitA=Math.max(0,hitA-dt*5);dirA=Math.max(0,dirA-dt*.9);
   const low=P.alive&&P.hp<35?.35+.25*Math.sin(performance.now()*.008):0;
   $('dmg').style.opacity=Math.max(dmgA,low).toFixed(2);$('flash').style.opacity=flashA.toFixed(2);$('hitm').style.opacity=hitA.toFixed(2);
@@ -2348,7 +2366,7 @@ view.addEventListener('pointerleave',()=>{hov.in=false});
 function togAim(){I.aimT=!I.aimT;$('bA').classList.toggle('tg',I.aimT)}
 function mBtn(e){const f=!!(e.buttons&1),a=!!(e.buttons&2),n=performance.now();if(a&&!I.aim)aimAt=n;if(!a&&I.aim&&n-aimAt<220)togAim();I.fire=f;I.aim=a}
 addEventListener('keydown',e=>{K[e.code]=1;if(state!=='play'){if(e.code==='Enter')start();return}
-  switch(e.code){case'KeyR':reload();break;case'KeyG':throwNade();break;case'Digit1':setSlot(0);break;case'Digit2':setSlot(1);break;case'KeyQ':setSlot(1-P.si);break;case'KeyX':interact();break;case'KeyZ':P.st=P.st===2?0:2;break;case'KeyV':DR?droneBoom():droneStart();break;case'KeyE':togAim();break;case'Space':I.jump=1;break;case'KeyC':case'ControlLeft':I.slide=1;break}
+  switch(e.code){case'KeyB':dogToggle();break;case'KeyR':reload();break;case'KeyG':throwNade();break;case'Digit1':setSlot(0);break;case'Digit2':setSlot(1);break;case'KeyQ':setSlot(1-P.si);break;case'KeyX':interact();break;case'KeyZ':P.st=P.st===2?0:2;break;case'KeyV':DR?droneBoom():droneStart();break;case'KeyE':togAim();break;case'Space':I.jump=1;break;case'KeyC':case'ControlLeft':I.slide=1;break}
   if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Tab'].includes(e.code))e.preventDefault()});
 addEventListener('keyup',e=>{K[e.code]=0});
 addEventListener('blur',()=>{for(const k in K)K[k]=0;I.fire=I.aim=false});
@@ -2398,6 +2416,7 @@ function padStep(){let gp=null;try{const l=navigator.getGamepads?navigator.getGa
   if(dn(3))setSlot(1-P.si);
   if(dn(5))throwNade();
   if(dn(4)||dn(12)){if(DR)droneBoom();else droneStart()}
+  if(dn(13))dogToggle();
   if(dn(10))GPD.sprint=true;if(my>-.3)GPD.sprint=false;
   if(dn(8)&&typeof PJ!=='undefined'&&PJ.active)voiceToggle();
   GPD.b=now}
@@ -2411,7 +2430,7 @@ document.querySelectorAll('[data-a]').forEach(b=>{const a=b.dataset.a;let id=nul
   const up=e=>{if(e.pointerId!==id)return;id=null;b.classList.remove('on');press(a,false)};b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)});
 $('ammo').addEventListener('pointerdown',e=>{if(state==='play'){setSlot(1-P.si);e.stopPropagation();e.preventDefault()}});
 phone.appendChild($('inv'));
-$('inv').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-s]');if(!b||state!=='play')return;e.preventDefault();e.stopPropagation();b.dataset.s==='d'?droneStart():setSlot(+b.dataset.s)});
+$('inv').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-s]');if(!b||state!=='play')return;e.preventDefault();e.stopPropagation();b.dataset.s==='k'?dogToggle():b.dataset.s==='d'?droneStart():setSlot(+b.dataset.s)});
 $('act').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();interact()});
 for(const el of[$('credp'),$('cR')]){let id=null,ly=0;el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;id=e.pointerId;ly=pl(e)[1]});el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const y=pl(e)[1];el.scrollTop-=y-ly;ly=y});const up=e=>{if(e.pointerId===id)id=null};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)}
 // tapping the case or the gun itself in the world does the same as the prompt
