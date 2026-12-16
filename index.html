@@ -205,12 +205,12 @@ const gl=cv.getContext('webgl',{antialias:false,alpha:false,powerPreference:'hig
 if(!gl){$('ttl').textContent='WEBGL NEEDED';return}
 const VS=`attribute vec3 aPos;attribute vec2 aUV;attribute vec2 aTile;attribute vec3 aCol;
 uniform mat4 uMVP;uniform vec2 uRes;uniform vec2 uFog;uniform vec4 uL[4];uniform vec3 uLC[4];
-varying vec3 vCol;varying vec3 vUVW;varying vec2 vTile;varying float vFog;
+varying vec3 vCol;varying vec3 vUVW;varying vec2 vUV;varying vec2 vTile;varying float vFog;
 void main(){vec4 p=uMVP*vec4(aPos,1.);
 if(p.w>.01){vec2 g=uRes*.5;p.xy=floor(p.xy/p.w*g+.5)/g*p.w;}
 vec3 c=aCol;
 for(int i=0;i<4;i++){float a=max(0.,1.-distance(aPos,uL[i].xyz)/uL[i].w);c+=uLC[i]*a*a;}
-vUVW=vec3(aUV*p.w,p.w);vTile=aTile;vCol=c;
+vUVW=vec3(aUV*p.w,p.w);vUV=aUV;vTile=aTile;vCol=c;
 vFog=clamp((p.w-uFog.x)/(uFog.y-uFog.x),0.,1.);gl_Position=p;}`;
 const FS=`#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
@@ -218,9 +218,10 @@ precision highp float;
 precision mediump float;
 #endif
 uniform sampler2D uTex;uniform vec3 uFogCol;uniform float uAdd;uniform float uMdl;uniform vec2 uMS;
-varying vec3 vCol;varying vec3 vUVW;varying vec2 vTile;varying float vFog;
+varying vec3 vCol;varying vec3 vUVW;varying vec2 vUV;varying vec2 vTile;varying float vFog;
 float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
-void main(){vec2 uv=vUVW.xy/vUVW.z;
+// PS1-style affine texture warp in the distance, true perspective up close, where big triangles would smear into streaks
+void main(){vec2 uv=mix(vUV,vUVW.xy/vUVW.z,smoothstep(7.,16.,1./gl_FragCoord.w));
 vec2 t=uMdl>.5?(floor(uv*uMS)+.5)/uMS:(floor(vTile+.5)+(floor(fract(uv)*128.)+.5)/128.)*.125;
 vec4 c=texture2D(uTex,t);if(c.a<.5)discard;
 vec3 col=mix(c.rgb*vCol,uFogCol*(1.-uAdd),vFog);
