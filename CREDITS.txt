@@ -119,3 +119,4 @@ LEVEL KIT MODELS IN THE GAME (kit_interior, kit_abandoned, kit_trees .json/.webp
   furniture from "Objects Interior (Village)", junk, drums and crates from "Abandoned House", trees from "Trees PSX"
   (the Trees PSX textures come from textures.com: they ship inside the game's texture sheet only, not on their own).
   Used in Battle Royale: furniture on every floor of the tall blocks, drums and crates in the villages, taller trees on the hills.
+  Used in Container Clash: the van, oil drums and stacked boxes in the yard, and city blocks from "Buildings" (kit_buildings) with tall trees beyond the fence.
