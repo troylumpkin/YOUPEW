@@ -1,0 +1,1024 @@
+{
+ "version": 1,
+ "title": "YouPew mesh library",
+ "style": "PS2",
+ "groups": [
+  {
+   "id": "enemies",
+   "title": "Enemies"
+  },
+  {
+   "id": "weapons",
+   "title": "Weapons"
+  },
+  {
+   "id": "player",
+   "title": "Player"
+  },
+  {
+   "id": "level",
+   "title": "Level pieces"
+  }
+ ],
+ "texture": "models.png (the game's model sheet, at the repo root)",
+ "meshes": "ps2_models.json",
+ "assets": [
+  {
+   "id": "sol0",
+   "name": "Soldier A",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 892,
+   "tris": 3568,
+   "size_m": [
+    0.621,
+    1.72,
+    0.337
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "soldier",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "sol1",
+   "name": "Soldier B",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 896,
+   "tris": 3584,
+   "size_m": [
+    0.62,
+    1.716,
+    0.296
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "soldier",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "sol2",
+   "name": "Soldier C",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 896,
+   "tris": 3584,
+   "size_m": [
+    0.647,
+    1.784,
+    0.309
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "soldier",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "sol3",
+   "name": "Soldier D",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 928,
+   "tris": 3712,
+   "size_m": [
+    0.619,
+    1.729,
+    0.296
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "soldier",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "sol4",
+   "name": "Soldier E (heavy)",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 988,
+   "tris": 3952,
+   "size_m": [
+    0.647,
+    1.792,
+    0.348
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "soldier",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "sol5",
+   "name": "Soldier F",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 892,
+   "tris": 3568,
+   "size_m": [
+    0.621,
+    1.742,
+    0.337
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "soldier",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "zom0",
+   "name": "Zombie A",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 868,
+   "tris": 3472,
+   "size_m": [
+    0.698,
+    1.829,
+    0.325
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "zombie",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "zom1",
+   "name": "Zombie B",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 896,
+   "tris": 3584,
+   "size_m": [
+    0.647,
+    1.795,
+    0.323
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "zombie",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "zom2",
+   "name": "Zombie C",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 1406,
+   "tris": 5624,
+   "size_m": [
+    0.98,
+    1.85,
+    0.357
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "zombie",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "zom3",
+   "name": "Zombie D (hunched)",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 1616,
+   "tris": 6464,
+   "size_m": [
+    1.026,
+    1.749,
+    0.338
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "zombie",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "zom4",
+   "name": "Zombie E (big)",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 1306,
+   "tris": 5224,
+   "size_m": [
+    1.489,
+    2.068,
+    0.416
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "zombie",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "zom5",
+   "name": "Zombie F",
+   "group": "enemies",
+   "kind": "character",
+   "tris_before": 878,
+   "tris": 3512,
+   "size_m": [
+    0.636,
+    1.787,
+    0.322
+   ],
+   "source": {
+    "pack": "Characters PSX by Elbolilloduro (itch.io)",
+    "licence": "Free for any project, no credit needed; the pack itself may not be re-uploaded"
+   },
+   "tags": [
+    "zombie",
+    "enemy",
+    "rigged"
+   ],
+   "rig": [
+    "pelvis",
+    "spine",
+    "head",
+    "hip_l",
+    "knee_l",
+    "foot_l",
+    "hip_r",
+    "knee_r",
+    "foot_r",
+    "shoulder_l",
+    "elbow_l",
+    "hand_l",
+    "shoulder_r",
+    "elbow_r",
+    "hand_r"
+   ]
+  },
+  {
+   "id": "rifle",
+   "name": "Assault rifle (first person)",
+   "group": "weapons",
+   "kind": "weapon_fp",
+   "tris_before": 7705,
+   "tris": 7705,
+   "size_m": [
+    0.08,
+    0.36,
+    0.83
+   ],
+   "source": {
+    "pack": "PSX-Weapons Assets [Free Pack] by Kuptchi (itch.io)",
+    "licence": "Free to use for anything without credit; not to be resold"
+   },
+   "tags": [
+    "weapon",
+    "first-person",
+    "3 parts: body, slide or pump, magazine"
+   ],
+   "note": "Already above the PS2 budget, kept as it is"
+  },
+  {
+   "id": "rifle_l",
+   "name": "Assault rifle (held by enemies)",
+   "group": "weapons",
+   "kind": "weapon_tp",
+   "tris_before": 414,
+   "tris": 1656,
+   "size_m": [
+    0.076,
+    0.348,
+    0.812
+   ],
+   "source": {
+    "pack": "PSX-Weapons Assets [Free Pack] by Kuptchi (itch.io)",
+    "licence": "Free to use for anything without credit; not to be resold"
+   },
+   "tags": [
+    "weapon",
+    "third-person",
+    "goes in an enemy right hand"
+   ]
+  },
+  {
+   "id": "shotgun",
+   "name": "Pump shotgun (first person)",
+   "group": "weapons",
+   "kind": "weapon_fp",
+   "tris_before": 1668,
+   "tris": 6672,
+   "size_m": [
+    0.045,
+    0.168,
+    0.942
+   ],
+   "source": {
+    "pack": "PSX-Weapons Assets [Free Pack] by Kuptchi (itch.io)",
+    "licence": "Free to use for anything without credit; not to be resold"
+   },
+   "tags": [
+    "weapon",
+    "first-person",
+    "3 parts: body, slide or pump, magazine"
+   ]
+  },
+  {
+   "id": "shotgun_l",
+   "name": "Pump shotgun (held by enemies)",
+   "group": "weapons",
+   "kind": "weapon_tp",
+   "tris_before": 411,
+   "tris": 1644,
+   "size_m": [
+    0.036,
+    0.167,
+    0.939
+   ],
+   "source": {
+    "pack": "PSX-Weapons Assets [Free Pack] by Kuptchi (itch.io)",
+    "licence": "Free to use for anything without credit; not to be resold"
+   },
+   "tags": [
+    "weapon",
+    "third-person",
+    "goes in an enemy right hand"
+   ]
+  },
+  {
+   "id": "pistol",
+   "name": "Pistol (first person)",
+   "group": "weapons",
+   "kind": "weapon_fp",
+   "tris_before": 1955,
+   "tris": 7820,
+   "size_m": [
+    0.032,
+    0.141,
+    0.224
+   ],
+   "source": {
+    "pack": "PSX-Weapons Assets [Free Pack] by Kuptchi (itch.io)",
+    "licence": "Free to use for anything without credit; not to be resold"
+   },
+   "tags": [
+    "weapon",
+    "first-person",
+    "3 parts: body, slide or pump, magazine"
+   ]
+  },
+  {
+   "id": "pistol_l",
+   "name": "Pistol (held by enemies)",
+   "group": "weapons",
+   "kind": "weapon_tp",
+   "tris_before": 417,
+   "tris": 1668,
+   "size_m": [
+    0.032,
+    0.136,
+    0.215
+   ],
+   "source": {
+    "pack": "PSX-Weapons Assets [Free Pack] by Kuptchi (itch.io)",
+    "licence": "Free to use for anything without credit; not to be resold"
+   },
+   "tags": [
+    "weapon",
+    "third-person",
+    "goes in an enemy right hand"
+   ]
+  },
+  {
+   "id": "smg",
+   "name": "SMG (first person)",
+   "group": "weapons",
+   "kind": "weapon_fp",
+   "tris_before": 2877,
+   "tris": 2877,
+   "size_m": [
+    0.051,
+    0.183,
+    0.722
+   ],
+   "source": {
+    "pack": "PSX-Weapons Assets [Free Pack] by Kuptchi (itch.io)",
+    "licence": "Free to use for anything without credit; not to be resold"
+   },
+   "tags": [
+    "weapon",
+    "first-person",
+    "3 parts: body, slide or pump, magazine"
+   ],
+   "note": "Already above the PS2 budget, kept as it is"
+  },
+  {
+   "id": "smg_l",
+   "name": "SMG (held by enemies)",
+   "group": "weapons",
+   "kind": "weapon_tp",
+   "tris_before": 404,
+   "tris": 1616,
+   "size_m": [
+    0.051,
+    0.177,
+    0.715
+   ],
+   "source": {
+    "pack": "PSX-Weapons Assets [Free Pack] by Kuptchi (itch.io)",
+    "licence": "Free to use for anything without credit; not to be resold"
+   },
+   "tags": [
+    "weapon",
+    "third-person",
+    "goes in an enemy right hand"
+   ]
+  },
+  {
+   "id": "arms",
+   "name": "First-person gloved arms",
+   "group": "player",
+   "kind": "arms",
+   "tris_before": 1012,
+   "tris": 4048,
+   "size_m": [
+    0.115,
+    0.379,
+    0.128
+   ],
+   "source": {
+    "pack": "PSX First Person Arms by drillimpact (itch.io)",
+    "licence": "CC0"
+   },
+   "tags": [
+    "player",
+    "rig: hand_r, forearm_r, hand_l, forearm_l"
+   ]
+  },
+  {
+   "id": "car0",
+   "name": "Car: sedan",
+   "group": "level",
+   "kind": "vehicle",
+   "tris_before": 438,
+   "tris": 1752,
+   "size_m": [
+    1.785,
+    1.503,
+    4.305
+   ],
+   "source": {
+    "pack": "PSX Style Cars by GGBot (itch.io)",
+    "licence": "CC0 1.0"
+   },
+   "tags": [
+    "vehicle",
+    "cover",
+    "level"
+   ]
+  },
+  {
+   "id": "car1",
+   "name": "Car: hatchback",
+   "group": "level",
+   "kind": "vehicle",
+   "tris_before": 312,
+   "tris": 1248,
+   "size_m": [
+    2.029,
+    1.521,
+    4.562
+   ],
+   "source": {
+    "pack": "PSX Style Cars by GGBot (itch.io)",
+    "licence": "CC0 1.0"
+   },
+   "tags": [
+    "vehicle",
+    "cover",
+    "level"
+   ]
+  },
+  {
+   "id": "car2",
+   "name": "Car: estate",
+   "group": "level",
+   "kind": "vehicle",
+   "tris_before": 472,
+   "tris": 1888,
+   "size_m": [
+    1.947,
+    1.556,
+    5.147
+   ],
+   "source": {
+    "pack": "PSX Style Cars by GGBot (itch.io)",
+    "licence": "CC0 1.0"
+   },
+   "tags": [
+    "vehicle",
+    "cover",
+    "level"
+   ]
+  },
+  {
+   "id": "car3",
+   "name": "Car: small coupe",
+   "group": "level",
+   "kind": "vehicle",
+   "tris_before": 304,
+   "tris": 1216,
+   "size_m": [
+    1.736,
+    1.167,
+    4.422
+   ],
+   "source": {
+    "pack": "PSX Style Cars by GGBot (itch.io)",
+    "licence": "CC0 1.0"
+   },
+   "tags": [
+    "vehicle",
+    "cover",
+    "level"
+   ]
+  },
+  {
+   "id": "car4",
+   "name": "Car: van",
+   "group": "level",
+   "kind": "vehicle",
+   "tris_before": 376,
+   "tris": 1504,
+   "size_m": [
+    2.216,
+    2.247,
+    4.824
+   ],
+   "source": {
+    "pack": "PSX Style Cars by GGBot (itch.io)",
+    "licence": "CC0 1.0"
+   },
+   "tags": [
+    "vehicle",
+    "cover",
+    "level"
+   ]
+  },
+  {
+   "id": "jersey",
+   "name": "Concrete jersey barrier",
+   "group": "level",
+   "kind": "prop",
+   "tris_before": 44,
+   "tris": 176,
+   "size_m": [
+    2.479,
+    1.13,
+    0.814
+   ],
+   "source": {
+    "pack": "PSX style urban stacked pack by valsekamerplant (itch.io)",
+    "licence": "CC0"
+   },
+   "tags": [
+    "prop",
+    "cover",
+    "level"
+   ]
+  },
+  {
+   "id": "jersey2",
+   "name": "Jersey barrier (detailed)",
+   "group": "level",
+   "kind": "prop",
+   "tris_before": 126,
+   "tris": 504,
+   "size_m": [
+    2.479,
+    1.13,
+    0.814
+   ],
+   "source": {
+    "pack": "PSX style urban stacked pack by valsekamerplant (itch.io)",
+    "licence": "CC0"
+   },
+   "tags": [
+    "prop",
+    "cover",
+    "level"
+   ]
+  },
+  {
+   "id": "cone",
+   "name": "Traffic cone",
+   "group": "level",
+   "kind": "prop",
+   "tris_before": 84,
+   "tris": 336,
+   "size_m": [
+    0.4,
+    0.566,
+    0.4
+   ],
+   "source": {
+    "pack": "PSX style urban stacked pack by valsekamerplant (itch.io)",
+    "licence": "CC0"
+   },
+   "tags": [
+    "prop",
+    "decor",
+    "level"
+   ]
+  },
+  {
+   "id": "barrel",
+   "name": "Traffic drum",
+   "group": "level",
+   "kind": "prop",
+   "tris_before": 68,
+   "tris": 272,
+   "size_m": [
+    0.63,
+    0.761,
+    0.664
+   ],
+   "source": {
+    "pack": "PSX style urban stacked pack by valsekamerplant (itch.io)",
+    "licence": "CC0"
+   },
+   "tags": [
+    "prop",
+    "cover",
+    "level"
+   ]
+  },
+  {
+   "id": "dumpster",
+   "name": "Dumpster",
+   "group": "level",
+   "kind": "prop",
+   "tris_before": 224,
+   "tris": 896,
+   "size_m": [
+    1.275,
+    1.213,
+    2.28
+   ],
+   "source": {
+    "pack": "PSX style urban stacked pack by valsekamerplant (itch.io)",
+    "licence": "CC0"
+   },
+   "tags": [
+    "prop",
+    "cover",
+    "level"
+   ]
+  },
+  {
+   "id": "trashcan",
+   "name": "Bin",
+   "group": "level",
+   "kind": "prop",
+   "tris_before": 118,
+   "tris": 472,
+   "size_m": [
+    0.762,
+    0.941,
+    0.803
+   ],
+   "source": {
+    "pack": "PSX style urban stacked pack by valsekamerplant (itch.io)",
+    "licence": "CC0"
+   },
+   "tags": [
+    "prop",
+    "decor",
+    "level"
+   ]
+  },
+  {
+   "id": "trashbag",
+   "name": "Bin bags",
+   "group": "level",
+   "kind": "prop",
+   "tris_before": 94,
+   "tris": 376,
+   "size_m": [
+    0.761,
+    0.809,
+    0.909
+   ],
+   "source": {
+    "pack": "PSX style urban stacked pack by valsekamerplant (itch.io)",
+    "licence": "CC0"
+   },
+   "tags": [
+    "prop",
+    "decor",
+    "level"
+   ]
+  },
+  {
+   "id": "barrier",
+   "name": "Road barrier",
+   "group": "level",
+   "kind": "prop",
+   "tris_before": 112,
+   "tris": 448,
+   "size_m": [
+    2.183,
+    1.508,
+    0.967
+   ],
+   "source": {
+    "pack": "PSX style urban stacked pack by valsekamerplant (itch.io)",
+    "licence": "CC0"
+   },
+   "tags": [
+    "prop",
+    "cover",
+    "level"
+   ]
+  },
+  {
+   "id": "aframe",
+   "name": "A-frame sign",
+   "group": "level",
+   "kind": "prop",
+   "tris_before": 96,
+   "tris": 384,
+   "size_m": [
+    0.796,
+    1.192,
+    0.713
+   ],
+   "source": {
+    "pack": "PSX style urban stacked pack by valsekamerplant (itch.io)",
+    "licence": "CC0"
+   },
+   "tags": [
+    "prop",
+    "decor",
+    "level"
+   ]
+  },
+  {
+   "id": "bollard",
+   "name": "Bollard",
+   "group": "level",
+   "kind": "prop",
+   "tris_before": 56,
+   "tris": 224,
+   "size_m": [
+    0.432,
+    0.748,
+    0.443
+   ],
+   "source": {
+    "pack": "PSX style urban stacked pack by valsekamerplant (itch.io)",
+    "licence": "CC0"
+   },
+   "tags": [
+    "prop",
+    "decor",
+    "level"
+   ]
+  }
+ ]
+}

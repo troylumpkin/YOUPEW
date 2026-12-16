@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YouPew mesh library</title>
+<style>
+body{margin:0;background:#15171c;color:#e8e8ea;font:14px/1.4 system-ui,sans-serif;display:flex;flex-direction:column;height:100vh}
+header{padding:10px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #2a2d35}
+header h1{font-size:16px;margin:0;font-weight:600}
+select,button,label{font:inherit;color:inherit;background:#23262e;border:1px solid #3a3e48;border-radius:6px;padding:5px 9px}
+label{display:flex;gap:6px;align-items:center}
+main{flex:1;display:flex;min-height:0}
+.pane{flex:1;position:relative;border-right:1px solid #2a2d35}
+.pane:last-child{border-right:0}
+canvas{width:100%;height:100%;display:block;touch-action:none}
+.tag{position:absolute;left:10px;top:8px;background:#0009;padding:4px 8px;border-radius:5px;font-size:13px}
+.tag b{color:#ffd166}
+#info{font-size:13px;color:#aab}
+</style></head><body>
+<header><h1>YouPew mesh library</h1>
+<select id="pick"></select>
+<label><input type="checkbox" id="wire"> Wireframe</label>
+<label><input type="checkbox" id="spin" checked> Spin</label>
+<span id="info"></span></header>
+<main><div class="pane"><canvas id="c0"></canvas><div class="tag" id="t0">Game today (PS1)</div></div>
+<div class="pane"><canvas id="c1"></canvas><div class="tag" id="t1">Library (PS2)</div></div></main>
+<script>
+(async()=>{
+const q=new URLSearchParams(location.search),base=q.get('base')||'../';
+const [lib,orig,cat]=await Promise.all([fetch('ps2_models.json').then(r=>r.json()),fetch(base+'models.json').then(r=>r.json()).catch(()=>null),fetch('catalog.json').then(r=>r.json())]);
+const img=await new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=base+'models.png'});
+function decode(J){const s=atob(J.d),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const b=u.buffer,M={};
+  for(const k in J.m){const m=J.m[k],nv=m.nv,nc=m.nc;M[k]={m,p:new Int16Array(b,m.p,nv*3),n:new Int8Array(b,m.n,nv*3),b:new Uint8Array(b,m.b,nv),i:new Uint16Array(b,m.i,nc),u:new Uint16Array(b,m.u,nc*2)}}return M}
+const L=decode(lib),O=orig?decode(orig):null;
+const sel=document.getElementById('pick');
+for(const g of cat.groups){const og=document.createElement('optgroup');og.label=g.title;for(const a of cat.assets.filter(a=>a.group===g.id)){const o=document.createElement('option');o.value=a.id;o.textContent=a.name;og.appendChild(o)}sel.appendChild(og)}
+if(q.get('m'))sel.value=q.get('m');
+function view(cv){const gl=cv.getContext('webgl',{antialias:true,preserveDrawingBuffer:true});
+  const vs=`attribute vec3 P;attribute vec3 N;attribute vec2 U;attribute vec3 B;uniform mat4 M;uniform mat3 R;varying vec2 vu;varying float l;varying vec3 vb;
+  void main(){vec3 n=normalize(R*N);l=.38+.62*max(dot(n,normalize(vec3(.5,.8,.6))),0.)+.18*max(dot(n,vec3(-.6,.1,-.5)),0.);vu=U;vb=B;gl_Position=M*vec4(P,1.);}`;
+  const fs=`precision mediump float;uniform sampler2D T;uniform float W;varying vec2 vu;varying float l;varying vec3 vb;
+  void main(){vec4 c=texture2D(T,vu);if(c.a<.4)discard;vec3 col=c.rgb*l*1.6;if(W>.5){float e=min(min(vb.x,vb.y),vb.z);col=mix(vec3(1.,.82,.4),col*.5,smoothstep(0.,fwidth(e)*1.3,e));}gl_FragColor=vec4(col,1.);}`;
+  gl.getExtension('OES_standard_derivatives');
+  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,t===gl.FRAGMENT_SHADER?'#extension GL_OES_standard_derivatives:enable\n'+s:s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o};
+  const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+  const tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  const bf=gl.createBuffer(),loc=n=>gl.getAttribLocation(pr,n);let cnt=0,ctr=[0,0,0],rad=1;
+  return{set(e,bind){if(!e){cnt=0;return}const m=e.m,s=m.s,nc=m.nc,a=new Float32Array(nc*11),mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+      for(let c=0;c<nc;c++){const v=e.i[c],o=c*11,bd=bind[e.b[v]]||[0,0,0];for(let j=0;j<3;j++){const x=e.p[v*3+j]*s+bd[j];a[o+j]=x;if(x<mn[j])mn[j]=x;if(x>mx[j])mx[j]=x;a[o+3+j]=e.n[v*3+j]/127}a[o+6]=e.u[c*2]/65535;a[o+7]=e.u[c*2+1]/65535;a[o+8+c%3]=1}
+      ctr=[0,1,2].map(j=>(mn[j]+mx[j])/2);rad=Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])/2;cnt=nc;gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW)},
+    draw(yaw,pitch,wire){const w=cv.clientWidth*devicePixelRatio|0,h=cv.clientHeight*devicePixelRatio|0;if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+      gl.viewport(0,0,w,h);gl.clearColor(.16,.17,.2,1);gl.clear(16640);gl.enable(gl.DEPTH_TEST);if(!cnt)return;
+      const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),R=[cy,sp*sy,-cp*sy, 0,cp,sp, sy,-sp*cy,cp*cy];
+      const f=1/Math.tan(.35),as=w/h,d=rad*f*1.08/Math.min(1,as),n=.01,fa=d*4,M=new Float32Array(16);
+      // model: translate -ctr, rotate R (column-major mat3 above), then push back d along -z
+      const Rm=(r,c)=>R[c*3+r];for(let c=0;c<4;c++)for(let r=0;r<4;r++){let v;if(c<3){v=r<3?Rm(r,c):0}else{v=r<3?-(Rm(r,0)*ctr[0]+Rm(r,1)*ctr[1]+Rm(r,2)*ctr[2])+(r===2?-d:0):1}
+        M[c*4+r]=v}
+      const P=[f/as,0,0,0, 0,f,0,0, 0,0,(fa+n)/(n-fa),-1, 0,0,2*fa*n/(n-fa),0],X=new Float32Array(16);
+      for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=P[k*4+r]*M[c*4+k];X[c*4+r]=s}
+      gl.uniformMatrix4fv(gl.getUniformLocation(pr,'M'),false,X);gl.uniformMatrix3fv(gl.getUniformLocation(pr,'R'),false,new Float32Array(R));gl.uniform1f(gl.getUniformLocation(pr,'W'),wire?1:0);
+      gl.bindBuffer(gl.ARRAY_BUFFER,bf);[['P',3,0],['N',3,3],['U',2,6],['B',3,8]].forEach(([nm,sz,of])=>{const l=loc(nm);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,44,of*4)});
+      gl.drawArrays(gl.TRIANGLES,0,cnt)}}}
+const V0=view(document.getElementById('c0')),V1=view(document.getElementById('c1'));
+let yaw=q.has('yaw')?+q.get('yaw'):.6,pitch=q.has('pitch')?+q.get('pitch'):.15,drag=null;
+function pick(){const k=sel.value,a=cat.assets.find(x=>x.id===k),e=L[k],bind=e.m.parts.map(p=>p.bind||p.a);V1.set(e,bind);V0.set(O&&O[k],bind);
+  document.getElementById('t0').innerHTML=O&&O[k]?`Game today (PS1) · <b>${a.tris_before}</b> tris`:'Original not loaded';document.getElementById('t1').innerHTML=`Library (PS2) · <b>${a.tris}</b> tris`;
+  document.getElementById('info').textContent=`${a.group} · ${a.source.pack} · ${a.source.licence}`}
+sel.onchange=pick;pick();
+addEventListener('pointerdown',e=>{if(e.target.tagName==='CANVAS')drag=[e.clientX,e.clientY]});addEventListener('pointerup',()=>drag=null);
+addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.01;pitch=Math.max(-1.4,Math.min(1.4,pitch+(e.clientY-drag[1])*.01));drag=[e.clientX,e.clientY]});
+let last=performance.now();(function fr(t){const dt=(t-last)/1000;last=t;if(document.getElementById('spin').checked&&!drag)yaw+=dt*.5;const w=document.getElementById('wire').checked;V0.draw(yaw,pitch,w);V1.draw(yaw,pitch,w);requestAnimationFrame(fr)})(last);
+window.__ready=true})();
+</script></body></html>
