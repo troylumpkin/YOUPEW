@@ -24,10 +24,10 @@ so a game loads only the kits it uses.
 
 | Kit | Files | Objects | What's in it |
 |---|---|---|---|
-| City buildings | level/buildings.json, .webp | 10 | 4 to 8 storey city blocks with shopfronts, 17 to 26 m tall |
-| Trees | level/trees.json, .webp | 8 | trees 2.5 to 15 m tall, branch cards with see-through leaves |
+| City buildings | level/buildings.json, .webp | 10 | city blocks with shopfronts, 12 to 26 m tall (about 4 to 8 storeys) |
+| Trees | level/trees.json, .webp | 8 | trees 4.5 to 20 m tall, branch cards with see-through leaves |
 | Village house and furniture | level/interior.json, .webp | 95 | a furnished bungalow shell, beds, chairs, sofas, kitchen, lamps, food, radios |
-| Abandoned house and contents | level/abandoned.json, .webp | 80 | a whole two-storey house with pool and patio, a van, old furniture, boxes, rubbish |
+| Abandoned house and contents | level/abandoned.json, .webp | 80 | a whole house with pool and patio (44 by 49 m with its yard), a van, old furniture, boxes, rubbish |
 
 Every kit model is one rigid part, in metres, Y up, origin at the centre of its floor, with half sizes `hx`, `hz` and height `hy`
 (the same fields the street props use). Draw it like a street prop (`mdlS`), with the kit's sheet bound instead of models.png
