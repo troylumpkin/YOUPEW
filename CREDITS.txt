@@ -102,3 +102,7 @@ BATTLE ROYALE ISLAND
 - Rocket launch: a cannon shot from "25 CC0 bang / firework SFX" by rubberduck (listed above), with the air whoosh (pyranostudios).
 - The jeep, the helicopter, the cargo plane and the rocket launcher are not library models: none of the downloaded packs has one,
   so they are put together in the game from plain boxes and tubes covered with the library textures (camouflage, metal, glass, tyres).
+
+PS2 MESH LIBRARY (library/)
+- library/ps2_models.json holds the same library models listed above, subdivided by this project for more detail.
+  Same packs, same terms; nothing new was downloaded.
