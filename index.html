@@ -50,6 +50,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #cross i:nth-child(4){top:calc(var(--u)*-.25);height:calc(var(--u)*.5);width:calc(var(--u)*2.2);left:var(--g)}
 #scope{position:absolute;inset:0;opacity:0;pointer-events:none}
 #scope svg{position:absolute;left:50%;top:0;height:100%;aspect-ratio:1;transform:translateX(-50%);overflow:visible;shape-rendering:crispEdges}
+#scope .blur{position:absolute;inset:0;backdrop-filter:blur(7px) brightness(.7);-webkit-backdrop-filter:blur(7px) brightness(.7);-webkit-mask:radial-gradient(circle at 50% 50%,transparent calc(var(--u)*60),#000 calc(var(--u)*61));mask:radial-gradient(circle at 50% 50%,transparent calc(var(--u)*60),#000 calc(var(--u)*61))}.hd #scope .blur{display:none}
 #dot{position:absolute;left:50%;top:50%;width:calc(var(--u)*1.2);height:calc(var(--u)*1.2);margin:calc(var(--u)*-.6) 0 0 calc(var(--u)*-.6);background:#ff2a1a;box-shadow:0 0 calc(var(--u)*1.5) #ff2a1a;opacity:0}
 #hitm{position:absolute;left:50%;top:50%;width:calc(var(--u)*7);height:calc(var(--u)*7);margin:calc(var(--u)*-3.5) 0 0 calc(var(--u)*-3.5);opacity:0;background:linear-gradient(45deg,#0000 44%,#fff 44%,#fff 56%,#0000 56%),linear-gradient(-45deg,#0000 44%,#fff 44%,#fff 56%,#0000 56%);-webkit-mask:radial-gradient(circle,#0000 28%,#000 30%);mask:radial-gradient(circle,#0000 28%,#000 30%)}
 #hitm.k{background:linear-gradient(45deg,#0000 44%,var(--bad) 44%,var(--bad) 56%,#0000 56%),linear-gradient(-45deg,#0000 44%,var(--bad) 44%,var(--bad) 56%,#0000 56%)}
@@ -723,7 +724,7 @@ const rw=()=>{const b=[0,1,3,0,1,3,2][Math.random()*7|0];return b===2?2+4*(1+(Ma
 const P={name:'YOU',p:[0,0,0],v:[0,0,0],yaw:0,pitch:0,hp:100,alive:true,ground:true,h:1.7,eye:1.55,slideT:0,sd:[0,0],w:0,ammo:[30,6,12,5],nades:2,fireT:0,reloadT:0,adsT:0,kick:0,regenT:0,kills:0,deaths:0,respT:0,bob:0,stepT:0,sway:0,pumpT:0,swapT:0,nadeT:0,flashT:0,mv:0,idle:0,lean:0,dip:0,dipV:0,ol:[0,0,0],mant:null};
 const BN=[['VIPER',[1.5,.3,.25],105],['GHOST',[1.4,1.4,1.4],128],['ROOK',[.3,.6,1.6],96],['JINX',[1.2,.4,1.5],142],['TANK',[1.6,.9,.2],88],['WRAITH',[.2,1.4,1.3],118],['ONYX',[.4,.4,.45],100]];
 let B=[],ents=[],parts=[],tracers=[],nades=[],debris=[],lights=[],timeLeft=ROUND,trauma=0,dmgA=0,flashA=0,hitA=0,dirA=0,dirAng=0,msgT=0,killer=null,gT=0;
-const I={mx:0,my:0,lx:0,ly:0,fire:false,aim:false,aimT:false,jump:0,slide:0,crouch:false};
+const I={sdx:0,sdy:0,mx:0,my:0,lx:0,ly:0,fire:false,aim:false,aimT:false,jump:0,slide:0,crouch:false};
 const K={};let mdx=0,mdy=0,locked=false,noLock=false;
 const eyeOf=e=>[e.p[0],e.p[1]+(e===P?P.eye:1.55-.5*e.cr-1.12*(e.pr||0)),e.p[2]],chestOf=e=>[e.p[0],e.p[1]+(e===P?P.h*.6:1-.4*e.cr-.7*(e.pr||0)),e.p[2]];
 const shakeAdd=v=>{trauma=Math.min(1,trauma+v)};
@@ -1337,7 +1338,8 @@ function updPlayer(dt){
   if(DR&&P.alive){droneStep(dt);return}
   if(DG&&P.alive){dogCtl(dt);return}
   const sens=.0026*(P.adsT>.5?(P.w%4===3?.225:.62):1);P.yaw-=mdx*sens;P.pitch-=mdy*sens;mdx=mdy=0;
-  const sc=scoped(),lx=I.lx+(sc?I.mx*1.22:0)+GPD.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8,ly=I.ly+(sc?I.my*1.22:0)+GPD.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.6,ar=P.adsT>.5?(P.w%4===3?.24:.5):1;
+  const sc=scoped();if(sc){const g=(WPN[P.w].zf||.3)/(U*100)*1.15;P.yaw-=I.sdx*g;P.pitch=clamp(P.pitch-I.sdy*g,-1.45,1.45)}I.sdx=I.sdy=0;   // drag: the world follows the thumb, no easing
+  const lx=I.lx+GPD.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8,ly=I.ly+GPD.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.6,ar=P.adsT>.5?(P.w%4===3?.24:.5):1;
   P.yaw-=lx*Math.abs(lx)*3.41*ar*dt;P.pitch=clamp(P.pitch-ly*Math.abs(ly)*2.2*ar*dt,-1.45,1.45);P.sway=lerp(P.sway,clamp(-lx*2,-1,1),1-Math.exp(-8*dt));
   if(!P.alive){if(RY){brDead(dt);return}if(Z){msg('DOWN<small>'+(zMates()?'you are back when this wave is cleared':'the house is lost')+'</small>',.2);return}P.respT-=dt;msg(`DOWN${killer?'<small>taken out by '+killer+'</small>':''}<small>back in ${Math.max(0,P.respT).toFixed(1)}</small>`,.2);if(P.respT<=0)spawnP();return}
   // off a cliff, a roof or a tall building with open air under you: jump again and the chute comes out (then cut and reopen as in the drop)
@@ -1639,17 +1641,16 @@ function medStep(dt){for(const m of LV.meds){if(!m.on){if((m.t-=dt)<=0)m.on=true
 /* ---------- loot cases, pickups, two-gun carry, FPV drone ---------- */
 const CASE_COLS=[[1,.12,.7],[.1,.9,1],[.35,1,.15],[1,.8,.08],[.62,.3,1],[1,.38,.08],[.15,.45,1]];
 const svg=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
-{let h='<rect x="-400" y="-400" width="900" height="401" fill="#000"/><rect x="-400" y="99" width="900" height="401" fill="#000"/>';const C=2,cx=50,rw_=(r,op)=>{for(let y=0;y<100;y+=C){const dy=y+C/2-cx,hw=Math.abs(dy)<r?Math.round(Math.sqrt(r*r-dy*dy)/C)*C:0;
-    h+=`<rect x="-400" y="${y}" width="${cx-hw+400}" height="${C+.05}" fill="#000" fill-opacity="${op}"/><rect x="${cx+hw}" y="${y}" width="${cx-hw+400}" height="${C+.05}" fill="#000" fill-opacity="${op}"/>`}};
-  rw_(46,1);rw_(43,.45);rw_(40,.22);
+{let h='';const R=57;   // glass radius in hundredths of the screen height: wider than the screen is tall, so only the sides show the blurred world
+  // the rim: a dark tube with a soft inner shadow, and the blurred world beyond it (drawn by the HD post pass, or a CSS blur in retro)
+  h+=`<circle cx="50" cy="50" r="${R+5}" fill="none" stroke="#000" stroke-width="10"/><circle cx="50" cy="50" r="${R-1}" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="3"/><circle cx="50" cy="50" r="${R-3.5}" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="3"/>`;
   const bar=(x,y,w,hh)=>{h+=`<rect x="${x-.25}" y="${y-.25}" width="${w+.5}" height="${hh+.5}" fill="#000"/><rect x="${x}" y="${y}" width="${w}" height="${hh}" fill="#fff"/>`};
-  // four bars with a centre gap, like the hip crosshair, thicker toward the rim, with range ticks
-  bar(4,49.75,23,.5);bar(73,49.75,23,.5);bar(49.75,73,.5,23);bar(49.75,4,.5,23);
-  bar(27,49.75,20.5,.5);bar(52.5,49.75,20.5,.5);bar(49.75,52.5,.5,20.5);bar(49.75,36,.5,11.5);
-  bar(4,49.4,20,1.2);bar(76,49.4,20,1.2);bar(49.4,76,1.2,20);
+  // thick posts from the rim, fine wires to a small centre gap, range ticks below
+  bar(50-R,49.4,R-24,1.2);bar(74,49.4,R-24,1.2);bar(49.4,74,1.2,R-24);
+  bar(26,49.75,21.5,.5);bar(52.5,49.75,21.5,.5);bar(49.75,52.5,.5,21.5);bar(49.75,30,.5,17.5);
   for(const d of[6,12,18]){bar(50-d-.25,48.8,.5,2.4);bar(50+d-.25,48.8,.5,2.4);bar(48.8,50+d-.25,2.4,.5)}
   bar(49.75,49.75,.5,.5);
-  $('scope').innerHTML='<svg viewBox="0 0 100 100">'+h+'</svg>'}
+  $('scope').innerHTML='<div class="blur"></div><svg viewBox="0 0 100 100">'+h+'</svg>'}
 const WICON=[svg('M1 9h4l1-2h9v2h8v2h-8l-1 3h-3l-.5-3H8l-2 5H3l1.5-5H1z'),svg('M1 9h22v2H13l-1 2H7l-1 4H3l1-6H1zM14 12h6v1.5h-6z'),svg('M3 8h15v4h-7l-1 7H6l1-7H3z'),svg('M1 10h5l1-1h5V6h6v3h5v1.5H14l-1 2.5h-3v-2.5H8l-2 5H3l1.5-5H1z'),svg('M1 9.5h13l2-2.5h4l3 4-3 4h-4l-2-2.5h-3l-1 4.5H8l1-4.5H1z')];
 const DICON=svg('M2 4h6v2H6l3 4h6l3-4h-2V4h6v2h-2l-3 5v2l3 5h2v2h-6v-2h2l-3-4H9l-3 4h2v2H2v-2h2l3-5v-2L4 6H2z');
 P.slots=[2,-1];P.si=0;P.drones=0;P.coins=0;P.res=[0,0,48,0,0];
@@ -2027,8 +2028,8 @@ function setLights(on){for(let i=0;i<4;i++){const L=on?lights[i]:null;if(L){cons
 /* ---------- HD post-processing: the scene renders into a texture, then bloom, FXAA, filmic grading, vignette and grain ---------- */
 const PP={ok:false,w:0,h:0};
 function ppInit(){const VSP='attribute vec2 aP;varying vec2 v;void main(){v=aP*.5+.5;gl_Position=vec4(aP,0.,1.);}',
-    mk=fs=>{const q=gl.createProgram();gl.attachShader(q,sh(gl.VERTEX_SHADER,VSP));gl.attachShader(q,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D uS;uniform sampler2D uB;uniform vec2 uPx;uniform vec3 uGr;uniform float uT;\n'+fs));gl.bindAttribLocation(q,0,'aP');gl.linkProgram(q);
-      if(!gl.getProgramParameter(q,gl.LINK_STATUS))throw gl.getProgramInfoLog(q);const L={};for(const n of['uS','uB','uPx','uGr','uT'])L[n]=gl.getUniformLocation(q,n);return{q,L}};
+    mk=fs=>{const q=gl.createProgram();gl.attachShader(q,sh(gl.VERTEX_SHADER,VSP));gl.attachShader(q,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec2 v;uniform sampler2D uS;uniform sampler2D uB;uniform vec2 uPx;uniform vec3 uGr;uniform float uT;uniform sampler2D uC;uniform float uSc;uniform float uAs;\n'+fs));gl.bindAttribLocation(q,0,'aP');gl.linkProgram(q);
+      if(!gl.getProgramParameter(q,gl.LINK_STATUS))throw gl.getProgramInfoLog(q);const L={};for(const n of['uS','uB','uPx','uGr','uT','uC','uSc','uAs'])L[n]=gl.getUniformLocation(q,n);return{q,L}};
   try{
   // bright pass: only what is near white glows (muzzle flashes, lamps, lava, the sun's haze)
   PP.br=mk('void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(mod(float(i),2.),floor(float(i)/2.))-.5;c+=texture2D(uS,v+o*uPx).rgb;}c*=.25;float l=max(c.r,max(c.g,c.b));gl_FragColor=vec4(c*smoothstep(.93,1.,l)*1.1,1.);}');
@@ -2038,6 +2039,7 @@ void main(){vec3 c=texture2D(uS,v).rgb;
  // FXAA-lite: soften only along high-contrast edges
  float n=lu(texture2D(uS,v+vec2(0.,uPx.y)).rgb),s=lu(texture2D(uS,v-vec2(0.,uPx.y)).rgb),e=lu(texture2D(uS,v+vec2(uPx.x,0.)).rgb),w=lu(texture2D(uS,v-vec2(uPx.x,0.)).rgb),m=lu(c);
  float r=max(max(n,s),max(max(e,w),m))-min(min(n,s),min(min(e,w),m));if(r>max(.06,m*.15)){vec2 d=normalize(vec2(-((n)-(s)),(e)-(w))+1e-4)*uPx;c=(c*2.+texture2D(uS,v+d*.6).rgb+texture2D(uS,v-d*.6).rgb)*.25;}
+ if(uSc>0.){float d=length((v-.5)*vec2(uAs,1.));c=mix(c,texture2D(uC,v).rgb*.72,smoothstep(uSc-.004,uSc+.004,d));}   // sniper scope: out of focus beyond the glass
  c+=texture2D(uB,v).rgb*.7;
  c=c*uGr;c=clamp(c,0.,1.2);c=c/(1.+c*.18)*1.18;            // soft highlight roll-off
  c=mix(c,c*c*(3.-2.*clamp(c,0.,1.)),.3);                   // filmic contrast
@@ -2051,10 +2053,10 @@ function ppTarget(w,h,depth){const t=gl.createTexture();gl.bindTexture(gl.TEXTUR
   const f=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);
   let rb=null;if(depth){rb=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,rb);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_STENCIL,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_STENCIL_ATTACHMENT,gl.RENDERBUFFER,rb)   /* 24-bit depth: 16 bits fights over a 1 km view */}
   const ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,tex);return{t,f,rb,w,h,ok}}
-function ppSize(W,H){if(PP.w===W&&PP.h===H)return PP.ok;for(const k of['sc','b1','b2'])if(PP[k]){gl.deleteTexture(PP[k].t);gl.deleteFramebuffer(PP[k].f);if(PP[k].rb)gl.deleteRenderbuffer(PP[k].rb)}
-  const bw=Math.max(1,W>>2),bh=Math.max(1,H>>2);PP.sc=ppTarget(W,H,1);PP.b1=ppTarget(bw,bh);PP.b2=ppTarget(bw,bh);PP.w=W;PP.h=H;if(!(PP.sc.ok&&PP.b1.ok&&PP.b2.ok))PP.ok=false;return PP.ok}
-function ppPass(P,src,src2,dst,px){const L=P.L;gl.useProgram(P.q);gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:cv.width,dst?dst.h:cv.height);
-  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,src2?src2.t:null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform1i(L.uS,0);gl.uniform1i(L.uB,1);gl.uniform2f(L.uPx,px[0],px[1]);
+function ppSize(W,H){if(PP.w===W&&PP.h===H)return PP.ok;for(const k of['sc','b1','b2','b3'])if(PP[k]){gl.deleteTexture(PP[k].t);gl.deleteFramebuffer(PP[k].f);if(PP[k].rb)gl.deleteRenderbuffer(PP[k].rb)}
+  const bw=Math.max(1,W>>2),bh=Math.max(1,H>>2);PP.sc=ppTarget(W,H,1);PP.b1=ppTarget(bw,bh);PP.b2=ppTarget(bw,bh);PP.b3=ppTarget(bw,bh);PP.w=W;PP.h=H;if(!(PP.sc.ok&&PP.b1.ok&&PP.b2.ok&&PP.b3.ok))PP.ok=false;return PP.ok}
+function ppPass(P,src,src2,dst,px,src3){const L=P.L;gl.useProgram(P.q);gl.bindFramebuffer(gl.FRAMEBUFFER,dst?dst.f:null);gl.viewport(0,0,dst?dst.w:cv.width,dst?dst.h:cv.height);
+  if(src3){gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,src3.t);gl.uniform1i(L.uC,3)}gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,src2?src2.t:null);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform1i(L.uS,0);gl.uniform1i(L.uB,1);gl.uniform2f(L.uPx,px[0],px[1]);
   gl.bindBuffer(gl.ARRAY_BUFFER,PP.qb);gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,8,0);gl.drawArrays(gl.TRIANGLES,0,6)}
 /* sun shadow map: the world's depth seen from the sun, packed into RGBA, over a square that follows the camera */
 const SH={ok:false,n:0};
@@ -2087,7 +2089,8 @@ function render(t){
   const st=[gl.DEPTH_TEST,gl.BLEND,gl.CULL_FACE].map(k=>gl.isEnabled(k));gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.disable(gl.CULL_FACE);
   const W=cv.width,H=cv.height,bw=PP.b1.w,bh=PP.b1.h;
   ppPass(PP.br,PP.sc,null,PP.b1,[1/W,1/H]);ppPass(PP.bl,PP.b1,null,PP.b2,[1/bw,0]);ppPass(PP.bl,PP.b2,null,PP.b1,[0,1/bh]);ppPass(PP.bl,PP.b1,null,PP.b2,[2/bw,0]);ppPass(PP.bl,PP.b2,null,PP.b1,[0,2/bh]);
-  gl.useProgram(PP.co.q);const g=GRADE[GM]||GRADE[0];gl.uniform3f(PP.co.L.uGr,g[0],g[1],g[2]);gl.uniform1f(PP.co.L.uT,(t||0)%1000*.001);ppPass(PP.co,PP.sc,PP.b1,null,[1/W,1/H]);
+  const sco=state==='play'&&P.alive&&P.w%4===3&&P.adsT>.8;if(sco){ppPass(PP.bl,PP.sc,null,PP.b2,[3/W,0]);ppPass(PP.bl,PP.b2,null,PP.b3,[0,2/bh]);ppPass(PP.bl,PP.b3,null,PP.b2,[2/bw,0]);ppPass(PP.bl,PP.b2,null,PP.b3,[0,2/bh])}
+  gl.useProgram(PP.co.q);gl.uniform1f(PP.co.L.uSc,sco?.6:0);gl.uniform1f(PP.co.L.uAs,W/H);const g=GRADE[GM]||GRADE[0];gl.uniform3f(PP.co.L.uGr,g[0],g[1],g[2]);gl.uniform1f(PP.co.L.uT,(t||0)%1000*.001);ppPass(PP.co,PP.sc,PP.b1,null,[1/W,1/H],sco?PP.b3:null);
   gl.disableVertexAttribArray(0);gl.useProgram(pr);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);gl.viewport(0,0,W,H);
   [gl.DEPTH_TEST,gl.BLEND,gl.CULL_FACE].forEach((k,i)=>st[i]?gl.enable(k):gl.disable(k))}
 function renderScene(t){
@@ -2523,6 +2526,8 @@ function stick(zone,base,cb,dbl,tap,far){let id=null,ox=0,oy=0,tD=0,tU=-1e9,mxd=
   zone.addEventListener('pointerup',up);zone.addEventListener('pointercancel',up)}
 // looking down the sniper scope: the left stick aims instead of walking
 function scoped(){return P.alive&&P.adsT>.5&&P.w%4===3}
+{let sid=null,sx=0,sy=0;const z=$('lz');z.addEventListener('pointerdown',e=>{if(sid===null){sid=e.pointerId;const q=pl(e);sx=q[0];sy=q[1]}});
+  z.addEventListener('pointermove',e=>{if(e.pointerId!==sid)return;const q=pl(e);if(scoped()){I.sdx+=q[0]-sx;I.sdy+=q[1]-sy}sx=q[0];sy=q[1]});const u=e=>{if(e.pointerId===sid)sid=null};z.addEventListener('pointerup',u);z.addEventListener('pointercancel',u)}
 const STK=1.5;let sprD=false,sprF=false;const sprSet=()=>{const v=(sprD||sprF)&&!scoped();if(v!==I.sprint){I.sprint=v;$('lb').classList.toggle('spr',v);if(v)hap(12)}};
 stick($('lz'),$('lb'),(x,y)=>{const d=Math.hypot(x,y)*STK,k=d>1?STK/d:STK;I.mx=x*k;I.my=y*k},v=>{sprD=v;sprSet()},null,v=>{sprF=v;sprSet()});stick($('rz'),$('rb'),(x,y)=>{const k=Math.sqrt(STK);I.lx=x*k;I.ly=y*k},null,()=>{I.jump=1;hap(8)});
 let slT=0,slHeld=false,slUsed=false;
