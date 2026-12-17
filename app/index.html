@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E0F12">
+<title>YouPew: make a shooter from one sentence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=Bungee&family=Black+Ops+One&family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0E0F12;--s1:#15171B;--s2:#1A1C21;--ln:#2A2D34;--ln2:#3A3E47;--tx:#F2F2F0;--mu:#A0A3AB;--ac:#FF5A1F;--ac2:#FF7A45}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,textarea{font:inherit;color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.scr{display:none;flex:1;flex-direction:column;min-height:100dvh}
+.scr.on{display:flex}
+header.top{height:60px;flex-shrink:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 12px;padding-top:env(safe-area-inset-top)}
+header.top .t{font:700 16px 'Space Grotesk',sans-serif;letter-spacing:.04em}
+.back{justify-self:start;display:flex;align-items:center;gap:4px;height:44px;padding:0 8px;border:0;background:none;color:#D6D7DA;font-size:15px;font-weight:500;cursor:pointer}
+.brand{display:flex;align-items:center;gap:8px;font:700 22px 'Space Grotesk',sans-serif;letter-spacing:.04em}
+.brand b{color:var(--ac);font-weight:700}
+main{flex:1;padding:4px 20px 24px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font:700 30px/34px 'Space Grotesk',sans-serif}
+.lbl{font:600 12px Inter,sans-serif;letter-spacing:.08em;color:var(--mu)}
+textarea,input[type=text]{width:100%;border-radius:14px;border:1.5px solid var(--ln2);background:var(--s2);padding:14px;font-size:17px;line-height:24px;resize:none}
+textarea:focus,input:focus{outline:2px solid var(--ac);outline-offset:1px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px;scrollbar-width:none}
+.chip{flex-shrink:0;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--ln);background:var(--s2);color:#D6D7DA;font-size:13px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--ac);color:#FF9A70}
+.wrap{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:14px;border-radius:14px;border:1.5px solid var(--ln);background:var(--s2);text-align:left;cursor:pointer}
+.mode[aria-pressed=true]{border-color:var(--ac);background:#2A1A12}
+.mode b{font:700 15px 'Space Grotesk',sans-serif}.mode span{font-size:12px;line-height:16px;color:var(--mu)}
+.mode svg{width:24px;height:24px;stroke:var(--ac2);fill:none;stroke-width:1.8}
+.cta,.ghost{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:14px;font:700 17px 'Space Grotesk',sans-serif;letter-spacing:.06em;cursor:pointer;text-decoration:none;width:100%}
+.cta{background:var(--ac);color:var(--bg);border:0}.cta:active{background:var(--ac2)}
+.cta:disabled{opacity:.45}
+.ghost{background:none;border:1.5px solid var(--ln2);color:var(--tx)}
+.note{margin:0;text-align:center;font-size:12px;line-height:17px;color:var(--mu)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--s2);border:1px solid var(--ln)}
+.seg button{min-height:44px;border:0;border-radius:10px;background:none;color:#D6D7DA;font-size:13px;font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ac);color:var(--bg)}
+footer.bar{flex-shrink:0;position:sticky;bottom:0;background:var(--bg);padding:12px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--ln);display:flex;flex-direction:column;gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* pitch card */
+.hero{border-radius:22px;padding:22px 18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.hero h2{margin:0;word-break:break-word}
+.hero p{margin:0;font-size:15px;line-height:21px}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.badge{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;font:700 12px Inter,sans-serif;letter-spacing:.06em}
+.feats{list-style:none;margin:0;padding:16px;border-radius:16px;background:var(--s1);border:1px solid var(--ln);display:flex;flex-direction:column;gap:14px}
+.feats li{display:flex;gap:12px;align-items:flex-start}
+.feats i{flex-shrink:0;width:10px;height:10px;margin-top:6px}
+.feats small{display:block;font:700 12px Inter,sans-serif;letter-spacing:.08em;color:var(--mu)}
+.feats span{font-size:15px;line-height:21px}
+.tag{align-self:center;padding:4px 10px;border-radius:8px;background:#1F2330;border:1px dashed #4A5170;color:#AFC0FF;font-size:12px}
+/* pitching */
+.spin{width:130px;height:130px;margin:28px auto 0;animation:sp 2.2s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:14px}
+.steps li{display:flex;align-items:center;gap:12px;font-size:16px;color:#80838B}
+.steps li.ok{color:var(--tx)}
+.steps li i{width:26px;height:26px;border-radius:13px;border:1.5px solid var(--ln2);display:flex;align-items:center;justify-content:center}
+.steps li.ok i{background:var(--ac);border-color:var(--ac)}
+.bar2{height:10px;border-radius:5px;background:var(--ln);overflow:hidden}.bar2>div{height:100%;width:0;background:var(--ac);transition:width .2s}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:#F2F2F0;color:#0E0F12;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.bar2>div{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- 1. PROMPT -->
+<section class="scr on" id="sPrompt" aria-label="Make a game">
+  <header class="top" style="grid-template-columns:1fr auto"><span class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FF5A1F" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg><span>YOU<b>PEW</b></span></span><span class="chip" style="cursor:default">Prototype</span></header>
+  <main>
+    <h1>What do you want to shoot?</h1>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <label class="lbl" for="prompt">YOUR IDEA</label>
+      <textarea id="prompt" rows="3" maxlength="200" placeholder="Describe a game in a sentence…">alien shooter in a toy factory</textarea>
+      <div class="chips" id="tries"></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="lbl" id="mlbl">GAME MODE</div>
+      <div class="modes" role="group" aria-labelledby="mlbl">
+        <button class="mode" data-m="auto" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z"/></svg><b>Surprise me</b><span>YouPew picks the best fit</span></button>
+        <button class="mode" data-m="0" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg><b>Deathmatch</b><span>Fast rounds, most kills wins</span></button>
+        <button class="mode" data-m="2" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="4"/></svg><b>Battle Royale</b><span>Drop in, last one standing</span></button>
+        <button class="mode" data-m="1" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/></svg><b>Zombie Waves</b><span>Survive the horde together</span></button>
+      </div>
+    </div>
+    <button class="cta" id="pitchBtn">PITCH ME A GAME</button>
+    <p class="note">Pitches are free. Only MAKE IT builds the game.</p>
+  </main>
+</section>
+
+<!-- 2. PITCHING -->
+<section class="scr" id="sPitching" aria-label="Pitching">
+  <header class="top"><button class="back" data-go="sPrompt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Cancel</button><span class="t">PITCHING</span><span></span></header>
+  <main style="align-items:stretch">
+    <svg class="spin" viewBox="0 0 140 140" fill="none" aria-hidden="true"><circle cx="70" cy="70" r="56" stroke="#2A2D34" stroke-width="6"/><path d="M70 14a56 56 0 0 1 56 56" stroke="#FF5A1F" stroke-width="6" stroke-linecap="round"/><path d="M70 40v18M70 82v18M40 70h18M82 70h18" stroke="#F2F2F0" stroke-width="3"/></svg>
+    <div style="text-align:center;display:flex;flex-direction:column;gap:8px"><h1 style="font-size:28px">Pitching your game…</h1><p class="note" id="pq" style="font-size:16px"></p></div>
+    <ul class="steps" id="psteps" aria-live="polite"></ul>
+  </main>
+</section>
+
+<!-- 3. PITCH -->
+<section class="scr" id="sPitch" aria-label="The pitch">
+  <header class="top"><button class="back" data-go="sPrompt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>New prompt</button><span class="t">THE PITCH</span><span></span></header>
+  <main id="pitchBody" style="padding:4px 16px 20px;gap:14px"></main>
+  <footer class="bar"><div class="row2"><button class="ghost" id="editBtn">EDIT IDEA</button><button class="cta" id="makeBtn">MAKE IT</button></div></footer>
+</section>
+
+<!-- 4. EDIT -->
+<section class="scr" id="sEdit" aria-label="Edit idea">
+  <header class="top"><button class="back" data-go="sPitch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="t">EDIT IDEA</span><span></span></header>
+  <main style="gap:22px">
+    <div style="display:flex;flex-direction:column;gap:8px"><label class="lbl" for="eName">NAME</label><input type="text" id="eName" maxlength="32"></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">MODE</div><div class="seg" id="eMode"><button data-v="0">Deathmatch</button><button data-v="2">Battle Royale</button><button data-v="1">Zombie Waves</button></div></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">LOOK</div><div class="seg" id="eVibe"><button data-v="serious">Serious</button><button data-v="bold">Bold</button><button data-v="cute">Cute</button></div></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">QUICK TWEAKS</div><div class="chips wrap" id="eTw"></div></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><label class="lbl" for="eMore">ANYTHING ELSE?</label><textarea id="eMore" rows="2" maxlength="140" placeholder="e.g. make the aliens tiny and fast"></textarea></div>
+  </main>
+  <footer class="bar"><button class="cta" id="updBtn">UPDATE PITCH</button><p class="note">Edits are free</p></footer>
+</section>
+
+<!-- 5. BUILDING -->
+<section class="scr" id="sBuild" aria-label="Building">
+  <header class="top"><span></span><span class="t">MAKING IT</span><span></span></header>
+  <main style="gap:22px">
+    <div id="bHead" style="display:flex;align-items:center;gap:14px"></div>
+    <div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:baseline"><h1 style="font-size:26px">Building your game</h1><b id="bPct" style="font:700 18px 'Space Grotesk';color:var(--ac2)">0%</b></div><div class="bar2" role="progressbar" aria-label="Build progress" aria-valuemin="0" aria-valuemax="100" id="bBarW"><div id="bBar"></div></div></div>
+    <ul class="steps" id="bsteps"></ul>
+  </main>
+</section>
+
+<!-- 6. READY -->
+<section class="scr" id="sReady" aria-label="Ready to play">
+  <header class="top"><button class="back" data-go="sPitch"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Pitch</button><span class="t">READY</span><span></span></header>
+  <main id="readyBody" style="gap:16px"></main>
+  <footer class="bar">
+    <a class="cta" id="playBtn" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0E0F12" aria-hidden="true"><path d="M6 4l14 8-14 8z"/></svg>PLAY</a>
+    <div class="row2"><button class="ghost" id="shareBtn" style="font-size:15px">SHARE</button><button class="ghost" id="newBtn" style="font-size:15px">NEW GAME</button></div>
+    <p class="note">Plays in landscape. Turn your phone sideways.</p>
+  </footer>
+</section>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let pickMode='auto',P=null,timers=[];
+const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
+function go(id){clearT();document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0);try{sessionStorage.setItem('yp_app',JSON.stringify({scr:id,P,pickMode,prompt:$('prompt').value}))}catch(e){}}
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ---------- prompt screen ---------- */
+const TRIES=['cowboys vs robots on the moon','zombie mall at Christmas','paintball in a haunted mansion','bunnies with water guns in a candy meadow','spec ops raid on an arctic research base'];
+$('tries').innerHTML=TRIES.map(t=>`<button class="chip" type="button">${esc(t)}</button>`).join('');
+$('tries').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('prompt').value=b.textContent;$('prompt').focus()}});
+document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{pickMode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))}));
+$('pitchBtn').addEventListener('click',()=>{const q=$('prompt').value.trim();if(q.length<3){$('prompt').focus();toast('Type an idea first');return}
+  P=makePitch(q,pickMode==='auto'?null:+pickMode,null,[],'');$('pq').textContent='“'+q+'”';go('sPitching');runSteps('psteps',['Reading your prompt','Locking the mode','Naming it','Drawing a logo','Writing the feature list'],520,()=>showPitch())});
+
+function runSteps(ul,labels,ms,done){const el=$(ul);el.innerHTML=labels.map(l=>`<li><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E0F12" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i>${esc(l)}</li>`).join('');
+  const lis=[...el.children];if(RM.matches){lis.forEach(l=>l.classList.add('ok'));timers.push(setTimeout(done,300));return}
+  lis.forEach((l,i)=>timers.push(setTimeout(()=>l.classList.add('ok'),ms*(i+1))));timers.push(setTimeout(done,ms*(labels.length+1)))}
+
+/* ---------- placeholder pitch maker (the AI replaces this in step 2) ---------- */
+const MODES=[{k:0,name:'DEATHMATCH',players:'8 PLAYERS',map:'Shipping yard at dusk'},{k:1,name:'ZOMBIE WAVES',players:'SOLO OR CO-OP',map:'House in the woods at night'},{k:2,name:'BATTLE ROYALE',players:'30 PLAYERS',map:'Tropical island at sunset'}];
+const STOP=new Set('a an the in on at of with and or to for from into vs versus my our your their game games shooter shooting fps first person mode style like set where who that this some lots lot full big small little but is are be about make made against'.split(' '));
+const VIBES={
+  serious:{font:"400 34px/38px 'Black Ops One',sans-serif",bg:'#12171B',fg:'#E6ECEF',sub:'#AFC0CA',line:'#5A6872',ac:'#E03C31',on:'#FFFFFF',br:'3px',dot:'0',pal:['#E03C31','#C9D3DA','#1E252B','#8A9A5B']},
+  bold:{font:"400 32px/36px 'Bungee',sans-serif",bg:'#1A1C21',fg:'#F2F2F0',sub:'#D6D7DA',line:'#3A3E47',ac:'#FF5A1F',on:'#0E0F12',br:'8px',dot:'3px',pal:['#FF5A1F','#FFB02E','#24272E','#7CFF6B']},
+  cute:{font:"700 36px/38px Fredoka,sans-serif",bg:'#FFF1F8',fg:'#3A1F4D',sub:'#5E3A70',line:'#3A1F4D',ac:'#E04E9A',on:'#FFFFFF',br:'14px',dot:'5px',pal:['#FF8FC7','#7FE3C3','#FFFFFF','#3A1F4D']}};
+const RX={cute:/\b(cute|bunn(y|ies)|kitt(en|ens|y)|cats?|cand(y|ies)|toys?|teddy|unicorns?|pupp(y|ies)|rainbows?|cupcakes?|bubbles?|ducks?|pastel|cartoon|marshmallow|hamsters?|fluffy|plush)\b/,
+  serious:/\b(spec ops|special forces|military|soldiers?|war|tactical|swat|cartel|army|navy|seals?|commando|snipers?|mercenar(y|ies)|black ?ops|warzone|bunker|raid|heist|gritty|realistic)\b/,
+  zombie:/\b(zombies?|undead|hordes?|waves?|aliens?|monsters?|infest\w*|defend|siege|bugs?|swarm|invasion|ghouls?|mutants?|robots? uprising|outbreak|survive the night)\b/,
+  br:/\b(islands?|royale|last (one|man|player)|drop|storm|everyone|100|map|open world|wasteland|desert|jungle|volcano|survival)\b/};
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1);
+function parse(q){const low=q.toLowerCase();const m=low.match(/\b(?:in|at|on|inside|across|through)\s+(?:a|an|the)?\s*([a-z' -]+?)(?:$|[,.!]| with | where | and )/);
+  const place=m?m[1].trim().split(/\s+/).filter(w=>!STOP.has(w)).slice(-3).join(' '):'';
+  const words=low.replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(w=>w.length>2&&!STOP.has(w));
+  const subj=words.find(w=>!place.split(' ').includes(w))||words[0]||'rival';
+  return{low,place:place||'arena',subj}}
+function plural(w){return /s$/.test(w)?w:/y$/.test(w)?w.slice(0,-1)+'ies':w+'s'}
+const NAMEW=[['CLASH','SHOWDOWN','BRAWL','RUMBLE','FACE-OFF'],['INVASION','SIEGE','OUTBREAK','HORDE NIGHT','LAST STAND'],['ROYALE','DROP ZONE','ERUPTION','LAST ONE OUT','BLITZ']];
+const TW=[['Add a boss','A boss shows up when you least want it'],['More enemies','Twice the enemies, half the patience'],['Night time','Played after dark with flashlights'],['Faster','Everyone moves 25% faster'],['Funnier','Ragdolls, silly sounds, confetti kills'],['More weapons','Extra weapons hidden around the map']];
+function makePitch(q,forceMode,keepName,tweaks,vibeOverride){const p=parse(q),h=hash(q+(tweaks||[]).join());
+  const vibe=vibeOverride||(RX.cute.test(p.low)?'cute':RX.serious.test(p.low)?'serious':'bold');
+  let m=forceMode;let why='';if(m==null){m=RX.zombie.test(p.low)?1:RX.br.test(p.low)?2:0;why=['your prompt sounds like a straight fight','your prompt reads like a horde fight','your prompt sounds like a big survival map'][m]}
+  const word=(p.place!=='arena'&&h%2?p.place.split(' ').pop():p.subj).toUpperCase();
+  const name=keepName||(word+' '+NAMEW[m][h%NAMEW[m].length]).slice(0,32);
+  const subs=plural(p.subj),pl=p.place;
+  const tag=[`Fight it out in the ${pl}. First to 10 kills wins.`,`Hold the ${pl} against endless waves of ${subs}.`,`Drop into the ${pl}. Loot fast. Be the last one standing.`][m];
+  const feats=[['MAP',`${cap(pl)}, built for ${MODES[m].name.toLowerCase()}`],
+    ['ENEMIES',m===1?`Waves of ${subs}, bigger every round`:m===2?`29 other fighters and a closing ring`:`Bots or friends, every one a ${p.subj}`],
+    ['WEAPONS',['Rifle, shotgun, pistol and frags','Shotgun, rifle and boards to barricade','Loot cases with rifles, snipers, RPGs, a robot dog'][m]],
+    ['LOOK',{serious:'Gritty and grounded, hard shadows',bold:'Loud colors, chunky shapes, big explosions',cute:'Pastel, glossy and soft, still deadly'}[vibe]]];
+  (tweaks||[]).forEach(t=>{const f=TW.find(x=>x[0]===t);if(f)feats.push(['TWEAK',f[1]])});
+  return{v:1,q,m,vibe,name,tag,why,feats,tweaks:tweaks||[],seed:h}}
+
+/* ---------- logo: emblem + monogram, style follows the vibe ---------- */
+function logo(P,sz){const V=VIBES[P.vibe],pa=V.pal,L=esc((P.name.match(/[A-Z0-9]/)||['Y'])[0]);const r=P.seed%3;
+  let shape;if(P.vibe==='serious')shape=`<path d="M60 8l44 16v30c0 30-20 50-44 58C36 104 16 84 16 54V24z" fill="${pa[2]}" stroke="${pa[1]}" stroke-width="4"/>`;
+  else if(P.vibe==='cute')shape=`<circle cx="60" cy="62" r="46" fill="${pa[0]}"/><circle cx="96" cy="26" r="9" fill="${pa[1]}"/><circle cx="104" cy="44" r="5" fill="${pa[1]}"/>`;
+  else shape=`<path d="M60 10l44 25v50L60 110 16 85V35z" fill="${pa[2]}" stroke="${pa[0]}" stroke-width="5" stroke-linejoin="round"/>`;
+  const glyph=[`<circle cx="60" cy="62" r="26" fill="none" stroke="${pa[P.vibe==='cute'?3:1]}" stroke-width="3" opacity=".5"/>`,`<path d="M36 80q24 -40 48 0" fill="none" stroke="${pa[P.vibe==='cute'?1:3]}" stroke-width="4" opacity=".7"/>`,`<circle cx="60" cy="62" r="34" fill="none" stroke="${pa[1]}" stroke-width="3" stroke-dasharray="6 6" opacity=".6"/>`][P.m];
+  const ff=P.vibe==='serious'?"'Black Ops One'":P.vibe==='cute'?'Fredoka':'Bungee',fc=P.vibe==='cute'?pa[3]:P.vibe==='serious'?pa[0]:pa[1];
+  return`<svg width="${sz}" height="${sz}" viewBox="0 0 120 120" role="img" aria-label="${esc(P.name)} logo"><rect width="120" height="120" rx="26" fill="${P.vibe==='cute'?'#FFE3F1':'#0E0F12'}"/>${shape}${glyph}<text x="60" y="${P.vibe==='cute'?78:80}" text-anchor="middle" font-family="${ff},sans-serif" font-weight="700" font-size="${r===1?50:46}" fill="${fc}">${L}</text></svg>`}
+
+function showPitch(){const V=VIBES[P.vibe],M=MODES[P.m];
+  $('pitchBody').innerHTML=`<div class="hero" style="background:${V.bg};color:${V.fg};border:1px solid ${V.line}">${logo(P,104)}
+   <h2 style="font:${V.font};color:${V.fg}">${esc(P.name)}</h2><p style="color:${V.sub}">${esc(P.tag)}</p>
+   <div class="badges"><span class="badge" style="border-radius:${V.br};background:${V.ac};color:${V.on}">${M.name}</span><span class="badge" style="border-radius:${V.br};border:1.5px solid ${V.line};color:${V.fg}">${M.players}</span></div></div>
+   ${P.why?`<p class="note">YouPew picked ${M.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}: ${esc(P.why)}.</p>`:''}
+   <ul class="feats">${P.feats.map(f=>`<li><i style="background:${V.ac};border-radius:${V.dot}"></i><div><small>${esc(f[0])}</small><span>${esc(f[1])}</span></div></li>`).join('')}</ul>
+   <span class="tag">Prototype: placeholder pitch. AI pitches come next. For now it plays on the ${esc(M.map.toLowerCase())} map.</span>`;
+  go('sPitch')}
+
+/* ---------- edit ---------- */
+let eMode=0,eVibe='bold',eTw=[];
+function segSet(id,v){document.querySelectorAll('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)?'true':'false'))}
+$('editBtn').addEventListener('click',()=>{eMode=P.m;eVibe=P.vibe;eTw=P.tweaks.slice();$('eName').value=P.name;$('eMore').value='';segSet('eMode',eMode);segSet('eVibe',eVibe);
+  $('eTw').innerHTML=TW.map(t=>`<button class="chip" type="button" aria-pressed="${eTw.includes(t[0])}">${t[0]}</button>`).join('');go('sEdit')});
+$('eMode').addEventListener('click',e=>{const b=e.target.closest('button');if(b){eMode=+b.dataset.v;segSet('eMode',eMode)}});
+$('eVibe').addEventListener('click',e=>{const b=e.target.closest('button');if(b){eVibe=b.dataset.v;segSet('eVibe',eVibe)}});
+$('eTw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.textContent;eTw=eTw.includes(t)?eTw.filter(x=>x!==t):eTw.concat(t);b.setAttribute('aria-pressed',eTw.includes(t))});
+$('updBtn').addEventListener('click',()=>{const more=$('eMore').value.trim();const q=more?P.q+', '+more:P.q;const nm=$('eName').value.trim().toUpperCase();
+  const keep=nm&&nm!==P.name?nm:(eMode===P.m?P.name:null);
+  P=makePitch(q,eMode,keep,eTw,eVibe);$('pq').textContent='“'+q+'”';go('sPitching');runSteps('psteps',['Reading your changes','Updating the pitch'],420,()=>showPitch())});
+
+/* ---------- make it, ready, share ---------- */
+function recipe(){const j=JSON.stringify({v:1,n:P.name,t:P.tag,m:P.m,vb:P.vibe});return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function gameURL(){return new URL('../?g='+recipe(),location.href).href}
+$('makeBtn').addEventListener('click',()=>{$('bHead').innerHTML=logo(P,64)+`<div style="display:flex;flex-direction:column;gap:4px"><b style="font:700 20px 'Space Grotesk'">${esc(P.name)}</b><span class="note" style="text-align:left">${MODES[P.m].name.toLowerCase()}</span></div>`;
+  go('sBuild');let pc=0;const bar=$('bBar'),pt=$('bPct'),w=$('bBarW');const tick=()=>{pc=Math.min(100,pc+(RM.matches?100:5));bar.style.width=pc+'%';pt.textContent=pc+'%';w.setAttribute('aria-valuenow',pc);if(pc<100)timers.push(setTimeout(tick,90));else timers.push(setTimeout(showReady,350))};
+  runSteps('bsteps',['Loading the '+MODES[P.m].map.toLowerCase()+' map','Applying your name and look','Setting the '+MODES[P.m].name.toLowerCase()+' rules'],500,()=>{});tick()});
+function showReady(){const V=VIBES[P.vibe];$('readyBody').innerHTML=`<div class="hero" style="background:${V.bg};color:${V.fg};border:1px solid ${V.line}">${logo(P,88)}<h2 style="font:${V.font};color:${V.fg}">${esc(P.name)}</h2><p style="color:${V.sub}">${esc(P.tag)}</p></div><p class="note">Share the link and your friends play it straight in their browser, no download.</p>`;
+  $('playBtn').href=gameURL();go('sReady')}
+$('shareBtn').addEventListener('click',async()=>{const url=gameURL(),data={title:P.name+' on YouPew',text:'I made '+P.name+' from one sentence on YouPew. Beat my score:',url};
+  try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(url);toast('Link copied')}catch(e){prompt('Copy this link',url)}});
+$('newBtn').addEventListener('click',()=>go('sPrompt'));
+
+/* restore after coming back from the game */
+try{const s=JSON.parse(sessionStorage.getItem('yp_app')||'null');if(s&&s.P){P=s.P;$('prompt').value=s.prompt||'';if(s.scr==='sReady'){showReady()}else if(s.scr==='sPitch'||s.scr==='sEdit'||s.scr==='sBuild'||s.scr==='sPitching'){showPitch()}}}catch(e){}
+})();
+</script>
+</body>
+</html>
