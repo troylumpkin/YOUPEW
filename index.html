@@ -162,6 +162,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   </div>
   <div id="card"><div id="cin"><div id="cL">
     <div class="mk"><svg viewBox="0 0 21 21" role="img" aria-label="YouPew crosshair"><path fill="currentColor" d="M9 0h3v1H9zM9 1h3v1H9zM8 2h5v1H8zM6 3h9v1H6zM5 4h11v1H5zM4 5h3v1H4zM9 5h3v1H9zM14 5h3v1H14zM3 6h3v1H3zM15 6h3v1H15zM3 7h2v1H3zM16 7h2v1H16zM2 8h3v1H2zM16 8h3v1H16zM0 9h6v1H0zM15 9h6v1H15zM0 10h6v1H0zM15 10h6v1H15zM0 11h6v1H0zM15 11h6v1H15zM2 12h3v1H2zM16 12h3v1H16zM3 13h2v1H3zM16 13h2v1H16zM3 14h3v1H3zM15 14h3v1H15zM4 15h3v1H4zM9 15h3v1H9zM14 15h3v1H14zM5 16h11v1H5zM6 17h9v1H6zM8 18h5v1H8zM9 19h3v1H9zM9 20h3v1H9z"/><path fill="#ff6a1f" d="M9 9h3v3H9z"/></svg><span>YOU<b>PEW</b></span></div>
+    <a id="yapp" href="app/" hidden style="color:inherit;opacity:.75;font-size:.8em;text-decoration:none">‹ YOUPEW APP</a>
     <div class="sub">Example game · made in three taps</div>
     <h1 id="ttl">CONTAINER CLASH</h1>
     <button id="play" disabled>LOADING</button>
@@ -2182,6 +2183,8 @@ function mmDraw(dt){const cv=MM.cv||(MM.cv=$('mm'));if(!cv)return;if(P.uavT>0)P.
    Co-op survival. The host's device runs the zombies and the waves, the same way it runs the bots in a Clash match; everyone else
    sees them as puppets. Zombies come out of the woods, pull the boards off a door or window, climb in and follow you up the stairs. */
 let GM=0,gmT=0,Z=null,zMus=null,zMusG=null,zMusL=0,ZL=null;try{{const q=localStorage.getItem('yp_mode');if(q==='1'||q==='2'){GM=+q;gmT=1}}}catch(e){}
+// A game recipe from the YouPew app (app/): ?g=<base64url JSON {v:1,n:name,t:tagline,m:0 clash|1 zombies|2 battle royale}>. It fixes the mode and names the game.
+let GQ=null;try{const g=new URLSearchParams(location.search).get('g');if(g){const j=JSON.parse(decodeURIComponent(escape(atob(g.replace(/-/g,'+').replace(/_/g,'/')))));if(j&&j.v===1){GQ={n:String(j.n||'').slice(0,40),t:String(j.t||'').slice(0,140),m:j.m===2?2:j.m===1?1:0};GM=GQ.m;gmT=1}}}catch(e){GQ=null}
 const ZMX=16,ZH=3.5,ZLOOK=[{u:[.62,.56,.48],v:[.5,.44,.38],s:[.62,.86,.55],h:4,w:1,pack:0,hair:[.15,.13,.1]},{u:[.46,.48,.58],v:[.36,.38,.48],s:[.7,.88,.6],h:6,w:1.06,pack:0,hood:[.3,.29,.27]},{u:[.6,.44,.4],v:[.66,.36,.32],s:[.58,.8,.6],h:7,w:.93,pack:0},{u:[.44,.5,.42],v:[.56,.54,.46],s:[.68,.84,.5],h:4,w:1,pack:0,hair:[.42,.4,.36]}];
 function zNew(){return Array.from({length:ZMX},(_,i)=>({zom:1,name:'ZOMBIE',col:[.5,.8,.4],pitch:70+Math.random()*50,p:[0,0,0],yaw:0,hp:100,alive:false,kills:0,deaths:0,walk:0,mvng:0,deadT:9,respT:0,hitT:0,flashT:0,fall:1,cr:0,crT:0,pr:0,prT:0,wpn:0,sc:0,op:-1,seg:null,atk:0,spd:2,gro:Math.random()*5,vr:i%6,guns:[]}))}
 const zLoc=e=>{const y=e.p[1];return y<1.6?(Math.abs(e.p[0])<ZH&&Math.abs(e.p[2])<ZH?1:0):y<4.6?2:3},   // 0 outside, 1 ground floor, 2 upstairs, 3 roof
@@ -2246,6 +2249,7 @@ function zMusic(on){if(!AC)return;if(!on){if(zMusG)zMusG.gain.setTargetAtTime(0,
 // which game: 0 Container Clash, 1 Zombie Hunter. Shared by the room the same way the bots switch is.
 function setMode(v,t,keep){GM=v===2?2:v?1:0;gmT=t;try{localStorage.setItem('yp_mode',''+GM)}catch(e){}setMood(GM);
   const tx=(i,x)=>{const e=$(i);if(e)e.textContent=x};tx('gmn',['Container Clash','Zombie Hunter','Battle Royale'][GM]);tx('gmb',['PLAY ZOMBIES','PLAY BATTLE ROYALE','PLAY CLASH'][GM]);tx('ttl',['CONTAINER CLASH','ZOMBIE HUNTER','BATTLE ROYALE'][GM]);tx('arena',['Shipping yard at dusk · large','House in the woods · night','Tropical island · sunset'][GM]);
+  if(GQ){if(GQ.m===GM&&GQ.n){tx('ttl',GQ.n.toUpperCase());tx('gmn',GQ.n)}const sb=document.querySelector('#cL .sub');if(sb)sb.textContent=GQ.t||'Made with YouPew';const gb=$('gmb');if(gb)gb.style.display='none';const ya=$('yapp');if(ya)ya.hidden=false}
   tx('mode',GM===2?'30 fighters · last one standing · closing ring':GM?'Co-op · waves of zombies · board up the house':(NOBOT?'No bots':'7 bots')+' · first to '+LIMIT);const b=$('botb');if(b)b.style.display=GM?'none':'';
   if(!keep&&state!=='play')setSeed(seed)}
 function hud(dt){
