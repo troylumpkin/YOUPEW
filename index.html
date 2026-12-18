@@ -1922,12 +1922,19 @@ const HP=[{rg:[0,-.088,.022],ra:-.38,rl:[.2,-.3,.36],lg:[0,.022,-.3],lb:0,le:[0,
   ARMT=[[1.45,1.4,1.4],[.2,.27,.46],[1.45,1.4,1.4],[.2,.27,.46]],HBR=[0,0,-1,1,0,0,0,-1,0],HBL=[[0,1,0,0,0,1,1,0,0],[0,0,1,-1,0,0,0,-1,0]],HGC=[[0,.085,.03],[0,.08,.052],[0,.085,.05]];
 // the first-person gun and gloved arms from the library; returns the muzzle point
 function gunMdl(m,R,t,w,rel,W,pt,tube){const M=MDL.m[['rifle','shotgun','pistol','rifle'][w]],X=CX,H=HP[w],po=w===1&&P.pumpT>0?Math.sin(PI*(1-P.pumpT/.45))*.09:0;
-  setX(X,0,R,null,Z3,t);setX(X,1,R,null,[0,0,w===2?Math.min(.03,P.kick*.02):po],t);setX(X,2,R,null,[0,-rel*.2,0],t);mdlDraw(GX,M,X,W.gold?[2.7,2.05,.7]:GSW?GSW.tn:[1.5,1.5,1.55]);
-  if(GSW&&W.mz){const z=W.mz,L=Math.abs(z[2]),n=w===2?1:3;
+  setX(X,0,R,null,Z3,t);setX(X,1,R,null,[0,0,w===2?Math.min(.03,P.kick*.02):po],t);setX(X,2,R,null,[0,-rel*.2,0],t);const GW=GQ&&GQ.gw&&!W.gold?GQ.gw.w[w===3?0:w]:null;
+  if(GW){ // a weapon the recipe wrote: boxes, tubes and balls in gun space (millimetres; -z is forward), flat colour or metal or wood, some glowing
+    const Rz=m3(R,rotX(PI/2)),MT=[T.WHITE,T.GMET,T.GWOOD],ko=w===2?Math.min(.03,P.kick*.02):0;
+    for(const q of GW){const c=GQ.gw.c[q[7]]||GQ.gw.c[0],k=q[8]&1?2.2:c.m?1.5:.92,tn=[c.r*k,c.g*k,c.b*k],tile=q[8]&1?T.WHITE:MT[c.m],pos=[q[1]/1e3,q[2]/1e3-rel*.2,q[3]/1e3+ko],a=q[4]/1e3,b=q[5]/1e3,d=q[6]/1e3;
+      if(q[0]===1)prism(m,Rz,ap(R,pos,t),a,b,d,8,tile,tile,tn,2,1);
+      else if(q[0]===2){for(const[y0,r0,r1,h]of[[-.62,.5,.9,.24],[0,.9,.9,.38],[.62,.9,.5,.24]])prism(m,R,ap(R,[pos[0],pos[1]+y0*a,pos[2]],t),r0*a,r1*a,h*a,8,tile,tile,tn,1,1)}
+      else box(m,q[9]?m3(R,rotX(q[9]*PI/180)):R,ap(R,pos,t),a,b,d,tile,tn,.2,0)}}
+  else mdlDraw(GX,M,X,W.gold?[2.7,2.05,.7]:GSW?GSW.tn:[1.5,1.5,1.55]);
+  if(GSW&&W.mz&&!GW){const z=W.mz,L=Math.abs(z[2]),n=w===2?1:3;
     if(GSW.glow){for(const sx of[-1,1])for(let q=0;q<n;q++)pt([sx*(w===2?.017:.021),z[1]-.004,z[2]*(.3+q*.22)],[.0025,.005,L*.075],T.WHITE,GSW.glow);pt([0,z[1]+(w===2?.019:.024),z[2]*.55],[.004,.003,L*.2],T.WHITE,GSW.glow)}
     if(GSW.tip)pt([z[0],z[1],z[2]+.008],w===2?[.011,.011,.01]:[.016,.016,.014],T.WHITE,GSW.tip);
     if(GSW.tank)pt([0,z[1]+(w===2?.04:.05),z[2]*.35],[.014,.016,L*.12],T.WHITE,GSW.tank)}
-  {const at=W.att||'',z=W.mz,DK=[.8,.8,.86];
+  if(!GW){const at=W.att||'',z=W.mz,DK=[.8,.8,.86];
     if(at.includes('s'))pt([z[0],z[1],z[2]+.1],[.021,.021,.1],T.GBAR,DK);
     if(at.includes('l'))pt([z[0],z[1],z[2]+.13],[.012,.012,.13],T.GBAR,DK);
     if(at.includes('m'))pt(w===2?[0,-.135,.034]:[0,-.27,-.1],w===2?[.011,.03,.02]:[.012,.05,.03],T.MAG,null,w===2?rotX(-.2):null);
@@ -2246,7 +2253,10 @@ const SKY={day:{amb:[.6,.66,.78],sun:[1.15,1.05,.9],fog:[.62,.74,.9],top:[.3,.5,
 let GQ=null;try{const g=new URLSearchParams(location.search).get('g');if(g){const j=JSON.parse(decodeURIComponent(escape(atob(g.replace(/-/g,'+').replace(/_/g,'/')))));if(j&&j.v===1){const c=(x,a,b,d)=>{x=+x;return x>=a&&x<=b?x:d},r=j.r||{},S=x=>String(x||'').replace(/[<>&]/g,'').toUpperCase();
   GQ={n:String(j.n||'').slice(0,40),t:String(j.t||'').slice(0,140),m:j.m===2?2:j.m===1?1:0,wd:WORLDS[j.wd]?j.wd:'',sk:SKY[j.sk]?j.sk:WORLDS[j.wd]?WORLDS[j.wd].sk:'',en:S(j.en).slice(0,12),ec:/^[0-9a-f]{6}$/i.test(j.ec)?[0,2,4].map(i=>parseInt(j.ec.substr(i,2),16)/255):null,
     i:S(j.i).slice(0,40),is:String(j.is||'').replace(/[<>&]/g,'').slice(0,80),
-    es:c(r.es,.5,1.8,1),eh:c(r.eh,.4,3,1),ec2:c(r.en,.5,2.5,1),ps:c(r.ps,.8,1.5,1),j:c(r.j,1,2.4,1),g:c(r.g,.3,1.2,1),d:c(r.d,.6,4,1)};GM=GQ.m;gmT=1;LIMIT=c(r.k,3,40,10)|0;GSW=GSK[GQ.wd]||null;if(Array.isArray(j.wn))j.wn.slice(0,4).forEach((x,i)=>{const nm=S(x).replace(/[^A-Z0-9 -]/g,'').trim().slice(0,14);if(nm)WPN[i].name=nm})}}}catch(e){GQ=null}
+    es:c(r.es,.5,1.8,1),eh:c(r.eh,.4,3,1),ec2:c(r.en,.5,2.5,1),ps:c(r.ps,.8,1.5,1),j:c(r.j,1,2.4,1),g:c(r.g,.3,1.2,1),d:c(r.d,.6,4,1)};GM=GQ.m;gmT=1;LIMIT=c(r.k,3,40,10)|0;GSW=GSK[GQ.wd]||null;
+  if(j.gw&&Array.isArray(j.gw.c)&&Array.isArray(j.gw.w)){const cs=j.gw.c.slice(0,10).map(x=>{const h=/^([0-9a-f]{6})([mw]?)$/i.exec(String(x));return h?{r:parseInt(h[1].substr(0,2),16)/255,g:parseInt(h[1].substr(2,2),16)/255,b:parseInt(h[1].substr(4,2),16)/255,m:h[2]==='m'?1:h[2]==='w'?2:0}:{r:.6,g:.6,b:.6,m:0}}),
+    ws=[0,1,2].map(i=>(Array.isArray(j.gw.w[i])?j.gw.w[i]:[]).slice(0,24).filter(q=>Array.isArray(q)&&q.length>=8).map(q=>[q[0]|0,c(q[1],-200,200,0),c(q[2],-250,300,0),c(q[3],-1200,400,0),c(q[4],1,200,10),c(q[5],0,200,10),c(q[6],0,600,10),c(q[7],0,9,0)|0,q[8]|0,c(q[9],-90,90,0)]));
+    if(cs.length&&ws.some(x=>x.length))GQ.gw={c:cs,w:ws.map(x=>x.length?x:null)}}if(Array.isArray(j.wn))j.wn.slice(0,4).forEach((x,i)=>{const nm=S(x).replace(/[^A-Z0-9 -]/g,'').trim().slice(0,14);if(nm)WPN[i].name=nm})}}}catch(e){GQ=null}
 const ZMX=16,ZH=3.5,ZLOOK=[{u:[.62,.56,.48],v:[.5,.44,.38],s:[.62,.86,.55],h:4,w:1,pack:0,hair:[.15,.13,.1]},{u:[.46,.48,.58],v:[.36,.38,.48],s:[.7,.88,.6],h:6,w:1.06,pack:0,hood:[.3,.29,.27]},{u:[.6,.44,.4],v:[.66,.36,.32],s:[.58,.8,.6],h:7,w:.93,pack:0},{u:[.44,.5,.42],v:[.56,.54,.46],s:[.68,.84,.5],h:4,w:1,pack:0,hair:[.42,.4,.36]}];
 let ZQ=null;const zLook=()=>ZQ||(ZQ=GQ&&GQ.ec?ZLOOK.map(l=>Object.assign({},l,{s:GQ.ec.map(v=>v*1.15),u:GQ.ec.map((v,k)=>v*1.25*(.8+l.u[k]*.4)),v:GQ.ec.map((v,k)=>v*.9*(.8+l.v[k]*.4))})):ZLOOK);
 function zNew(){return Array.from({length:ZMX},(_,i)=>({zom:1,name:GQ&&GQ.en||'ZOMBIE',col:[.5,.8,.4],pitch:70+Math.random()*50,p:[0,0,0],yaw:0,hp:100,alive:false,kills:0,deaths:0,walk:0,mvng:0,deadT:9,respT:0,hitT:0,flashT:0,fall:1,cr:0,crT:0,pr:0,prT:0,wpn:0,sc:0,op:-1,seg:null,atk:0,spd:2,gro:Math.random()*5,vr:i%6,guns:[]}))}
