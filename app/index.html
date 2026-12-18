@@ -65,6 +65,7 @@ footer.bar{flex-shrink:0;position:sticky;bottom:0;background:var(--bg);padding:1
 .steps li i{width:26px;height:26px;border-radius:13px;border:1.5px solid var(--ln2);display:flex;align-items:center;justify-content:center}
 .steps li.ok i{background:var(--ac);border-color:var(--ac)}
 .bar2{height:10px;border-radius:5px;background:var(--ln);overflow:hidden}.bar2>div{height:100%;width:0;background:var(--ac);transition:width .2s}
+.chip#aiChip[data-on=true]{border-color:#3FBF7F;color:#7FE3B0}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;background:#F2F2F0;color:#0E0F12;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){.spin{animation:none}.bar2>div{transition:none}}
@@ -75,7 +76,7 @@ footer.bar{flex-shrink:0;position:sticky;bottom:0;background:var(--bg);padding:1
 
 <!-- 1. PROMPT -->
 <section class="scr on" id="sPrompt" aria-label="Make a game">
-  <header class="top" style="grid-template-columns:1fr auto"><span class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FF5A1F" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg><span>YOU<b>PEW</b></span></span><span class="chip" style="cursor:default">Prototype</span></header>
+  <header class="top" style="grid-template-columns:1fr auto"><span class="brand"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FF5A1F" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg><span>YOU<b>PEW</b></span></span><button class="chip" id="aiChip" type="button" aria-label="AI settings">AI: off</button></header>
   <main>
     <h1>What do you want to shoot?</h1>
     <div style="display:flex;flex-direction:column;gap:8px">
@@ -93,8 +94,19 @@ footer.bar{flex-shrink:0;position:sticky;bottom:0;background:var(--bg);padding:1
       </div>
     </div>
     <button class="cta" id="pitchBtn">PITCH ME A GAME</button>
-    <p class="note">Pitches are free. Only MAKE IT builds the game.</p>
+    <p class="note" id="aiNote">Pitches are free. Only MAKE IT builds the game.</p>
   </main>
+</section>
+
+<!-- 1b. AI SETTINGS -->
+<section class="scr" id="sKey" aria-label="AI settings">
+  <header class="top"><button class="back" data-go="sPrompt"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span class="t">AI PITCHES</span><span></span></header>
+  <main style="gap:20px">
+    <p style="margin:0;font-size:15px;line-height:22px;color:#D6D7DA">Paste an Anthropic API key to get real AI pitches. The key is saved only in this browser on this phone. It is never put in share links and never sent anywhere except Anthropic.</p>
+    <div style="display:flex;flex-direction:column;gap:8px"><label class="lbl" for="kKey">API KEY</label><input type="password" id="kKey" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-ant-…"><p class="note" style="text-align:left">Get one at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:#FF9A70">console.anthropic.com</a> under API keys.</p></div>
+    <div style="display:flex;flex-direction:column;gap:8px"><div class="lbl">MODEL</div><div class="seg" id="kModel"><button data-v="claude-haiku-5-5">Haiku 5.5</button><button data-v="claude-sonnet-5-5">Sonnet 5.5</button><button data-v="claude-opus-5-5">Opus 5.5</button></div><p class="note" style="text-align:left" id="kCost"></p></div>
+  </main>
+  <footer class="bar"><button class="cta" id="kSave">SAVE</button><button class="ghost" id="kDel" style="font-size:15px">REMOVE KEY</button></footer>
 </section>
 
 <!-- 2. PITCHING -->
@@ -168,7 +180,17 @@ $('tries').innerHTML=TRIES.map(t=>`<button class="chip" type="button">${esc(t)}<
 $('tries').addEventListener('click',e=>{const b=e.target.closest('button');if(b){$('prompt').value=b.textContent;$('prompt').focus()}});
 document.querySelectorAll('.mode').forEach(b=>b.addEventListener('click',()=>{pickMode=b.dataset.m;document.querySelectorAll('.mode').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))}));
 $('pitchBtn').addEventListener('click',()=>{const q=$('prompt').value.trim();if(q.length<3){$('prompt').focus();toast('Type an idea first');return}
-  P=makePitch(q,pickMode==='auto'?null:+pickMode,null,[],'');$('pq').textContent='“'+q+'”';go('sPitching');runSteps('psteps',['Reading your prompt','Locking the mode','Naming it','Drawing a logo','Writing the feature list'],520,()=>showPitch())});
+  const fm=pickMode==='auto'?null:+pickMode;$('pq').textContent='“'+q+'”';
+  pitchFlow(()=>makePitch(q,fm,null,[],''),AI.key?()=>aiPitch({q,forceMode:fm}):null,['Reading your prompt','Locking the mode','Naming it','Drawing a logo','Writing the feature list'])});
+
+/* run the pitching screen: wait for both the step animation and the AI answer */
+let flowId=0;
+function pitchFlow(fallback,ai,labels){const id=++flowId;go('sPitching');let res=null,stepsDone=false;
+  const finish=()=>{if(id!==flowId||!res||!stepsDone||!$('sPitching').classList.contains('on'))return;
+    if(res.err){P=fallback();P.aiErr=res.err;toast(res.err)}else P=res.P;showPitch()};
+  if(!ai){res={P:null};stepsDone=false;runSteps('psteps',labels,520,()=>{stepsDone=true;res={P:fallback()};finish()});return}
+  runSteps('psteps',labels,700,()=>{stepsDone=true;finish()});
+  ai().then(p=>{res={P:p};finish()},e=>{res={err:String(e&&e.message||e)};finish()})}
 
 function runSteps(ul,labels,ms,done){const el=$(ul);el.innerHTML=labels.map(l=>`<li><i><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0E0F12" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></i>${esc(l)}</li>`).join('');
   const lis=[...el.children];if(RM.matches){lis.forEach(l=>l.classList.add('ok'));timers.push(setTimeout(done,300));return}
@@ -224,7 +246,7 @@ function showPitch(){const V=VIBES[P.vibe],M=MODES[P.m];
    <div class="badges"><span class="badge" style="border-radius:${V.br};background:${V.ac};color:${V.on}">${M.name}</span><span class="badge" style="border-radius:${V.br};border:1.5px solid ${V.line};color:${V.fg}">${M.players}</span></div></div>
    ${P.why?`<p class="note">YouPew picked ${M.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}: ${esc(P.why)}.</p>`:''}
    <ul class="feats">${P.feats.map(f=>`<li><i style="background:${V.ac};border-radius:${V.dot}"></i><div><small>${esc(f[0])}</small><span>${esc(f[1])}</span></div></li>`).join('')}</ul>
-   <span class="tag">Prototype: placeholder pitch. AI pitches come next. For now it plays on the ${esc(M.map.toLowerCase())} map.</span>`;
+   <span class="tag">${P.ai?`AI pitch by ${esc(P.ai.label)}, ${P.ai.tok.toLocaleString()} tokens, about ${esc(P.ai.cost)}.`:P.aiErr?'AI pitch failed, so this is a placeholder.':'Placeholder pitch. Add an AI key to get real ones.'} For now it plays on the ${esc(M.map.toLowerCase())} map.</span>`;
   go('sPitch')}
 
 /* ---------- edit ---------- */
@@ -237,10 +259,70 @@ $('eVibe').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('eTw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=b.textContent;eTw=eTw.includes(t)?eTw.filter(x=>x!==t):eTw.concat(t);b.setAttribute('aria-pressed',eTw.includes(t))});
 $('updBtn').addEventListener('click',()=>{const more=$('eMore').value.trim();const q=more?P.q+', '+more:P.q;const nm=$('eName').value.trim().toUpperCase();
   const keep=nm&&nm!==P.name?nm:(eMode===P.m?P.name:null);
-  P=makePitch(q,eMode,keep,eTw,eVibe);$('pq').textContent='“'+q+'”';go('sPitching');runSteps('psteps',['Reading your changes','Updating the pitch'],420,()=>showPitch())});
+  const prev=P;$('pq').textContent=more?'“'+more+'”':'Updating the pitch';
+  pitchFlow(()=>makePitch(q,eMode,keep,eTw,eVibe),AI.key?()=>aiPitch({q,forceMode:eMode,prev,edit:{name:nm&&nm!==prev.name?nm:'',mode:eMode,look:eVibe,tweaks:eTw,more}}):null,['Reading your changes','Updating the pitch'])});
+
+/* ---------- AI pitches (bring your own key, stored only in localStorage) ---------- */
+const MODELS={'claude-haiku-5-5':{label:'Haiku 5.5',in:.10,out:.50},'claude-sonnet-5-5':{label:'Sonnet 5.5',in:2,out:10},'claude-opus-5-5':{label:'Opus 5.5',in:4,out:20}};
+const AI={key:'',model:'claude-opus-5-5'};
+try{AI.key=localStorage.getItem('yp_ai_key')||'';const m=localStorage.getItem('yp_ai_model');if(MODELS[m])AI.model=m}catch(e){}
+function aiUI(){const on=!!AI.key;$('aiChip').textContent=on?'AI: '+MODELS[AI.model].label:'AI: off';$('aiChip').dataset.on=on;
+  $('aiNote').textContent=on?'Real AI pitches are on. Each one costs a fraction of a cent to a few cents.':'Placeholder pitches. Tap “AI: off” to add a key for real ones.'}
+let kModel=AI.model;
+function kCost(){const M=MODELS[kModel];$('kCost').textContent=`${M.label}: about $${(M.in*1500/1e6+M.out*1200/1e6).toFixed(M.in<1?4:3)} per pitch (estimate).`}
+$('aiChip').addEventListener('click',()=>{$('kKey').value=AI.key;kModel=AI.model;segSet('kModel',kModel);kCost();$('kDel').hidden=!AI.key;go('sKey')});
+$('kModel').addEventListener('click',e=>{const b=e.target.closest('button');if(b){kModel=b.dataset.v;segSet('kModel',kModel);kCost()}});
+$('kSave').addEventListener('click',()=>{const k=$('kKey').value.trim();if(k&&!/^sk-ant-/.test(k)){toast('That doesn’t look like an Anthropic key');return}
+  AI.key=k;AI.model=kModel;try{k?localStorage.setItem('yp_ai_key',k):localStorage.removeItem('yp_ai_key');localStorage.setItem('yp_ai_model',kModel)}catch(e){}
+  $('kKey').value='';aiUI();toast(k?'AI pitches on':'AI pitches off');go('sPrompt')});
+$('kDel').addEventListener('click',()=>{AI.key='';try{localStorage.removeItem('yp_ai_key')}catch(e){}$('kKey').value='';aiUI();toast('Key removed');go('sPrompt')});
+aiUI();
+
+const MODE_IDS=['deathmatch','zombie_waves','battle_royale'];
+const SYS=`You are the pitch writer inside YouPew, an app for adults (18+) where people describe a first-person shooter in one sentence and get a mini game.
+Every game must be exactly one of three modes, because the engine only has these templates:
+- deathmatch: fast arena rounds, first to 10 kills wins, bots or friends.
+- zombie_waves: players hold a spot against waves of enemies (any kind of horde: zombies, aliens, robots, bugs), each wave bigger, sometimes a boss.
+- battle_royale: drop onto a big map, loot, a closing ring, last one standing.
+Pick the mode that best fits the idea unless the mode is fixed for you. The prompt only reskins the template: setting, enemies, weapons flavor, name and look.
+Write a pitch that makes the player want to tap MAKE IT:
+- name: punchy and original, 1 to 3 words, max 24 characters, in capitals. Never use the name of an existing game, franchise, brand, or real person; make up your own.
+- tagline: one sentence, max 90 characters, says what you do in the game.
+- mode_reason: a short clause, max 60 characters, lowercase, that completes "YouPew picked <mode>: ...". Empty string if the mode was fixed.
+- look: serious (gritty, military, horror), bold (loud, arcade, over the top) or cute (bubbly, pastel, toys, animals). Match the tone of the idea.
+- features: 4 or 5 items, in this order: MAP, ENEMIES, WEAPONS, LOOK, and optionally TWIST. Each text is one short line, max 70 characters, concrete and fun.
+- setting and enemy: a few words each, used later to reskin the engine.
+Keep it playful. Violence is cartoon or action-movie level; no real-world tragedies, hate, or sexual content. If the idea asks for that, steer it to the closest fun version.`;
+const SCHEMA={type:'object',additionalProperties:false,required:['name','tagline','mode','mode_reason','look','features','setting','enemy'],properties:{
+  name:{type:'string'},tagline:{type:'string'},mode:{type:'string',enum:MODE_IDS},mode_reason:{type:'string'},look:{type:'string',enum:['serious','bold','cute']},
+  features:{type:'array',items:{type:'object',additionalProperties:false,required:['label','text'],properties:{label:{type:'string',enum:['MAP','ENEMIES','WEAPONS','LOOK','TWIST']},text:{type:'string'}}}},
+  setting:{type:'string'},enemy:{type:'string'}}};
+async function aiPitch({q,forceMode,prev,edit}){
+  let u;if(prev&&edit){const old={name:prev.name,tagline:prev.tag,mode:MODE_IDS[prev.m],look:prev.vibe,features:prev.feats.map(f=>({label:f[0],text:f[1]}))};
+    u=`The original idea was: ${JSON.stringify(prev.q)}\nThe current pitch is: ${JSON.stringify(old)}\nThe player edited it:\n- mode: ${MODE_IDS[edit.mode]} (fixed, use it)\n- look: ${edit.look} (use it)\n`+
+      (edit.name?`- new name: ${JSON.stringify(edit.name)} (use it exactly)\n`:'- keep the name unless the mode changed and it no longer fits\n')+
+      (edit.tweaks.length?`- tweaks to work in: ${edit.tweaks.join(', ')}\n`:'')+(edit.more?`- their note: ${JSON.stringify(edit.more)}\n`:'')+`Rewrite the pitch with these changes. Keep what they didn't ask to change.`}
+  else u=`Idea: ${JSON.stringify(q)}\n`+(forceMode==null?'Mode: pick the best fit.':`Mode: ${MODE_IDS[forceMode]} (fixed, use it).`);
+  const body={model:AI.model,max_tokens:4000,system:SYS,messages:[{role:'user',content:u}],output_config:{effort:'low',format:{type:'json_schema',schema:SCHEMA}}};
+  const H={'content-type':'application/json','x-api-key':AI.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+  if(AI.model!=='claude-haiku-5-5'){H['anthropic-beta']='server-side-fallback-2026-07-01';body.fallbacks='default'}
+  let r;try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:H,body:JSON.stringify(body)})}catch(e){throw new Error('Couldn’t reach the AI. Check your connection.')}
+  let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok){const m=j&&j.error&&j.error.message||'';
+    throw new Error(r.status===401?'The AI key didn’t work. Check it in settings.':r.status===429?'Too many requests. Wait a moment and try again.':r.status===529||r.status>=500?'The AI is busy. Try again in a moment.':'AI error '+r.status+(m?': '+m.slice(0,120):''))}
+  if(j.stop_reason==='refusal')throw new Error('The AI wouldn’t pitch that one. Try another idea.');
+  const t=(j.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');let o;try{o=JSON.parse(t)}catch(e){throw new Error('The AI answer was cut off. Try again.')}
+  let m=MODE_IDS.indexOf(o.mode);if(forceMode!=null)m=forceMode;if(m<0)m=0;
+  const vibe=prev&&edit?edit.look:(['serious','bold','cute'].includes(o.look)?o.look:'bold');
+  let name=String(o.name||'UNTITLED').toUpperCase().slice(0,32);if(edit&&edit.name)name=edit.name.slice(0,32);
+  const feats=(o.features||[]).slice(0,5).map(f=>[String(f.label).slice(0,10),String(f.text).slice(0,110)]);
+  const M=MODELS[j.model]||MODELS[AI.model],us=j.usage||{},tin=(us.input_tokens||0)+(us.cache_read_input_tokens||0)+(us.cache_creation_input_tokens||0),tout=us.output_tokens||0;
+  const c=(tin*M.in+tout*M.out)/1e6;
+  return{v:1,q:edit&&edit.more?prev.q+', '+edit.more:(prev?prev.q:q),m,vibe,name,tag:String(o.tagline||'').slice(0,140),why:forceMode==null?String(o.mode_reason||'').slice(0,80):'',feats,tweaks:edit?edit.tweaks:[],seed:hash(name),
+    setting:String(o.setting||'').slice(0,60),enemy:String(o.enemy||'').slice(0,60),ai:{label:M.label,tok:tin+tout,cost:c<.01?(c*100).toFixed(2)+'¢':'$'+c.toFixed(3)}}}
 
 /* ---------- make it, ready, share ---------- */
-function recipe(){const j=JSON.stringify({v:1,n:P.name,t:P.tag,m:P.m,vb:P.vibe});return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function recipe(){const j=JSON.stringify(Object.assign({v:1,n:P.name,t:P.tag,m:P.m,vb:P.vibe},P.setting?{s:P.setting,e:P.enemy}:{}));return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function gameURL(){return new URL('../?g='+recipe(),location.href).href}
 $('makeBtn').addEventListener('click',()=>{$('bHead').innerHTML=logo(P,64)+`<div style="display:flex;flex-direction:column;gap:4px"><b style="font:700 20px 'Space Grotesk'">${esc(P.name)}</b><span class="note" style="text-align:left">${MODES[P.m].name.toLowerCase()}</span></div>`;
   go('sBuild');let pc=0;const bar=$('bBar'),pt=$('bPct'),w=$('bBarW');const tick=()=>{pc=Math.min(100,pc+(RM.matches?100:5));bar.style.width=pc+'%';pt.textContent=pc+'%';w.setAttribute('aria-valuenow',pc);if(pc<100)timers.push(setTimeout(tick,90));else timers.push(setTimeout(showReady,350))};
