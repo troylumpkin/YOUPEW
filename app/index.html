@@ -229,7 +229,11 @@ function makePitch(q,forceMode,keepName,tweaks,vibeOverride){const p=parse(q),h=
     ['WEAPONS',['Rifle, shotgun, pistol and frags','Shotgun, rifle and boards to barricade','Loot cases with rifles, snipers, RPGs, a robot dog'][m]],
     ['LOOK',{serious:'Gritty and grounded, hard shadows',bold:'Loud colors, chunky shapes, big explosions',cute:'Pastel, glossy and soft, still deadly'}[vibe]]];
   (tweaks||[]).forEach(t=>{const f=TW.find(x=>x[0]===t);if(f)feats.push(['TWEAK',f[1]])});
-  return{v:1,q,m,vibe,name,tag,why,feats,tweaks:tweaks||[],seed:h}}
+  const L=p.low,T=x=>(tweaks||[]).includes(x),cfg=mkCfg({sky:T('Night time')||/\b(night|midnight|dark)\b/.test(L)?'night':/\b(snow|arctic|ice|frozen|winter|christmas)\b/.test(L)?'snow':/\b(desert|cowboys?|western|sand)\b/.test(L)?'desert':/\b(toxic|swamp|slime|radioactive|sewer)\b/.test(L)?'toxic':/\b(hell|demons?|blood|lava|volcano)\b/.test(L)?'blood':/\b(neon|cyber|disco|synth)\b/.test(L)?'neon':/\b(fog|mist|haunted|ghosts?)\b/.test(L)?'fog':vibe==='cute'?'candy':'default',
+    enemy_name:plural(p.subj),enemy_color:/alien|slime|goblin|orc/.test(L)?'green':/robot|cyborg|droid/.test(L)?'grey':/demon|devil/.test(L)?'red':/ghost|snow|yeti/.test(L)?'white':vibe==='cute'?'pink':'natural',
+    enemy_speed:T('Faster')?'fast':'normal',enemy_toughness:T('Add a boss')?'tough':'normal',enemy_count:T('More enemies')?'many':'normal',player_speed:T('Faster')?'fast':'normal',
+    gravity:/\b(moon|space|asteroid|orbit|trampoline|low gravity)\b/.test(L)?'moon':'normal',weapon_power:T('More weapons')?'strong':'normal',kill_target:10,intro:name.slice(0,24),intro_sub:tag.slice(0,60)});
+  return{v:1,q,m,vibe,name,tag,why,feats,tweaks:tweaks||[],seed:h,cfg}}
 
 /* ---------- logo: emblem + monogram, style follows the vibe ---------- */
 function logo(P,sz){const V=VIBES[P.vibe],pa=V.pal,L=esc((P.name.match(/[A-Z0-9]/)||['Y'])[0]);const r=P.seed%3;
@@ -246,7 +250,7 @@ function showPitch(){const V=VIBES[P.vibe],M=MODES[P.m];
    <div class="badges"><span class="badge" style="border-radius:${V.br};background:${V.ac};color:${V.on}">${M.name}</span><span class="badge" style="border-radius:${V.br};border:1.5px solid ${V.line};color:${V.fg}">${M.players}</span></div></div>
    ${P.why?`<p class="note">YouPew picked ${M.name.toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}: ${esc(P.why)}.</p>`:''}
    <ul class="feats">${P.feats.map(f=>`<li><i style="background:${V.ac};border-radius:${V.dot}"></i><div><small>${esc(f[0])}</small><span>${esc(f[1])}</span></div></li>`).join('')}</ul>
-   <span class="tag">${P.ai?`AI pitch by ${esc(P.ai.label)}, ${P.ai.tok.toLocaleString()} tokens, about ${esc(P.ai.cost)}.`:P.aiErr?'AI pitch failed, so this is a placeholder.':'Placeholder pitch. Add an AI key to get real ones.'} For now it plays on the ${esc(M.map.toLowerCase())} map.</span>`;
+   <span class="tag">${P.ai?`AI pitch by ${esc(P.ai.label)}, ${P.ai.tok.toLocaleString()} tokens, about ${esc(P.ai.cost)}.`:P.aiErr?'AI pitch failed, so this is a placeholder.':'Placeholder pitch. Add an AI key to get real ones.'} It plays on the ${esc(M.map.toLowerCase())} map.</span>`;
   go('sPitch')}
 
 /* ---------- edit ---------- */
@@ -279,6 +283,19 @@ $('kDel').addEventListener('click',()=>{AI.key='';try{localStorage.removeItem('y
 aiUI();
 
 const MODE_IDS=['deathmatch','zombie_waves','battle_royale'];
+/* build settings: words the AI picks, numbers the engine reads */
+const ECOL={natural:'',green:'5fe06a',purple:'a45cff',red:'e0453a',blue:'4a8cff',pink:'ff7ac0',orange:'ff9a3a',grey:'9aa0a8',white:'f2f2f2',black:'2a2a30'};
+const LV={es:{slow:.7,normal:1,fast:1.3,frantic:1.6},eh:{weak:.55,normal:1,tough:1.6,tank:2.5},en:{few:.6,normal:1,many:1.5,swarm:2.2},ps:{normal:1,fast:1.2,very_fast:1.4},g:{normal:1,low:.6,moon:.35},d:{normal:1,strong:1.8,one_shot:4}};
+const SKYN={day:'Bright daylight',night:'Night',fog:'Thick fog',toxic:'Toxic green sky',blood:'Blood-red sky',snow:'Cold white light',candy:'Pink candy sky',neon:'Neon purple night',desert:'Hot desert light'};
+function mkCfg(o){const pick=(t,k)=>k in LV[t]?k:'normal',g=pick('g',o.gravity);
+  return{sk:SKYN[o.sky]?o.sky:'',en:String(o.enemy_name||'').toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,10),ecn:o.enemy_color in ECOL?o.enemy_color:'natural',
+    i:String(o.intro||'').toUpperCase().slice(0,28),is:String(o.intro_sub||'').slice(0,70),w:{es:pick('es',o.enemy_speed),eh:pick('eh',o.enemy_toughness),en:pick('en',o.enemy_count),ps:pick('ps',o.player_speed),g,d:pick('d',o.weapon_power)},k:Math.max(5,Math.min(30,o.kill_target|0||10))}}
+/* what the build really changes, in plain words */
+function buildList(P){const c=P.cfg,o=[];if(!c)return o;const w=c.w;if(c.sk)o.push(SKYN[c.sk]);
+  if(P.m===1){if(c.en)o.push('Enemies are '+c.en.toLowerCase());const e=[w.en!=='normal'?(w.en==='few'?'fewer':w.en==='many'?'more':'a swarm')+' per wave':'',w.es!=='normal'?w.es:'',w.eh!=='normal'?w.eh:''].filter(Boolean);if(e.length)o.push('Enemies: '+e.join(', '))}
+  if(P.m===0){if(c.k!==10)o.push('First to '+c.k+' kills');if(w.eh!=='normal')o.push('Bots are '+w.eh)}
+  if(w.ps!=='normal')o.push('You move '+(w.ps==='fast'?'20%':'40%')+' faster');if(w.g!=='normal')o.push(w.g==='moon'?'Moon gravity, huge jumps':'Low gravity, floaty jumps');if(w.d!=='normal')o.push(w.d==='one_shot'?'One-shot weapons':'Stronger weapons');
+  if(c.i)o.push('Opens with “'+c.i+'”');return o}
 const SYS=`You are the pitch writer inside YouPew, an app for adults (18+) where people describe a first-person shooter in one sentence and get a mini game.
 Every game must be exactly one of three modes, because the engine only has these templates:
 - deathmatch: fast arena rounds, first to 10 kills wins, bots or friends.
@@ -292,13 +309,25 @@ Write a pitch that makes the player want to tap MAKE IT:
 - look: serious (gritty, military, horror), bold (loud, arcade, over the top) or cute (bubbly, pastel, toys, animals). Match the tone of the idea.
 - features: 4 or 5 items, in this order: MAP, ENEMIES, WEAPONS, LOOK, and optionally TWIST. Each text is one short line, max 70 characters, concrete and fun.
 - setting and enemy: a few words each, used later to reskin the engine.
+The build fields are real engine settings, applied when the player taps MAKE IT. Choose them to match the idea, and be bold when the idea calls for it:
+- sky: the light and mood. default keeps the map's own dusk. day, night, fog, toxic (sick green), blood (red sky), snow (white and cold), candy (pink), neon (purple night), desert (hot and dusty).
+- enemy_name: one plural word in capitals, max 10 characters, shown in the HUD in zombie_waves (ALIENS, ROBOTS, BUNNIES). enemy_color is their main colour, used by later versions.
+- enemy_speed, enemy_toughness, enemy_count: how the enemies feel. A swarm of weak fast things, or a few slow tanks.
+- player_speed, gravity (low or moon for space, moons, trampolines, superheroes), weapon_power (one_shot for instagib ideas).
+- kill_target: kills to win in deathmatch, 5 to 30. Use 10 unless the idea suggests otherwise.
+- intro: the headline shown when the round starts, max 24 characters, capitals. intro_sub: one line under it, max 60 characters.
+Only describe things in the features that fit these settings and the mode; the maps, character models and guns are not custom yet, so write MAP and WEAPONS lines as flavor, not promises of specific new models.
 Keep it playful. Violence is cartoon or action-movie level; no real-world tragedies, hate, or sexual content. If the idea asks for that, steer it to the closest fun version.`;
-const SCHEMA={type:'object',additionalProperties:false,required:['name','tagline','mode','mode_reason','look','features','setting','enemy'],properties:{
+const SCHEMA={type:'object',additionalProperties:false,required:['name','tagline','mode','mode_reason','look','features','setting','enemy','sky','enemy_name','enemy_color','enemy_speed','enemy_toughness','enemy_count','player_speed','gravity','weapon_power','kill_target','intro','intro_sub'],properties:{
   name:{type:'string'},tagline:{type:'string'},mode:{type:'string',enum:MODE_IDS},mode_reason:{type:'string'},look:{type:'string',enum:['serious','bold','cute']},
   features:{type:'array',items:{type:'object',additionalProperties:false,required:['label','text'],properties:{label:{type:'string',enum:['MAP','ENEMIES','WEAPONS','LOOK','TWIST']},text:{type:'string'}}}},
-  setting:{type:'string'},enemy:{type:'string'}}};
+  setting:{type:'string'},enemy:{type:'string'},
+  sky:{type:'string',enum:['default','day','night','fog','toxic','blood','snow','candy','neon','desert']},enemy_name:{type:'string'},enemy_color:{type:'string',enum:Object.keys(ECOL)},
+  enemy_speed:{type:'string',enum:Object.keys(LV.es)},enemy_toughness:{type:'string',enum:Object.keys(LV.eh)},enemy_count:{type:'string',enum:Object.keys(LV.en)},
+  player_speed:{type:'string',enum:Object.keys(LV.ps)},gravity:{type:'string',enum:Object.keys(LV.g)},weapon_power:{type:'string',enum:Object.keys(LV.d)},
+  kill_target:{type:'integer'},intro:{type:'string'},intro_sub:{type:'string'}}};
 async function aiPitch({q,forceMode,prev,edit}){
-  let u;if(prev&&edit){const old={name:prev.name,tagline:prev.tag,mode:MODE_IDS[prev.m],look:prev.vibe,features:prev.feats.map(f=>({label:f[0],text:f[1]}))};
+  let u;if(prev&&edit){const old={name:prev.name,tagline:prev.tag,mode:MODE_IDS[prev.m],look:prev.vibe,features:prev.feats.map(f=>({label:f[0],text:f[1]})),build:prev.cfg?{sky:prev.cfg.sk||'default',enemy_name:prev.cfg.en,enemy_color:prev.cfg.ecn,enemy_speed:prev.cfg.w.es,enemy_toughness:prev.cfg.w.eh,enemy_count:prev.cfg.w.en,player_speed:prev.cfg.w.ps,gravity:prev.cfg.w.g,weapon_power:prev.cfg.w.d,kill_target:prev.cfg.k,intro:prev.cfg.i}:undefined};
     u=`The original idea was: ${JSON.stringify(prev.q)}\nThe current pitch is: ${JSON.stringify(old)}\nThe player edited it:\n- mode: ${MODE_IDS[edit.mode]} (fixed, use it)\n- look: ${edit.look} (use it)\n`+
       (edit.name?`- new name: ${JSON.stringify(edit.name)} (use it exactly)\n`:'- keep the name unless the mode changed and it no longer fits\n')+
       (edit.tweaks.length?`- tweaks to work in: ${edit.tweaks.join(', ')}\n`:'')+(edit.more?`- their note: ${JSON.stringify(edit.more)}\n`:'')+`Rewrite the pitch with these changes. Keep what they didn't ask to change.`}
@@ -319,15 +348,15 @@ async function aiPitch({q,forceMode,prev,edit}){
   const M=MODELS[j.model]||MODELS[AI.model],us=j.usage||{},tin=(us.input_tokens||0)+(us.cache_read_input_tokens||0)+(us.cache_creation_input_tokens||0),tout=us.output_tokens||0;
   const c=(tin*M.in+tout*M.out)/1e6;
   return{v:1,q:edit&&edit.more?prev.q+', '+edit.more:(prev?prev.q:q),m,vibe,name,tag:String(o.tagline||'').slice(0,140),why:forceMode==null?String(o.mode_reason||'').slice(0,80):'',feats,tweaks:edit?edit.tweaks:[],seed:hash(name),
-    setting:String(o.setting||'').slice(0,60),enemy:String(o.enemy||'').slice(0,60),ai:{label:M.label,tok:tin+tout,cost:c<.01?(c*100).toFixed(2)+'¢':'$'+c.toFixed(3)}}}
+    setting:String(o.setting||'').slice(0,60),enemy:String(o.enemy||'').slice(0,60),cfg:mkCfg(o),ai:{label:M.label,tok:tin+tout,cost:c<.01?(c*100).toFixed(2)+'¢':'$'+c.toFixed(3)}}}
 
 /* ---------- make it, ready, share ---------- */
-function recipe(){const j=JSON.stringify(Object.assign({v:1,n:P.name,t:P.tag,m:P.m,vb:P.vibe},P.setting?{s:P.setting,e:P.enemy}:{}));return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function recipe(){const c=P.cfg,w=c&&c.w,j=JSON.stringify(Object.assign({v:1,n:P.name,t:P.tag,m:P.m,vb:P.vibe},P.setting?{s:P.setting,e:P.enemy}:{},c?{sk:c.sk,en:c.en,ec:ECOL[c.ecn],i:c.i,is:c.is,r:{es:LV.es[w.es],eh:LV.eh[w.eh],en:LV.en[w.en],ps:LV.ps[w.ps],g:LV.g[w.g],j:w.g==='moon'?1.15:1,d:LV.d[w.d],k:c.k}}:{}));return btoa(unescape(encodeURIComponent(j))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function gameURL(){return new URL('../?g='+recipe(),location.href).href}
 $('makeBtn').addEventListener('click',()=>{$('bHead').innerHTML=logo(P,64)+`<div style="display:flex;flex-direction:column;gap:4px"><b style="font:700 20px 'Space Grotesk'">${esc(P.name)}</b><span class="note" style="text-align:left">${MODES[P.m].name.toLowerCase()}</span></div>`;
   go('sBuild');let pc=0;const bar=$('bBar'),pt=$('bPct'),w=$('bBarW');const tick=()=>{pc=Math.min(100,pc+(RM.matches?100:5));bar.style.width=pc+'%';pt.textContent=pc+'%';w.setAttribute('aria-valuenow',pc);if(pc<100)timers.push(setTimeout(tick,90));else timers.push(setTimeout(showReady,350))};
-  runSteps('bsteps',['Loading the '+MODES[P.m].map.toLowerCase()+' map','Applying your name and look','Setting the '+MODES[P.m].name.toLowerCase()+' rules'],500,()=>{});tick()});
-function showReady(){const V=VIBES[P.vibe];$('readyBody').innerHTML=`<div class="hero" style="background:${V.bg};color:${V.fg};border:1px solid ${V.line}">${logo(P,88)}<h2 style="font:${V.font};color:${V.fg}">${esc(P.name)}</h2><p style="color:${V.sub}">${esc(P.tag)}</p></div><p class="note">Share the link and your friends play it straight in their browser, no download.</p>`;
+  runSteps('bsteps',['Loading the '+MODES[P.m].map.toLowerCase()+' map','Setting the sky and mood','Tuning enemies and rules','Applying your name'],500,()=>{});tick()});
+function showReady(){const V=VIBES[P.vibe];$('readyBody').innerHTML=`<div class="hero" style="background:${V.bg};color:${V.fg};border:1px solid ${V.line}">${logo(P,88)}<h2 style="font:${V.font};color:${V.fg}">${esc(P.name)}</h2><p style="color:${V.sub}">${esc(P.tag)}</p></div>${(l=>l.length?`<div class="lbl">WHAT THIS BUILD CHANGES</div><ul class="feats">${l.map(x=>`<li><i style="background:${V.ac};border-radius:${V.dot}"></i><div><span>${esc(x)}</span></div></li>`).join('')}</ul><p class="note">Maps, character models and guns are still the stock ones.</p>`:'')(buildList(P))}<p class="note">Share the link and your friends play it straight in their browser, no download.</p>`;
   $('playBtn').href=gameURL();go('sReady')}
 $('shareBtn').addEventListener('click',async()=>{const url=gameURL(),data={title:P.name+' on YouPew',text:'I made '+P.name+' from one sentence on YouPew. Beat my score:',url};
   try{if(navigator.share){await navigator.share(data);return}}catch(e){if(e&&e.name==='AbortError')return}
