@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>YOUPEW Next: engine prototype</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none;-webkit-user-select:none;user-select:none;font:600 12px/1.3 system-ui,sans-serif;color:#fff}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#hud{position:fixed;left:12px;top:max(10px,env(safe-area-inset-top));pointer-events:none;text-shadow:0 1px 2px #000}
+#hud b{letter-spacing:.12em;font-size:13px}#hud span{opacity:.7;font-weight:500}
+#fps{opacity:.6;font-weight:500;margin-top:2px}
+@media (max-width:600px){#hud span{display:block}#help{font-size:11px;padding:0 10px;box-sizing:border-box}}
+#x{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px;pointer-events:none}
+#x:before,#x:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
+#x:before{left:8px;top:0;width:2px;height:18px}#x:after{top:8px;left:0;height:2px;width:18px}
+#knob{display:none;position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #fff6;pointer-events:none}
+#help{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));width:100%;text-align:center;opacity:.65;font-weight:500;pointer-events:none}
+#back{position:fixed;right:12px;top:max(10px,env(safe-area-inset-top));color:#fff;background:#0006;border:1px solid #fff4;padding:6px 10px;border-radius:6px;text-decoration:none}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="hud"><b>YOUPEW NEXT</b> <span>engine prototype · Container Clash yard</span><div id="fps"></div></div>
+<div id="x"></div><div id="knob"></div>
+<a id="back" href="../">Current game</a>
+<div id="help">Left thumb: move · Right thumb: look · Desktop: click, WASD + mouse</div>
+<script type="module" src="app.js"></script>
+</body></html>
