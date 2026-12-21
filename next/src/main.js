@@ -1,7 +1,10 @@
-// YOUPEW Next: an engine prototype. The Container Clash yard rebuilt on three.js (WebGL2) with
-// physically based materials, image-based light from a real sky, soft sun shadows, bloom and filmic tone mapping.
+// YOUPEW Next v2: the Container Clash yard on three.js (WebGL2).
+// Scanned CC0 props (Poly Haven), photo PBR materials, an HDRI dusk sky, sun shadows, ambient occlusion (N8AO),
+// bloom and a filmic grade. Props are instanced per mesh so a dense yard stays cheap on phones.
 import * as THREE from 'three';
-import { Sky } from 'three/addons/objects/Sky.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -9,80 +12,68 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { N8AOPass } from 'n8ao';
 
 const $ = id => document.getElementById(id);
 const touch = matchMedia('(pointer:coarse)').matches;
-const Q = { hi: !touch }; const RAW = location.search.includes('raw');   // quality: phones get smaller shadow maps and fewer pixels
+const QS = new URLSearchParams(location.search);
+const RAW = QS.has('raw'), NOAO = QS.has('noao');
+const HALF = 46;   // the yard is 92 x 92 m inside its walls
 
 /* ---------- renderer ---------- */
 const renderer = new THREE.WebGLRenderer({ canvas: $('c'), antialias: false, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, Q.hi ? 2 : 1.6));
+renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.5 : 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.62;
+renderer.toneMappingExposure = 0.9;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 900);
+const camera = new THREE.PerspectiveCamera(72, 1, 0.05, 700);
 scene.add(camera);
+const R0 = mulberry(11);
 
-/* ---------- sky, sun and the light it gives everything ---------- */
-const sky = new Sky(); sky.scale.setScalar(4500); scene.add(sky);
-const SU = sky.material.uniforms;
-// cap the sky's brightness just under the bloom threshold, so only lamps and the sun disc rim glow, not half the sky
-sky.material.fragmentShader = sky.material.fragmentShader.replace('gl_FragColor = vec4( texColor, 1.0 );', 'gl_FragColor = vec4( min( texColor, vec3( 5.0 ) ), 1.0 );');
-SU.rayleigh.value = 3.2; SU.mieCoefficient.value = 0.012; SU.mieDirectionalG.value = 0.86;
-const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 8), THREE.MathUtils.degToRad(215));
-SU.sunPosition.value.copy(sunDir);
+/* ---------- sky: a photographed dusk (Belfast sunset, Poly Haven) lights everything ---------- */
+const SUN_U = 0.574, SUN_V = 0.441;   // where the sun sits in the HDRI
+const sunEl = (0.5 - SUN_V) * Math.PI, sunAz = (SUN_U - 0.5) * Math.PI * 2;
+const sunDir = new THREE.Vector3(Math.cos(sunAz) * Math.cos(sunEl), Math.sin(sunEl), Math.sin(sunAz) * Math.cos(sunEl));
 const pmrem = new THREE.PMREMGenerator(renderer);
-{ const s2 = new THREE.Scene(); const sk2 = new Sky(); sk2.scale.setScalar(4500); for (const k in SU) if (k !== 'turbidity' && k !== 'noiseMap') sk2.material.uniforms[k].value = SU[k].value; sk2.material.uniforms.showSunDisc.value = 0; s2.add(sk2);   // no sun disc: its HDR peak overflows the light probe
-  scene.environment = pmrem.fromScene(s2, 0.02).texture; }
-scene.environmentIntensity = 0.6;
-scene.fog = new THREE.FogExp2(0x9c7a72, 0.0058);
+new HDRLoader().load('sky/env.hdr', t => { t.mapping = THREE.EquirectangularReflectionMapping; scene.environment = pmrem.fromEquirectangular(t).texture; gunScene.environment = scene.environment; t.dispose(); });
+new THREE.TextureLoader().load('sky/sky.jpg', t => { t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; scene.background = t; });
+scene.backgroundIntensity = 0.85;
+scene.environmentIntensity = 0.75;
+scene.fog = new THREE.FogExp2(0x857a8c, 0.0095);
 
-const sun = new THREE.DirectionalLight(0xff9f62, 6.5);
+const sun = new THREE.DirectionalLight(0xffb47a, 4.2);
 sun.castShadow = true;
-sun.shadow.mapSize.setScalar(Q.hi ? 4096 : 2048);
-Object.assign(sun.shadow.camera, { left: -55, right: 55, top: 55, bottom: -55, near: 1, far: 400 });
-sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.035; sun.shadow.radius = 3;
+sun.shadow.mapSize.setScalar(touch ? 2048 : 4096);
+Object.assign(sun.shadow.camera, { left: -48, right: 48, top: 48, bottom: -48, near: 1, far: 320 });
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.03;
 scene.add(sun, sun.target);
-scene.add(new THREE.HemisphereLight(0x9fb4d6, 0x4a3a30, 0.35));
 
 /* ---------- materials ---------- */
-const tl = new THREE.TextureLoader();
-const aniso = renderer.capabilities.getMaxAnisotropy();
-function tex(name, rep, srgb = true) {
-  const t = tl.load('tex/' + name + '.jpg'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = aniso;
-  if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t;
-}
-function pbr(name, rep, o = {}) {
-  return new THREE.MeshStandardMaterial(Object.assign({ map: tex(name, rep), normalMap: tex(name + '_norm', rep, false), normalScale: new THREE.Vector2(1, 1), roughness: 0.85, metalness: 0 }, o));
-}
-function paintTex() {
-  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d'), R = mulberry(3);
-  x.fillStyle = '#d9d9d9'; x.fillRect(0, 0, S, S);
-  const id = x.getImageData(0, 0, S, S), d = id.data; for (let i = 0; i < d.length; i += 4) { const n = (R() - 0.5) * 18; d[i] += n; d[i + 1] += n; d[i + 2] += n; } x.putImageData(id, 0, 0);
-  for (let i = 0; i < 70; i++) { const px = R() * S, py = R() * S, h = 20 + R() * 160, w = 1 + R() * 4; const g = x.createLinearGradient(0, py, 0, py + h);
-    g.addColorStop(0, `rgba(${110 + R() * 40 | 0},${55 + R() * 20 | 0},25,${0.35 + R() * 0.4})`); g.addColorStop(1, 'rgba(110,60,25,0)'); x.fillStyle = g; x.fillRect(px, py, w, h); }
-  for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(${90 + R() * 50 | 0},${50 + R() * 20 | 0},20,${0.3 + R() * 0.5})`; x.beginPath(); x.ellipse(R() * S, R() * S, 2 + R() * 10, 1 + R() * 6, R() * 3, 0, 7); x.fill(); }
-  for (let i = 0; i < 120; i++) { x.strokeStyle = `rgba(255,255,255,${0.1 + R() * 0.25})`; x.lineWidth = 0.6; x.beginPath(); const a = R() * S, b = R() * S; x.moveTo(a, b); x.lineTo(a + (R() - 0.5) * 40, b + (R() - 0.5) * 8); x.stroke(); }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; return t;
+const tl = new THREE.TextureLoader(), aniso = renderer.capabilities.getMaxAnisotropy();
+function tex(file, srgb, rep = 1) { const t = tl.load(file); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; t.repeat.set(rep, rep); if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; }
+function pbr(name, o = {}) {   // a Poly Haven texture set: colour, normal, and AO/roughness/metal packed in one map
+  const a = tex(`pbr/${name}_a.webp`, false);
+  return new THREE.MeshStandardMaterial(Object.assign({ map: tex(`pbr/${name}_d.webp`, true), normalMap: tex(`pbr/${name}_n.webp`, false), roughnessMap: a, metalnessMap: a, aoMap: a, roughness: 1, metalness: 1 }, o));
 }
 const M = {
-  asphalt: pbr('concrete', 1, { roughness: 0.8, color: 0xa8a29a, normalScale: new THREE.Vector2(0.7, 0.7) }),
-  concrete: pbr('concrete', 1, { roughness: 0.9, color: 0xd8d2c8 }),
-  grime: pbr('grime', 1, { roughness: 0.55, metalness: 0.45 }),
-  paint: new THREE.MeshStandardMaterial({ map: paintTex(), normalMap: tex('grime_norm', 1, false), normalScale: new THREE.Vector2(0.5, 0.5), roughness: 0.62, metalness: 0.25 }),
-  rust: pbr('rust', 1, { roughness: 0.75, metalness: 0.3 }),
-  wood: pbr('wood', 1, { roughness: 0.8, color: 0xc9a27a }),
-  plate: pbr('plate', 1, { roughness: 0.45, metalness: 0.8, color: 0x9a9a9a }),
-  steel: new THREE.MeshStandardMaterial({ color: 0x6e6a66, roughness: 0.45, metalness: 0.85 }),
-  yellow: null,
-  dark: new THREE.MeshStandardMaterial({ color: 0x1d1d20, roughness: 0.7 }),
+  asphalt: pbr('worn_asphalt', { metalness: 0, color: 0xb0a8a0 }),
+  slab: pbr('dirty_concrete', { metalness: 0, color: 0x8f8a84 }),
+  wall: pbr('concrete_wall_008', { metalness: 0 }),
+  container: pbr('container_side', { metalness: 0.6, normalScale: new THREE.Vector2(0.6, 0.6) }),
+  rustmetal: pbr('rusty_painted_metal', {}),
+  plate: pbr('metal_plate_02', {}),
+  sleeve: pbr('cotton_jersey', { metalness: 0, color: 0x252a20, normalScale: new THREE.Vector2(2, 2) }),
+  glove: pbr('fabric_leather_02', { metalness: 0, color: 0x2a2724 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0x5d5a57, roughness: 0.5, metalness: 0.85 }),
+  dark: new THREE.MeshStandardMaterial({ color: 0x1b1b1e, roughness: 0.7 }),
 };
-M.yellow = M.paint.clone(); M.yellow.color.set(0xe8a010);
-// world-scale UVs: every surface gets the same texel density, one texture repeat per 2 m
+M.yellow = new THREE.MeshStandardMaterial({ color: 0xe0a014, roughness: 0.55, metalness: 0.3, normalMap: M.plate.normalMap, roughnessMap: M.plate.roughnessMap });
+// world-space UVs give every surface the same texel density (s = repeats per metre)
 function worldUV(g, s = 0.5) {
   g = g.index ? g.toNonIndexed() : g; const p = g.attributes.position, n = g.attributes.normal, uv = new Float32Array(p.count * 2);
   for (let i = 0; i < p.count; i++) { const ax = Math.abs(n.getX(i)), ay = Math.abs(n.getY(i)), az = Math.abs(n.getZ(i)); let u, v;
@@ -90,123 +81,228 @@ function worldUV(g, s = 0.5) {
     uv[i * 2] = u * s; uv[i * 2 + 1] = v * s; }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); return g;
 }
-const aoTex = (() => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; const x = cv.getContext('2d');
-  const g = x.createRadialGradient(64, 64, 10, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.85)'); g.addColorStop(0.55, 'rgba(0,0,0,.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-  x.fillStyle = g; x.fillRect(0, 0, 128, 128); return new THREE.CanvasTexture(cv); })();
-const aoMat = new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, fog: false });
-const aoGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
-function contact(x, z, w, d, yaw = 0, k = 1) { const m = new THREE.Mesh(aoGeo, aoMat); m.position.set(x, 0.012, z); m.scale.set(w, 1, d); m.rotation.y = yaw; m.material = k === 1 ? aoMat : aoMat.clone(); if (k !== 1) m.material.opacity = k; m.renderOrder = -1; scene.add(m); }
 const colliders = [];   // [minx, minz, maxx, maxz, top]
-function addBox(mesh, solid = true) { mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh);
-  if (solid) { mesh.updateMatrixWorld(); const b = new THREE.Box3().setFromObject(mesh); colliders.push([b.min.x, b.min.z, b.max.x, b.max.z, b.max.y]); } return mesh; }
+function solid(minx, minz, maxx, maxz, top) { colliders.push([minx, minz, maxx, maxz, top]); }
+function hits(x, z, r, minTop = 0.4) { for (const c of colliders) if (x > c[0] - r && x < c[2] + r && z > c[1] - r && z < c[3] + r && c[4] > minTop) return true; return false; }
+function add(mesh, col = true) { mesh.castShadow = mesh.receiveShadow = true; scene.add(mesh); if (col) { mesh.updateMatrixWorld(); const b = new THREE.Box3().setFromObject(mesh); solid(b.min.x, b.min.z, b.max.x, b.max.z, b.max.y); } return mesh; }
 
-/* ---------- ground: asphalt apron, painted lanes, concrete perimeter wall ---------- */
-const HALF = 70;
-{ const g = worldUV(new THREE.BoxGeometry(HALF * 2 + 40, 0.2, HALF * 2 + 40), 0.16); g.translate(0, -0.1, 0);
+/* ---------- decals: oil, tyre marks, puddles, painted lines, contact shadows ---------- */
+function canvasTex(S, draw) { const cv = document.createElement('canvas'); cv.width = cv.height = S; draw(cv.getContext('2d'), S); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso; return t; }
+const blobTex = canvasTex(128, (x, S) => { const g = x.createRadialGradient(64, 64, 6, 64, 64, 64); g.addColorStop(0, 'rgba(0,0,0,.8)'); g.addColorStop(0.5, 'rgba(0,0,0,.4)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S); });
+const oilTex = canvasTex(256, (x, S) => { const R = mulberry(4); for (let i = 0; i < 26; i++) { const r = 10 + R() * 50, cx = 128 + (R() - 0.5) * 120, cy = 128 + (R() - 0.5) * 120, g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+  g.addColorStop(0, `rgba(10,8,6,${0.35 + R() * 0.3})`); g.addColorStop(1, 'rgba(10,8,6,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S); } });
+const puddleTex = canvasTex(256, (x, S) => { const R = mulberry(9); for (let i = 0; i < 14; i++) { const r = 25 + R() * 55, cx = 128 + (R() - 0.5) * 100, cy = 128 + (R() - 0.5) * 100, g = x.createRadialGradient(cx, cy, r * 0.5, cx, cy, r);
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S); } });
+const decalGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+const blobMat = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, fog: false });
+const oilMat = new THREE.MeshStandardMaterial({ map: oilTex, transparent: true, depthWrite: false, roughness: 0.25, metalness: 0, polygonOffset: true, polygonOffsetFactor: -3 });
+const puddleMat = new THREE.MeshStandardMaterial({ color: 0x15171c, alphaMap: puddleTex, transparent: true, depthWrite: false, roughness: 0.04, metalness: 0.0, envMapIntensity: 1.6, polygonOffset: true, polygonOffsetFactor: -3 });
+function decal(mat, x, z, w, d, yaw = 0, y = 0.012) { const m = new THREE.Mesh(decalGeo, mat); m.position.set(x, y, z); m.scale.set(w, 1, d); m.rotation.y = yaw; m.renderOrder = -1; m.receiveShadow = mat !== blobMat; scene.add(m); return m; }
+const contact = (x, z, w, d, yaw = 0) => decal(blobMat, x, z, w, d, yaw, 0.014);
+
+/* ---------- ground: worn asphalt yard, a concrete apron by the warehouse, painted lanes ---------- */
+{ const g = worldUV(new THREE.BoxGeometry(HALF * 2 + 60, 0.2, HALF * 2 + 60), 0.22); g.translate(0, -0.1, 0); g.setAttribute('uv1', g.attributes.uv);
   const gr = new THREE.Mesh(g, M.asphalt); gr.receiveShadow = true; scene.add(gr);
-  const paint = new THREE.MeshStandardMaterial({ color: 0xe8b020, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
-  const white = new THREE.MeshStandardMaterial({ color: 0xd8d4cc, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 });
-  for (let z = -60; z <= 60; z += 24) { const l = new THREE.Mesh(new THREE.PlaneGeometry(130, 0.18), paint); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.005, z + 10); l.receiveShadow = true; scene.add(l); }
-  for (let x = -60; x <= 60; x += 4) { const l = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.14), white); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.005, -2); l.receiveShadow = true; scene.add(l); }
-  const H = 4.2;
-  for (const [x, z, w, d] of [[0, -HALF, HALF * 2, 0.5], [0, HALF, HALF * 2, 0.5], [-HALF, 0, 0.5, HALF * 2], [HALF, 0, 0.5, HALF * 2]]) {
-    const m = new THREE.Mesh(worldUV(new RoundedBoxGeometry(w, H, d, 2, 0.06), 0.4), M.concrete); m.position.set(x, H / 2, z); addBox(m);
-    // a rusty capping rail
-    const r = new THREE.Mesh(new THREE.BoxGeometry(w + 0.1, 0.12, d + 0.1), M.rust); r.position.set(x, H + 0.06, z); addBox(r, false);
-  }
+  const ap = worldUV(new THREE.BoxGeometry(HALF * 2, 0.06, 12), 0.25); ap.setAttribute('uv1', ap.attributes.uv); const apron = new THREE.Mesh(ap, M.slab); apron.position.set(0, 0.0, -HALF + 6); apron.receiveShadow = true; scene.add(apron);
+  const paint = new THREE.MeshStandardMaterial({ color: 0xd9a21c, roughness: 0.75, transparent: true, opacity: 0.8, polygonOffset: true, polygonOffsetFactor: -2 });
+  const white = new THREE.MeshStandardMaterial({ color: 0xcfcac0, roughness: 0.75, transparent: true, opacity: 0.7, polygonOffset: true, polygonOffsetFactor: -2 });
+  for (const z of [-21, -7, 7, 21]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 - 6, 0.16), paint); l.rotation.x = -Math.PI / 2; l.position.set(0, 0.01, z); l.receiveShadow = true; scene.add(l); }
+  for (let x = -HALF + 6; x < HALF - 6; x += 4) for (const z of [0]) { const l = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.14), white); l.rotation.x = -Math.PI / 2; l.position.set(x, 0.01, z); l.receiveShadow = true; scene.add(l); }
+  for (let i = 0; i < 40; i++) decal(oilMat, (R0() - 0.5) * HALF * 1.9, (R0() - 0.5) * HALF * 1.9, 1.5 + R0() * 4, 1.5 + R0() * 4, R0() * 6);
+  for (let i = 0; i < 16; i++) decal(puddleMat, (R0() - 0.5) * HALF * 1.8, (R0() - 0.5) * HALF * 1.8, 2 + R0() * 5, 2 + R0() * 5, R0() * 6, 0.016);
 }
 
-/* ---------- shipping containers: real corrugated walls, corner posts and castings, door bars ---------- */
+/* ---------- perimeter: concrete walls east/west, a chain-link fence south, a warehouse north ---------- */
+const WALLH = 3.6;
+for (const [x, z, w, d] of [[-HALF, 0, 0.5, HALF * 2], [HALF, 0, 0.5, HALF * 2]]) {
+  const g = worldUV(new RoundedBoxGeometry(w, WALLH, d, 2, 0.05), 0.33); g.setAttribute('uv1', g.attributes.uv); const m = add(new THREE.Mesh(g, M.wall), false); m.position.set(x, WALLH / 2, z);
+  solid(x - w / 2, z - d / 2, x + w / 2, z + d / 2, WALLH);
+  for (let k = -HALF + 4; k < HALF; k += 8) { const p = add(new THREE.Mesh(worldUV(new THREE.BoxGeometry(0.8, WALLH + 0.25, 0.8), 0.33), M.wall), false); p.position.set(x, (WALLH + 0.25) / 2, k); }   // pilasters
+}
+solid(-HALF, HALF - 0.3, HALF, HALF + 0.3, 3);   // the fence line (fence meshes come with the props)
+// warehouse along the north wall: painted concrete, roller shutters, a steel roof edge
+const WH = { z: -HALF - 6, d: 12, h: 8.5 };
+{ const body = worldUV(new THREE.BoxGeometry(HALF * 2 + 1, WH.h, WH.d), 0.3); body.setAttribute('uv1', body.attributes.uv);
+  const clad = M.container.clone(); clad.color = new THREE.Color(0x5c666e);
+  const m = add(new THREE.Mesh(body, clad), false); m.position.set(0, WH.h / 2, WH.z); solid(-HALF, WH.z - WH.d / 2, HALF, WH.z + WH.d / 2, WH.h);
+  const plinth = worldUV(new THREE.BoxGeometry(HALF * 2 + 1.1, 2.6, WH.d + 0.1), 0.33); plinth.setAttribute('uv1', plinth.attributes.uv); add(new THREE.Mesh(plinth, M.wall), false).position.set(0, 1.3, WH.z);
+  
+  const roof = add(new THREE.Mesh(worldUV(new THREE.BoxGeometry(HALF * 2 + 2, 0.5, WH.d + 1.6), 0.4), M.rustmetal), false); roof.position.set(0, WH.h + 0.25, WH.z + 0.3);
+  const gutter = add(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, HALF * 2 + 2, 10).rotateZ(Math.PI / 2), M.steel), false); gutter.position.set(0, WH.h - 0.05, WH.z + WH.d / 2 + 1);
+  for (let x = -HALF + 6; x < HALF; x += 12) { const dp = add(new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, WH.h, 8), M.steel), false); dp.position.set(x + 5.5, WH.h / 2, WH.z + WH.d / 2 + 0.95); }
+}
+
+/* ---------- shipping containers: real corrugated walls, corner castings, door bars ---------- */
 function containerGeo(L) {
-  const W = 2.44, H = 2.59, parts = [], P = 0.28, D = 0.04;   // corrugation period and depth
-  const corr = (len, ht) => {   // a trapezoid-profile panel in the XY plane, facing +Z
-    const sh = new THREE.Shape(); const n = Math.floor(len / P); sh.moveTo(-len / 2, 0);
+  const W = 2.44, H = 2.59, parts = [], P = 0.28, D = 0.04;
+  const corr = (len, ht) => { const sh = new THREE.Shape(); const n = Math.floor(len / P); sh.moveTo(-len / 2, 0);
     for (let i = 0; i < n; i++) { const x = -len / 2 + i * P; sh.lineTo(x + P * 0.18, D); sh.lineTo(x + P * 0.5, D); sh.lineTo(x + P * 0.68, 0); sh.lineTo(x + P, 0); }
     sh.lineTo(len / 2, 0); sh.lineTo(len / 2, -0.01); sh.lineTo(-len / 2, -0.01);
-    const g = new THREE.ExtrudeGeometry(sh, { depth: ht, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(0, ht, 0); return g; };   // x along, y up, ribs bulge to +z
-  // long sides
+    const g = new THREE.ExtrudeGeometry(sh, { depth: ht, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.translate(0, ht, 0); return g; };
   for (const s of [-1, 1]) { const g = corr(L - 0.3, H - 0.3); if (s < 0) g.rotateY(Math.PI); g.translate(0, 0.15, s * (W / 2 - 0.05)); parts.push(g); }
-  // closed end, corrugated
   { const g = corr(W - 0.3, H - 0.3); g.rotateY(-Math.PI / 2); g.translate(-L / 2 + 0.05, 0.15, 0); parts.push(g); }
-  // door end: two flat leaves with vertical locking bars and handles
   { const leaf = new THREE.BoxGeometry(0.04, H - 0.3, W / 2 - 0.2); for (const s of [-1, 1]) { const g = leaf.clone(); g.translate(L / 2 - 0.05, H / 2, s * (W / 4 - 0.05)); parts.push(g);
       for (const o of [-0.35, 0.3]) { const bar = new THREE.CylinderGeometry(0.022, 0.022, H - 0.35, 8); bar.translate(L / 2 + 0.01, H / 2, s * (W / 4) + o * 0.9); parts.push(bar);
         const h = new THREE.BoxGeometry(0.05, 0.04, 0.16); h.translate(L / 2 + 0.04, 1.15, s * (W / 4) + o * 0.9 + 0.07); parts.push(h); } } }
-  // roof and floor
   { const g = new THREE.BoxGeometry(L - 0.2, 0.06, W - 0.2); g.translate(0, H - 0.08, 0); parts.push(g); const f = new THREE.BoxGeometry(L - 0.2, 0.12, W - 0.2); f.translate(0, 0.1, 0); parts.push(f); }
-  // frame: corner posts, top and bottom rails, corner castings
   for (const x of [-1, 1]) for (const z of [-1, 1]) { const p = new THREE.BoxGeometry(0.16, H, 0.16); p.translate(x * (L / 2 - 0.08), H / 2, z * (W / 2 - 0.08)); parts.push(p);
     for (const y of [0.09, H - 0.09]) { const c = new THREE.BoxGeometry(0.18, 0.12, 0.18); c.translate(x * (L / 2 - 0.08), y, z * (W / 2 - 0.08)); parts.push(c); } }
   for (const y of [0.08, H - 0.08]) for (const z of [-1, 1]) { const r = new THREE.BoxGeometry(L, 0.16, 0.12); r.translate(0, y, z * (W / 2 - 0.06)); parts.push(r); }
   for (const y of [0.08, H - 0.08]) for (const x of [-1, 1]) { const r = new THREE.BoxGeometry(0.12, 0.16, W); r.translate(x * (L / 2 - 0.06), y, 0); parts.push(r); }
   const g = mergeGeometries(parts.map(p => { p = p.index ? p.toNonIndexed() : p; for (const k of Object.keys(p.attributes)) if (k !== 'position' && k !== 'normal') p.deleteAttribute(k); return p; }));
-  g.computeVertexNormals(); return worldUV(g, 0.45);
+  g.computeVertexNormals(); const u = worldUV(g, 0.3); u.setAttribute('uv1', u.attributes.uv); return u;
 }
-const CONT = [[6.06, containerGeo(6.06)], [12.19, containerGeo(12.19)]];
-const PAL = [0x8e2b1e, 0x1f4f8a, 0x2f6b3c, 0xc8641e, 0x6d6e70, 0x1b6f84, 0x7a1f2a, 0xa88b2c, 0x3a3f5a];
-const placed = [];
-{ const R = mulberry(7);
-  const rows = [[-52, -40], [-52, -22], [-52, 18], [-52, 36], [14, -40], [14, -22], [14, 18], [14, 36]];
-  const inst = [[], []];
-  for (const [x0, z] of rows) { let x = x0; while (x < x0 + 40) { const big = R() < 0.6, L = big ? 12.19 : 6.06; const st = 1 + (R() * 3 | 0);
-      if (R() < 0.18) { x += L + 1.5; continue; }
-      for (let s = 0; s < st; s++) inst[big ? 1 : 0].push({ x: x + L / 2, y: s * 2.6, z: z + (R() - 0.5) * 0.3 + (s ? (R() - 0.5) * 0.2 : 0), r: (R() - 0.5) * (s ? 0.06 : 0.02), c: PAL[R() * PAL.length | 0] });
-      colliders.push([x, z - 1.3, x + L, z + 1.3, st * 2.6]); contact(x + L / 2, z, L + 1.6, 4.2); x += L + 0.4 + R() * 1.2; } }
-  for (const [x, z, a, big, st] of [[-8, -12, 0.35, 0, 1], [6, 14, -0.2, 1, 1], [-24, 8, 1.3, 0, 2], [30, -6, 0.1, 1, 1], [-40, -8, -0.5, 0, 1], [44, 10, 1.6, 0, 2], [-12, 26, 0.05, 1, 1], [24, -28, 0.4, 0, 1]]) {
-    const L = big ? 12.19 : 6.06; for (let s = 0; s < st; s++) inst[big].push({ x, y: s * 2.6, z, r: a + s * 0.12, c: PAL[R() * PAL.length | 0] });
-    const ca = Math.abs(Math.cos(a)), sa = Math.abs(Math.sin(a)), hx = (L * ca + 2.44 * sa) / 2, hz = (L * sa + 2.44 * ca) / 2; colliders.push([x - hx, z - hz, x + hx, z + hz, st * 2.6]); contact(x, z, L + 1.6, 4.2, a); }
-  inst.forEach((list, k) => { const [, g] = CONT[k]; const im = new THREE.InstancedMesh(g, M.paint, list.length); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
-    list.forEach((o, i) => { q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), o.r); m.compose(new THREE.Vector3(o.x, o.y, o.z), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m); im.setColorAt(i, col.setHex(o.c)); });
-    im.castShadow = im.receiveShadow = true; scene.add(im); }); }
+const CGEO = [containerGeo(6.06), containerGeo(12.19)];
+const PAL = [0x9c3324, 0x24548f, 0x2f6e3e, 0xc8671f, 0x75777a, 0x1d7388, 0x7e2430, 0xb38f2a, 0x46496a, 0xd8d4cc, 0x2a4f8a, 0x3d6b4a, 0x8f9396, 0x1f3550, 0xbfbab0, 0x6b3a22, 0x5a2e1c];
+const conts = [[], []], rusty = [[], []];
+function container(x, z, yaw, big, stack = 1, rustChance = 0) {
+  const L = big ? 12.19 : 6.06;
+  for (let s = 0; s < stack; s++) { const o = { x: x + (s ? (R0() - 0.5) * 0.25 : 0), y: s * 2.6, z: z + (s ? (R0() - 0.5) * 0.25 : 0), r: yaw + (s ? (R0() - 0.5) * 0.08 : 0), c: PAL[R0() * PAL.length | 0] };
+    (R0() < rustChance ? rusty : conts)[big].push(o); }   // rust off by default: the photo rust set reads as wood up close
+  const ca = Math.abs(Math.cos(yaw)), sa = Math.abs(Math.sin(yaw)), hx = (L * ca + 2.44 * sa) / 2, hz = (L * sa + 2.44 * ca) / 2;
+  solid(x - hx, z - hz, x + hx, z + hz, stack * 2.6); contact(x, z, L + 1.8, 4.4, -yaw);
+}
+// rows that make lanes, with gaps to cut through
+const R = mulberry(7);
+for (const z of [-30, -14, 14, 30]) { let x = -HALF + 4; while (x < HALF - 6) { const big = R() < 0.55, L = big ? 12.19 : 6.06; if (x + L > HALF - 3) break;
+    if (R() < 0.22) { x += 4 + R() * 3; continue; }
+    container(x + L / 2, z + (R() - 0.5) * 0.4, (R() - 0.5) * 0.03, big ? 1 : 0, 1 + (R() * (Math.abs(z) > 20 ? 3 : 2) | 0)); x += L + 0.3 + R() * 0.8; } }
+// loose boxes knocked about in the open lanes
+for (const [x, z, a, big, st] of [[-20, -3, 0.5, 0, 1], [12, 4, -0.25, 1, 1], [-34, 6, 1.35, 0, 2], [32, -6, 0.15, 0, 1], [2, 23, 1.57, 0, 1], [-6, -22, 0.1, 0, 1], [24, 22, -0.4, 0, 2]]) container(x, z, a, big, st);
+function buildContainers() {
+  for (const [lists, mat, tint] of [[conts, M.container, true], [rusty, M.container, false]]) lists.forEach((list, k) => { if (!list.length) return;
+    const im = new THREE.InstancedMesh(CGEO[k], mat, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
+    list.forEach((o, i) => { q.setFromAxisAngle(up, o.r); m.compose(new THREE.Vector3(o.x, o.y, o.z), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(i, m); im.setColorAt(i, tint ? col.setHex(o.c) : col.setRGB(1, 1, 1)); });
+    im.castShadow = im.receiveShadow = true; scene.add(im); });
+}
+// the east and west edges are walls of stacked boxes, two and three high
+for (const sx of [-1, 1]) for (let z = -HALF + 14; z < HALF - 6; z += 12.6) container(sx * (HALF - 1.6), z + 6.1, Math.PI / 2 + (R() - 0.5) * 0.02, 1, 2 + (R() < 0.4 ? 1 : 0));
+buildContainers();
 
-/* ---------- gantry cranes over the lanes ---------- */
+/* ---------- gantry crane over the west lanes ---------- */
 function crane(x, z) {
-  const g = new THREE.Group(), legH = 22, span = 26;
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(1, legH, 1), M.yellow); l.position.set(sx * span / 2, legH / 2, sz * 6); g.add(l);
-    for (let y = 3; y < legH; y += 4) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.35, 12), M.yellow); b.position.set(sx * span / 2, y, 0); g.add(b); } }
-  for (const sz of [-1, 1]) { const t = new THREE.Mesh(new THREE.BoxGeometry(span + 12, 1.6, 1.2), M.yellow); t.position.set(4, legH + 0.8, sz * 6); g.add(t); }
-  const cab = new THREE.Mesh(new RoundedBoxGeometry(3, 2.4, 3.2, 2, 0.12), M.plate); cab.position.set(-4, legH - 1.5, 0); g.add(cab);
-  const glass = new THREE.Mesh(new THREE.BoxGeometry(3.05, 1, 3.25), new THREE.MeshStandardMaterial({ color: 0x223344, roughness: 0.05, metalness: 0.9 })); glass.position.set(-4, legH - 1.2, 0); g.add(glass);
-  for (let i = -3; i <= 3; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 12.4), M.steel); b.position.set(i * 4.5, legH + 1.7, 0); g.add(b); }
-  const sp = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.5, 2.6), M.yellow); sp.position.set(-4, legH - 7, 0); g.add(sp);
-  for (const sz of [-0.8, 0.8]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 6.5, 6), M.dark); c.position.set(-4, legH - 3.6, sz); g.add(c); }
-  g.position.set(x, 0, z); g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = true; if (o.material === M.yellow) o.geometry = worldUV(o.geometry, 0.6); } }); scene.add(g);
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) colliders.push([x + sx * span / 2 - 0.5, z + sz * 6 - 0.5, x + sx * span / 2 + 0.5, z + sz * 6 + 0.5, legH]);
+  const g = new THREE.Group(), legH = 19, span = 24, Y = M.yellow;
+  const box = (w, h, d, px, py, pz, mat = Y) => { const geo = worldUV(new THREE.BoxGeometry(w, h, d), 0.5); geo.setAttribute('uv1', geo.attributes.uv); const b = new THREE.Mesh(geo, mat); b.position.set(px, py, pz); g.add(b); return b; };
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { box(0.9, legH, 0.9, sx * span / 2, legH / 2, sz * 5.5); box(1.4, 0.8, 2.2, sx * span / 2, 0.4, sz * 5.5, M.dark);
+    for (let y = 4; y < legH; y += 5) box(0.3, 0.3, 11, sx * span / 2, y, 0); }
+  for (const sz of [-1, 1]) box(span + 10, 1.5, 1.1, 3, legH + 0.75, sz * 5.5);
+  for (let i = -3; i <= 3; i++) box(0.3, 0.3, 11.4, i * 4.2, legH + 1.6, 0, M.steel);
+  box(3, 2.4, 3, -3, legH - 1.6, 0, M.plate); box(3.05, 0.9, 3.05, -3, legH - 1.2, 0, new THREE.MeshStandardMaterial({ color: 0x1c2530, roughness: 0.05, metalness: 0.9 }));
+  box(6.2, 0.5, 2.6, -3, legH - 8, 0);
+  for (const sz of [-0.8, 0.8]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 7, 6), M.dark); c.position.set(-3, legH - 4.5, sz); g.add(c); }
+  g.position.set(x, 0, z); g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); scene.add(g);
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) solid(x + sx * span / 2 - 0.7, z + sz * 5.5 - 1.1, x + sx * span / 2 + 0.7, z + sz * 5.5 + 1.1, legH);
 }
-crane(-26, -31); crane(32, 27);
+crane(-24, -22);
 
-/* ---------- floodlight towers: the only lights after sunset, and what the bloom catches ---------- */
-const lampMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffe2b0, emissiveIntensity: 9 });
-for (const [x, z] of [[-60, -60], [60, -60], [-60, 60], [60, 60], [0, -50], [0, 50]]) {
-  const p = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, 16, 10), M.steel); p.position.set(x, 8, z); addBox(p);
-  const head = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 0.8), M.dark); head.position.set(x, 16.1, z); head.lookAt(0, 0, 0); addBox(head, false);
-  const lens = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 0.35), lampMat); lens.position.copy(head.position).add(new THREE.Vector3(-x, 0, -z).normalize().multiplyScalar(0.42)); lens.lookAt(0, 4, 0); scene.add(lens);
-  const L = new THREE.SpotLight(0xffd8a8, 420, 70, 0.8, 0.6, 2); L.position.copy(head.position); L.target.position.set(x * 0.35, 0, z * 0.35); scene.add(L, L.target);
-}
-
-/* ---------- loose props: rounded crates, pallets, rusty drums ---------- */
-{ const R = mulberry(31);
-  const crate = new RoundedBoxGeometry(1.2, 1.2, 1.2, 3, 0.05); worldUV(crate, 0.8);
-  for (let i = 0; i < 26; i++) { const x = (R() - 0.5) * 120, z = (R() - 0.5) * 120; if (Math.abs(z + 2) < 6 || hits(x, z, 1.2)) continue;
-    const n = 1 + (R() * 3 | 0); for (let k = 0; k < n; k++) { const c = new THREE.Mesh(worldUV(new RoundedBoxGeometry(1.2, 1.2, 1.2, 3, 0.05), 0.8), M.wood); c.position.set(x + (k % 2) * 1.25, 0.6 + (k > 1 ? 1.2 : 0), z + (R() - 0.5) * 0.2); c.rotation.y = (R() - 0.5) * 0.3; addBox(c); } contact(x + (n > 1 ? 0.6 : 0), z, n > 1 ? 3.4 : 2.2, 2.2); }
+/* ---------- light towers: emissive lamp heads (bloom) and spotlights for the dusk ---------- */
+const lampMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffe0b0, emissiveIntensity: 14 });
+for (const [x, z] of [[-HALF + 3, -HALF + 14], [HALF - 3, -HALF + 14], [-HALF + 3, HALF - 4], [HALF - 3, HALF - 4]]) {
+  const p = add(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 14, 10), M.steel)); p.position.set(x, 7, z); p.updateMatrixWorld();
+  const head = new THREE.Group(); head.position.set(x, 14.2, z); head.lookAt(0, 0, 0); scene.add(head);
+  for (const dx of [-0.7, 0, 0.7]) { const h = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.45, 0.35), M.dark); h.position.set(dx, 0, 0); head.add(h); const l = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.36), lampMat); l.position.set(dx, 0, 0.18); head.add(l); }
+  const L = new THREE.SpotLight(0xffd6a0, 170, 70, 0.75, 0.8, 2); L.position.set(x, 14, z); L.target.position.set(x * 0.4, 0, z * 0.4); scene.add(L, L.target);
 }
 
-/* ---------- distant city: lit windows over the wall ---------- */
-{ const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'); x.fillStyle = '#0c0d12'; x.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 16; i++) for (let j = 0; j < 32; j++) if (Math.random() < 0.35) { x.fillStyle = `hsl(${30 + Math.random() * 20},80%,${45 + Math.random() * 30}%)`; x.fillRect(i * 16 + 4, j * 8 + 2, 8, 4); }
-  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  const R = mulberry(99);
-  for (let i = 0; i < 60; i++) { const a = R() * Math.PI * 2, r = 170 + R() * 120, w = 12 + R() * 20, h = 20 + R() * 70;
-    const tt = t.clone(); tt.repeat.set(w / 16, h / 16); tt.needsUpdate = true;
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshStandardMaterial({ color: 0x2a2c33, roughness: 0.6, metalness: 0.4, emissive: 0xffffff, emissiveMap: tt, emissiveIntensity: 1.4 }));
+/* ---------- distant port skyline beyond the fence ---------- */
+{ const win = canvasTex(256, (x, S) => { x.fillStyle = '#0b0c10'; x.fillRect(0, 0, S, S); const R = mulberry(2);
+    for (let i = 0; i < 16; i++) for (let j = 0; j < 32; j++) if (R() < 0.3) { x.fillStyle = `hsl(${28 + R() * 20},85%,${50 + R() * 25}%)`; x.fillRect(i * 16 + 4, j * 8 + 2, 8, 4); } });
+  win.wrapS = win.wrapT = THREE.RepeatWrapping; const R = mulberry(99);
+  for (let i = 0; i < 34; i++) { const a = -Math.PI * 0.05 + R() * Math.PI * 1.1, r = 150 + R() * 90, w = 14 + R() * 18, h = 18 + R() * 55;
+    const t = win.clone(); t.repeat.set(w / 16, h / 16); t.needsUpdate = true;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshStandardMaterial({ color: 0x1a1b22, roughness: 0.7, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 2.2 }));
     m.position.set(Math.cos(a) * r, h / 2, Math.sin(a) * r); scene.add(m); }
+  for (const [x, z] of [[-60, 170], [-20, 185], [40, 175]]) { const g = new THREE.Group(); for (const s of [-1, 1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(1.5, 40, 1.5), M.dark); l.position.set(s * 8, 20, 0); g.add(l); }
+    const b = new THREE.Mesh(new THREE.BoxGeometry(4, 3, 60), M.dark); b.position.set(0, 40, -10); g.add(b); g.position.set(x, 0, z); scene.add(g); }
 }
 
-/* ---------- PS2 mesh library models: soldiers, cars, barriers, drums ---------- */
+/* ---------- scanned props (Poly Haven, CC0), instanced per mesh ---------- */
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const PROP = {   // file, and for multi-variant files which top-level nodes make one variant (base = the node whose spot is the origin)
+  barrel_red: { f: 'Barrel_01' }, barrel_blue: { f: 'Barrel_02' }, barrel_steel: { f: 'barrel_03' }, barrel_stove: { f: 'barrel_stove' },
+  box: { f: 'cardboard_box_01' }, cement: { f: 'cement_bag' }, jersey: { f: 'concrete_road_barrier' }, jersey2: { f: 'concrete_road_barrier_02' },
+  car: { f: 'covered_car' }, generator: { f: 'portable_generator' }, propane: { f: 'propane_tank' }, trolley: { f: 'hand_truck' }, jerry: { f: 'metal_jerrycan_green' },
+  tyre: { f: 'old_tyre' }, rim: { f: 'rusted_wheel_rim_01' }, crate_a: { f: 'wooden_crate_01' }, crate_b: { f: 'wooden_crate_02' }, milk: { f: 'plastic_crate_03' },
+  bag: { f: 'trashbag' }, ubox: { f: 'utility_box_01' }, ubox2: { f: 'utility_box_02' }, manhole: { f: 'water_manhole_cover' }, lamp: { f: 'street_lamp_01' }, seclight: { f: 'security_light' },
+  hydrant: { f: 'fire_hydrant', base: 'fire_hydrant_aged', match: /_aged$/ },
+  can: { f: 'metal_trash_can', base: 'metal_trash_can', match: /^metal_trash_can(_handle_left|_handle_right)?$/ },
+  can_rust: { f: 'metal_trash_can', base: 'metal_trash_can_rust', match: /^metal_trash_can_rust(_handle_left|_handle_right)?$/ },
+  ac: { f: 'exterior_aircon_unit', base: 'exterior_aircon_unit', match: /^exterior_aircon_unit$/ }, ac_rust: { f: 'exterior_aircon_unit', base: 'exterior_aircon_unit_rusted', match: /_rusted$/ },
+  ammo: { f: 'old_military_crate', base: 'old_military_crate_b', match: /_b$/ },
+  shutter: { f: 'rollershutter_door', base: 'rollershutter_door', match: /^rollershutter_door$/ }, shutter_g: { f: 'rollershutter_door', base: 'rollershutter_door_graffiti', match: /_graffiti$/ },
+  fence: { f: 'modular_chainlink_fence', base: 'modular_chainlink_fence', match: /^modular_chainlink_fence$/ }, fpost: { f: 'modular_chainlink_fence', base: 'modular_chainlink_fence_post', match: /^modular_chainlink_fence_post$/ },
+  tripod: { f: 'flood_lights', base: 'flood_lights_standing_double_a_stand', match: /standing_double_a_/ },
+};
+const PL = {};   // name -> placements [{x,y,z,yaw,s}]
+function put(name, x, z, yaw = 0, o = {}) { const s = o.s || 1; (PL[name] = PL[name] || []).push({ x, y: o.y || 0, z, yaw, sv: o.sv || [s, s, s] }); }
+const SIZE = {   // footprint (x, z, height) for spacing and collision before the models load
+  barrel_red: [0.6, 0.6, 0.9], barrel_blue: [0.5, 0.5, 0.9], barrel_steel: [0.65, 0.65, 0.95], barrel_stove: [0.6, 0.6, 0.9], box: [0.4, 0.52, 0.34], cement: [0.46, 0.7, 0.18],
+  jersey: [1.54, 0.64, 0.83], jersey2: [1.56, 0.44, 1.11], car: [1.8, 4.4, 1.4], generator: [0.82, 0.56, 0.58], propane: [0.34, 0.34, 0.55], trolley: [0.6, 0.7, 1.4], jerry: [0.17, 0.76, 0.76],
+  tyre: [0.6, 0.6, 0.6], rim: [0.44, 0.44, 0.44], crate_a: [0.82, 0.41, 0.35], crate_b: [0.53, 1.17, 0.46], milk: [0.48, 0.26, 0.27], bag: [0.53, 0.46, 0.57], ubox: [0.52, 0.43, 1.12], ubox2: [0.92, 0.43, 1.12],
+  hydrant: [0.32, 0.32, 0.8], can: [0.55, 0.55, 0.9], can_rust: [0.55, 0.55, 0.9], ammo: [0.98, 0.6, 0.3], tripod: [1.2, 1.2, 1.8], ac: [0.9, 0.37, 0.93], ac_rust: [0.9, 0.37, 0.93],
+};
+function putSolid(name, x, z, yaw = 0, o = {}) { put(name, x, z, yaw, o); const s = SIZE[name]; if (!s) return; const sc = o.s || 1, ca = Math.abs(Math.cos(yaw)), sa = Math.abs(Math.sin(yaw));
+  const hx = (s[0] * ca + s[1] * sa) / 2 * sc, hz = (s[0] * sa + s[1] * ca) / 2 * sc; if (s[2] * sc > 0.5) solid(x - hx, z - hz, x + hx, z + hz, (o.y || 0) + s[2] * sc);
+  if (o.ao !== false) contact(x, z, hx * 2 + 0.7, hz * 2 + 0.7); }
+
+/* ---------- level dressing: cover clusters every few metres, never in a lane centre ---------- */
+const CLUSTERS = [
+  (x, z, a) => { for (let i = 0; i < 3; i++) putSolid(i % 2 ? 'jersey2' : 'jersey', x + Math.cos(a) * (i - 1) * 1.6, z - Math.sin(a) * (i - 1) * 1.6, a + (R() - 0.5) * 0.15); },   // barrier line
+  (x, z) => { const B = ['barrel_red', 'barrel_blue', 'barrel_steel', 'barrel_steel', 'barrel_stove']; for (let i = 0; i < 4 + (R() * 3 | 0); i++) putSolid(B[R() * B.length | 0], x + (i % 3) * 0.62 - 0.6 + (R() - 0.5) * 0.1, z + (i / 3 | 0) * 0.62 + (R() - 0.5) * 0.1, R() * 6, { ao: i === 0 });
+    contact(x, z + 0.3, 2.8, 2.4); put('tyre', x + 1.4, z - 0.3, R() * 6, { y: 0.08 }); },   // drum group
+  (x, z, a) => { put('crate_b', x, z, a); put('crate_b', x + 0.05, z, a + 0.05, { y: 0.46 }); put('crate_a', x + 0.75, z + 0.2, a + 0.3); put('box', x + 0.7, z - 0.6, R() * 6); put('box', x + 0.72, z - 0.6, R() * 6, { y: 0.34 });
+    put('cement', x - 0.8, z + 0.4, R() * 6); put('cement', x - 0.8, z + 0.4, R() * 6, { y: 0.17 }); put('milk', x - 0.7, z - 0.6, R() * 6); solid(x - 1.1, z - 0.9, x + 1.2, z + 0.8, 0.95); contact(x, z, 3.4, 2.6, a); },   // crate pile
+  (x, z, a) => { putSolid('generator', x, z, a); putSolid('propane', x + 0.8, z + 0.2, 0); putSolid('propane', x + 1.1, z - 0.2, 0, { ao: false }); put('jerry', x - 0.7, z + 0.3, a + 1.2); putSolid('tripod', x - 0.5, z - 1.3, a + Math.PI); put('trolley', x + 1.6, z - 1, a); },   // work site
+  (x, z, a) => { putSolid('can', x, z, a); putSolid('can_rust', x + 0.75, z + 0.1, a + 1); put('bag', x + 0.3, z + 0.75, R() * 6); put('bag', x - 0.45, z + 0.6, R() * 6); put('box', x + 1.3, z + 0.5, R() * 6); put('bag', x + 1.2, z - 0.5, R() * 6); },   // trash corner
+  (x, z, a) => { putSolid('car', x, z, a); put('tyre', x + 1.5, z + 1.2, 0.4, { y: 0.08 }); put('rim', x + 1.6, z - 1.5, 1.2, { y: 0.0 }); },   // covered car
+  (x, z, a) => { putSolid('ammo', x, z, a); putSolid('ammo', x + 0.05, z, a + 0.04, { y: 0.3, ao: false }); putSolid('ammo', x + 1.1, z + 0.1, a - 0.1); putSolid('jersey', x + 0.4, z - 1.3, a); },   // ammo + barrier
+];
+{ const STEP = 6.2; for (let gx = -HALF + 6; gx <= HALF - 6; gx += STEP) for (let gz = -HALF + 14; gz <= HALF - 5; gz += STEP) {
+    const x = gx + (R() - 0.5) * 3, z = gz + (R() - 0.5) * 3; if (Math.abs(z) < 1.8 || hits(x, z, 2.0, 0.1) || Math.hypot(x, z - 4) < 3.5) continue;   // keep the centre lane and spawn open
+    if (R() < 0.06) continue; CLUSTERS[R() * CLUSTERS.length | 0](x, z, (R() - 0.5) * 0.6 + (R() < 0.5 ? 0 : Math.PI / 2)); } }
+// against the warehouse: roller doors, AC units, utility boxes, wall lights, bins
+for (let i = 0, x = -HALF + 5; x < HALF - 4; x += 7.5, i++) { const fz = WH.z + WH.d / 2;
+  put(i % 3 === 1 ? 'shutter_g' : 'shutter', x + 0.2, fz + 0.4, Math.PI, { sv: [3.4, 1.75, 1.3] });
+  put('seclight', x, fz + 0.03, 0, { y: 3.4 });
+  if (i % 2) putSolid(i % 4 === 1 ? 'ac' : 'ac_rust', x + 3.4, fz + 0.25, 0, { y: 0.32, ao: false }); else { putSolid(i % 4 ? 'ubox' : 'ubox2', x + 3, fz + 0.25, 0); }
+  if (i % 3 === 2) { putSolid('can', x + 4.6, fz + 0.5, R()); put('bag', x + 5.2, fz + 0.6, R() * 6); } }
+// along the side walls: pallets of drums, junction boxes, bins and bags
+for (const sx of [-1, 1]) for (let z = -HALF + 16; z < HALF - 4; z += 5.5 + R() * 3) { const x = sx * (HALF - 0.9), k = R();
+  if (hits(x, z, 0.6, 0.1)) continue;
+  if (k < 0.3) { for (let i = 0; i < 3; i++) putSolid(['barrel_red', 'barrel_steel', 'barrel_blue'][R() * 3 | 0], x - sx * (i % 2) * 0.6, z + i * 0.62, R() * 6, { ao: i === 0 }); }
+  else if (k < 0.5) putSolid(R() < 0.5 ? 'ubox' : 'ubox2', x + sx * 0.4, z, sx > 0 ? -Math.PI / 2 : Math.PI / 2);
+  else if (k < 0.7) { putSolid('can_rust', x, z, R() * 6); put('bag', x - sx * 0.5, z + 0.6, R() * 6); put('bag', x, z + 1.1, R() * 6); }
+  else if (k < 0.85) { put('tyre', x, z, 0, { y: 0.08 }); put('tyre', x, z, 0.5, { y: 0.25 }); put('tyre', x - sx * 0.7, z + 0.4, 1, { y: 0.08 }); solid(x - 0.6, z - 0.4, x + 0.6, z + 0.9, 0.5); }
+  else putSolid('jersey2', x - sx * 0.3, z, Math.PI / 2); }
+// chain-link fence along the south edge, street lamps, hydrants and manholes
+{ const fw = 2; for (let x = -HALF; x < HALF; x += fw) { put('fence', x + fw / 2, HALF, 0); put('fpost', x, HALF, 0); } }
+for (const x of [-30, -10, 10, 30]) for (const z of [-HALF + 13, HALF - 2]) put('lamp', x, z, Math.PI / 2);
+for (const [x, z] of [[-HALF + 1.5, -12], [HALF - 1.5, 9], [18, -HALF + 13]]) putSolid('hydrant', x, z, R() * 6);
+for (const [x, z] of [[-8, 0.2], [16, -0.6], [-28, 21.5], [6, -21]]) put('manhole', x, z, R() * 6, { y: 0.03 });
+
+Promise.all(Object.keys(PL).map(async name => {
+  const spec = PROP[name]; if (!spec) return; const g = await loader.loadAsync(`props/${spec.f}.glb`); const root = g.scene; root.updateMatrixWorld(true);
+  let nodes = [root]; const origin = new THREE.Vector3();
+  if (spec.match) { nodes = root.children.filter(c => spec.match.test(c.name)); const b = root.getObjectByName(spec.base); if (b) b.getWorldPosition(origin); origin.y = 0; }
+  if (name === 'fence') { const bb = new THREE.Box3(); nodes.forEach(n => bb.expandByObject(n)); origin.set((bb.min.x + bb.max.x) / 2, 0, (bb.min.z + bb.max.z) / 2); }
+  const shift = new THREE.Matrix4().makeTranslation(-origin.x, 0, -origin.z), list = PL[name];
+  for (const n of nodes) n.traverse(o => { if (!o.isMesh) return; const local = shift.clone().multiply(o.matrixWorld);
+    if (spec.f === 'street_lamp_01' && o.material.transparent) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0xffd9a8); o.material.emissiveIntensity = 3; }
+    if (name.startsWith('shutter')) { o.material = o.material.clone(); o.material.color.setScalar(0.62); }
+    const mp = o.geometry.morphAttributes.position;   // instancing can't drive shape keys: bake the first one in (the roller door's closed curtain)
+    if (mp && mp.length) { const pos = o.geometry.attributes.position, d = mp[0]; for (let i = 0; i < pos.count; i++) pos.setXYZ(i, ...(o.geometry.morphTargetsRelative ? [pos.getX(i) + d.getX(i), pos.getY(i) + d.getY(i), pos.getZ(i) + d.getZ(i)] : [d.getX(i), d.getY(i), d.getZ(i)])); pos.needsUpdate = true; o.geometry.computeVertexNormals(); }
+    o.geometry.morphAttributes = {};
+    if (o.geometry.attributes.uv && !o.geometry.attributes.uv1) o.geometry.setAttribute('uv1', o.geometry.attributes.uv);
+    const im = new THREE.InstancedMesh(o.geometry, o.material, list.length), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
+    list.forEach((p, i) => { q.setFromAxisAngle(up, p.yaw); m.compose(new THREE.Vector3(p.x, p.y, p.z), q, new THREE.Vector3(...p.sv)).multiply(local); im.setMatrixAt(i, m); });
+    im.castShadow = name !== 'manhole'; im.receiveShadow = true; im.computeBoundingSphere(); scene.add(im); });
+})).then(() => { window.PROPS_READY = true; }).catch(e => { console.error(e); window.PROPS_READY = true; });
+
+/* ---------- enemies (PS2 library soldiers for now) and the first-person rifle ---------- */
 const mtex = tl.load('../models.png'); mtex.colorSpace = THREE.SRGBColorSpace; mtex.flipY = false; mtex.anisotropy = aniso;
-const libMat = new THREE.MeshStandardMaterial({ map: mtex, roughness: 0.72, metalness: 0.08, vertexColors: true });
+const libMat = new THREE.MeshStandardMaterial({ map: mtex, roughness: 0.62, metalness: 0.15, vertexColors: true });
 let LIB = null;
-function libGeo(name, pose) {   // decode one model into a BufferGeometry; pose(partIndex) gives each part's matrix (rest = its bind offset)
+function libGeo(name, pose) {
   const q = LIB.m[name], b = LIB.buf, nv = q.nv, nc = q.nc;
   const P = new Int16Array(b, q.p, nv * 3), N = new Int8Array(b, q.n, nv * 3), B = new Uint8Array(b, q.b, nv), I = new Uint16Array(b, q.i, nc), U = new Uint16Array(b, q.u, nc * 2);
   const pos = new Float32Array(nc * 3), nor = new Float32Array(nc * 3), uv = new Float32Array(nc * 2), col = new Float32Array(nc * 3), v = new THREE.Vector3(), n = new THREE.Vector3(), nm = new THREE.Matrix3();
@@ -215,50 +311,76 @@ function libGeo(name, pose) {   // decode one model into a BufferGeometry; pose(
     v.set(P[i * 3] * q.s, P[i * 3 + 1] * q.s, P[i * 3 + 2] * q.s).applyMatrix4(pt.m); n.set(N[i * 3] / 127, N[i * 3 + 1] / 127, N[i * 3 + 2] / 127).applyMatrix3(nm.getNormalMatrix(pt.m)).normalize();
     pos.set([v.x, v.y, v.z], c * 3); nor.set([n.x, n.y, n.z], c * 3); uv.set([U[c * 2] / 65535, U[c * 2 + 1] / 65535], c * 2); col.set(pt.c, c * 3); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeBoundingSphere(); return g;
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
 }
-function libPut(name, x, z, yaw = 0, solid = true) { const m = new THREE.Mesh(libGeo(name), libMat); m.position.set(x, 0, z); m.rotation.y = yaw; m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox;
-  contact(x, z, (b.max.x - b.min.x) * 1.5 + 0.5, (b.max.z - b.min.z) * 1.5 + 0.5, yaw); return addBox(m, solid); }
 const bots = [];
 fetch('models.json').then(r => r.json()).then(j => { const s = atob(j.d), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); LIB = { m: j.m, buf: u.buffer };
-  const R = mulberry(5);
-  libPut('car3', -6, 8, 0.4); libPut('car0', 9, -10, 2.1); libPut('car4', -38, 4, 1.4); libPut('dumpster', 40, 4, -1.57);
-  for (let i = 0; i < 8; i++) libPut(i % 2 ? 'jersey' : 'jersey2', -14 + i * 4.2, 5.5, 0);
-  for (let i = 0; i < 34; i++) { const x = (R() - 0.5) * 110, z = (R() - 0.5) * 110; if (hits(x, z, 1)) continue; libPut(['barrel', 'barrel', 'cone', 'trashcan', 'bollard', 'barrier'][R() * 6 | 0], x, z, R() * 6); }
-  for (let i = 0; i < 6; i++) { let x, z; do { x = (R() - 0.5) * 100; z = (R() - 0.5) * 100 } while (hits(x, z, 1.5));
-    const m = new THREE.Mesh(libGeo('sol' + i), libMat); m.position.set(x, 0, z); m.rotation.y = R() * 6.28; m.castShadow = m.receiveShadow = true; scene.add(m); contact(x, z, 1.4, 1.4); bots.push({ m, x, z, a: m.rotation.y, t: R() * 10 }); }
+  const RB = mulberry(5);
+  for (let i = 0; i < 6; i++) { let x, z, k = 0; do { x = (RB() - 0.5) * 80; z = (RB() - 0.5) * 70; } while ((hits(x, z, 1.2, 0.1) || Math.hypot(x, z) < 12) && ++k < 50);
+    const m = new THREE.Mesh(libGeo('sol' + i), libMat); m.position.set(x, 0, z); m.rotation.y = RB() * 6.28; m.castShadow = m.receiveShadow = true; scene.add(m); contact(x, z, 1.2, 1.2); bots.push({ m, a: m.rotation.y, t: RB() * 10 }); }
   buildGun();
 });
 
-/* ---------- first-person rifle and arms, in their own scene so they never clip into walls ---------- */
-const gunScene = new THREE.Scene(), gunCam = new THREE.PerspectiveCamera(55, 1, 0.01, 5);
-gunScene.add(new THREE.HemisphereLight(0x9fb4d6, 0x3a2e28, 0.6)); const gsun = new THREE.DirectionalLight(0xffc69a, 2.2); gsun.position.set(-1, 1.2, 0.6); gunScene.add(gsun);
+/* ---------- first-person view: rifle plus full arms (sleeves up past the elbow, gloved hands, straight wrists) ---------- */
+const gunScene = new THREE.Scene(), gunCam = new THREE.PerspectiveCamera(55, 1, 0.01, 10);
+const gsun = new THREE.DirectionalLight(0xffc090, 2.2); gsun.position.set(-0.6, 1, 0.4); gunScene.add(gsun); gunScene.environmentIntensity = 0.8;
 const gun = new THREE.Group(); gunScene.add(gun);
+const GP = { x: 0.12, y: -0.17, z: -0.3, rx: 0.02, ry: 0.06, rz: 0.04 };   // viewmodel placement: low right, angled in toward the crosshair
+const arms = new THREE.Group(); gun.add(arms);
+const GRIP = {   // rifle space: pistol grip behind the magazine, left hand under the handguard
+  rg: new THREE.Vector3(0, -0.075, 0.066), rAxis: new THREE.Vector3(0, -1, 0.42), rR: 0.02, lg: new THREE.Vector3(0, 0.026, -0.33), lAxis: new THREE.Vector3(0, 0, -1), lR: 0.036,
+  rS: new THREE.Vector3(0.1, -0.12, 0.34), rPole: new THREE.Vector3(1, -0.7, 0.1), lS: new THREE.Vector3(-0.3, -0.16, 0.24), lPole: new THREE.Vector3(-0.6, -1, 0), UP: 0.3, FORE: 0.27 };
+function seg(a, b, r0, r1, mat, rs = 18) {   // a tapered limb from point a to b
+  const d = b.clone().sub(a), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, rs, 4, true); g.translate(0, L / 2, 0);
+  const m = new THREE.Mesh(g, mat); m.position.copy(a); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); arms.add(m); return m; }
+function ball(p, r, mat) { const m = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), mat); m.position.copy(p); arms.add(m); return m; }
+function ik(S, H, a, b, pole) {   // two-bone IK: elbow position for shoulder S reaching H
+  const d = H.clone().sub(S), L = Math.min(d.length(), a + b - 1e-3), dir = d.normalize();
+  const x = (a * a - b * b + L * L) / (2 * L), h = Math.sqrt(Math.max(0, a * a - x * x));
+  const p = pole.clone().sub(dir.clone().multiplyScalar(pole.dot(dir))).normalize(); return S.clone().add(dir.clone().multiplyScalar(x)).add(p.multiplyScalar(h));
+}
+function hand(C, axis, R, W, palmDir, fingerDir, thumbDir) {   // a gloved fist around a grip of radius R centred at C along axis; the wrist W feeds straight into the palm
+  const g = axis.clone().normalize(), perp = v => v.clone().sub(g.clone().multiplyScalar(v.dot(g))).normalize();
+  const p = perp(palmDir), f = perp(fingerDir), t = perp(thumbDir);
+  const palm = C.clone().add(p.clone().multiplyScalar(R + 0.018));
+  const blk = new THREE.Mesh(new RoundedBoxGeometry(0.04, 0.085, 0.075, 3, 0.016), M.glove);   // the palm and back of the hand
+  blk.matrix.makeBasis(p, g, p.clone().cross(g)).setPosition(palm); blk.matrixAutoUpdate = false; arms.add(blk);
+  const st = f.clone().applyAxisAngle(g, 1.5);   // start on the palm side, sweep towards the fingertips
+  for (let k = 0; k < 4; k++) {   // four fingers, three bones each, curling round the far side of the grip
+    const r = 0.0098 - k * 0.0007, along = g.clone().multiplyScalar((k - 1.5) * 0.0225 + (k === 3 ? 0.002 : 0)), rad = R + r * 0.95, n = 3, sweep = 1.85 - k * 0.1;
+    let prev = C.clone().add(along).add(st.clone().applyAxisAngle(g, 0.35).multiplyScalar(rad + 0.006)); ball(prev, r * 1.08, M.glove);
+    for (let j = 1; j <= n; j++) { const ang = -(j / n) * sweep, q = C.clone().add(along).add(st.clone().applyAxisAngle(g, ang).multiplyScalar(rad));
+      seg(prev, q, r, r * (j === n ? 0.9 : 0.97), M.glove, 10); ball(q, r * (j === n ? 0.9 : 1.0), M.glove); prev = q; } }
+  const t0 = palm.clone().add(t.clone().multiplyScalar(0.02)).add(g.clone().multiplyScalar(-0.03)), t1 = C.clone().add(t.clone().multiplyScalar(R + 0.012)).add(g.clone().multiplyScalar(-0.045));
+  seg(t0, t1, 0.014, 0.011, M.glove, 10); ball(t1, 0.011, M.glove);
+  seg(W, palm, 0.034, 0.036, M.glove, 14);
+}
+function arm(S, H, pole, axis, R, palm, fing, thumb) {
+  const E = ik(S, H, GRIP.UP, GRIP.FORE + 0.06, pole), f = H.clone().sub(E).normalize(), W = H.clone().sub(f.clone().multiplyScalar(0.075));
+  seg(S, E, 0.058, 0.05, M.sleeve); ball(E, 0.05, M.sleeve); seg(E, W, 0.048, 0.038, M.sleeve);
+  for (const [t, r] of [[0.25, 0.047], [0.45, 0.045], [0.62, 0.043], [0.84, 0.041]]) {   // fabric folds bunched on the forearm
+    const c = E.clone().lerp(W, t), d = W.clone().sub(E).normalize(), fold = new THREE.Mesh(new THREE.TorusGeometry(r, 0.0055, 6, 20), M.sleeve);
+    fold.position.copy(c); fold.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), d); fold.rotateZ(t * 7); fold.scale.set(1, 0.92, 1); arms.add(fold); } seg(W.clone().sub(f.clone().multiplyScalar(0.03)), W, 0.044, 0.04, M.glove, 14);
+  hand(H, axis, R, W, palm, fing, thumb);
+}
+function buildArms() { arms.clear();
+  arm(GRIP.rS, GRIP.rg, GRIP.rPole, GRIP.rAxis, GRIP.rR, new THREE.Vector3(0.5, 0, 1), new THREE.Vector3(-0.2, 0, -1), new THREE.Vector3(-1, 0, 0));
+  arm(GRIP.lS, GRIP.lg, GRIP.lPole, GRIP.lAxis, GRIP.lR, new THREE.Vector3(-0.7, -0.7, 0), new THREE.Vector3(1, 0.1, 0), new THREE.Vector3(-0.9, 0.5, 0));
+  arms.traverse(o => { if (o.isMesh && o.geometry.attributes.uv) o.geometry.setAttribute('uv1', o.geometry.attributes.uv); });
+}
 function buildGun() {
-  gunScene.environment = scene.environment; gunScene.environmentIntensity = 0.5;
-  const rifle = new THREE.Mesh(libGeo('rifle', (k) => ({ m: new THREE.Matrix4(), c: [1.25, 1.25, 1.3] })), libMat); gun.add(rifle);
-  // arms: the hands grip the rifle, each forearm points back toward its elbow (the game's own rig maths)
-  const rX = a => new THREE.Matrix4().makeRotationX(a), rY = a => new THREE.Matrix4().makeRotationY(a), rZ = a => new THREE.Matrix4().makeRotationZ(a);
-  const m3 = a => new THREE.Matrix4().set(a[0], a[1], a[2], 0, a[3], a[4], a[5], 0, a[6], a[7], a[8], 0, 0, 0, 0, 1);
-  const H = { rg: [0, -.088, .022], ra: -.38, rl: [.2, -.3, .36], lg: [0, .022, -.3], le: [0, 0, -.5], ll: [-.23, -.3, -.04] }, HBR = [0, 0, -1, 1, 0, 0, 0, -1, 0], HBL = [0, 1, 0, 0, 0, 1, 1, 0, 0], HGC = [[0, .085, .03], [0, .08, .052]];
-  const Rr = rX(H.ra).multiply(m3(HBR)), Rl = rY(H.le[0]).multiply(rX(H.le[1])).multiply(rZ(H.le[2])).multiply(m3(HBL));
-  const at = (g, Rh, c) => new THREE.Vector3(...g).sub(new THREE.Vector3(...c).applyMatrix4(Rh));
-  const fl = LIB.m.arms.parts[0].fl, T = [[1.45, 1.4, 1.4], [.2, .27, .46], [1.45, 1.4, 1.4], [.2, .27, .46]].map(c => c.map(x => x * 0.75));
-  const pose = (Rh, wp, el) => { const y = wp.clone().sub(new THREE.Vector3(...el)).normalize(); let x = new THREE.Vector3().setFromMatrixColumn(Rh, 0); x.sub(y.clone().multiplyScalar(x.dot(y))).normalize(); const z = x.clone().cross(y);
-    return [new THREE.Matrix4().copy(Rh).setPosition(wp), new THREE.Matrix4().makeBasis(x, y, z).setPosition(wp.clone().sub(y.clone().multiplyScalar(fl)))]; };
-  const [h0, f0] = pose(Rr, at(H.rg, Rr, HGC[0]), H.rl), [h1, f1] = pose(Rl, at(H.lg, Rl, HGC[1]), H.ll), PM = [h0, f0, h1, f1];
-  gun.add(new THREE.Mesh(libGeo('arms', k => ({ m: PM[k], c: T[k] })), libMat));
+  const rifle = new THREE.Mesh(libGeo('rifle', () => ({ m: new THREE.Matrix4(), c: [1.15, 1.15, 1.2] })), libMat); gun.add(rifle);
+  window.RIFLE_BB = rifle.geometry.boundingBox; buildArms();
 }
 
-/* ---------- player: walk, look, collide ---------- */
-const P = { p: new THREE.Vector3(-4, 1.65, 0), yaw: -2.2, pitch: 0, vy: 0, bob: 0, mv: 0 };
-const K = {}, I = { mx: 0, my: 0, lx: 0, ly: 0 };
+/* ---------- player ---------- */
+const P = { p: new THREE.Vector3(0, 1.65, 4), yaw: 0, pitch: 0, vy: 0, bob: 0, mv: 0 };
+const K = {}, I = { mx: 0, my: 0 };
 addEventListener('keydown', e => { K[e.code] = 1; if (e.code === 'Space' && P.p.y <= 1.651) P.vy = 4.6; });
 addEventListener('keyup', e => { K[e.code] = 0; });
 $('c').addEventListener('click', () => { if (!touch) $('c').requestPointerLock?.(); });
 addEventListener('mousemove', e => { if (document.pointerLockElement) { P.yaw -= e.movementX * 0.0023; P.pitch = Math.max(-1.45, Math.min(1.45, P.pitch - e.movementY * 0.0023)); } });
-// touch: left half is a floating stick, right half drags the view one-to-one
-{ const pts = {}; const z = $('c');
+{ const pts = {}, z = $('c');
   z.addEventListener('pointerdown', e => { pts[e.pointerId] = { x: e.clientX, y: e.clientY, ox: e.clientX, oy: e.clientY, left: e.clientX < innerWidth / 2 }; });
   z.addEventListener('pointermove', e => { const q = pts[e.pointerId]; if (!q) return;
     if (q.left) { const r = Math.min(innerHeight * 0.12, 70), dx = e.clientX - q.ox, dy = e.clientY - q.oy, d = Math.hypot(dx, dy), k = d > r ? r / d : 1; I.mx = dx * k / r; I.my = dy * k / r; $('knob').style.cssText = `display:block;left:${q.ox}px;top:${q.oy}px`; }
@@ -266,7 +388,6 @@ addEventListener('mousemove', e => { if (document.pointerLockElement) { P.yaw -=
     q.x = e.clientX; q.y = e.clientY; });
   const up = e => { const q = pts[e.pointerId]; if (q && q.left) { I.mx = I.my = 0; $('knob').style.display = 'none'; } delete pts[e.pointerId]; };
   z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up); }
-function hits(x, z, r) { for (const c of colliders) if (x > c[0] - r && x < c[2] + r && z > c[1] - r && z < c[3] + r && c[4] > 0.4) return true; return false; }
 function move(dt) {
   let mx = I.mx + (K.KeyD ? 1 : 0) - (K.KeyA ? 1 : 0), mz = -I.my + (K.KeyW ? 1 : 0) - (K.KeyS ? 1 : 0); const l = Math.hypot(mx, mz); if (l > 1) { mx /= l; mz /= l; }
   const sp = K.ShiftLeft ? 7 : 4.6, s = Math.sin(P.yaw), c = Math.cos(P.yaw), vx = (mx * c - mz * s) * sp, vz = (-mx * s - mz * c) * sp;
@@ -275,41 +396,45 @@ function move(dt) {
   P.mv = THREE.MathUtils.lerp(P.mv, Math.min(1, Math.hypot(vx, vz) / 4.6), 1 - Math.exp(-10 * dt)); P.bob += dt * 9 * P.mv;
 }
 
-/* ---------- post: bloom on lamps and the sun's glare, then tone mapping ---------- */
+/* ---------- post: AO, bloom, tone mapping, grade ---------- */
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
-composer.addPass(new RenderPass(scene, camera));
-// a stray specular spike can overflow half floats; clamp it here or the bloom smears it across the screen
-composer.addPass(new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb=(c.r==c.r&&c.g==c.g&&c.b==c.b)?min(c.rgb,vec3(7.)):vec3(0.);gl_FragColor=c;}' }));
-const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.35, 0.45, 5.5); composer.addPass(bloom);
+let ao = null;
+if (NOAO) composer.addPass(new RenderPass(scene, camera));
+else { ao = new N8AOPass(scene, camera, 1, 1); Object.assign(ao.configuration, { aoRadius: 1.6, distanceFalloff: 0.6, intensity: 2.6, halfRes: touch, gammaCorrection: false, aoSamples: touch ? 8 : 16, denoiseSamples: 4, denoiseRadius: 8 }); composer.addPass(ao); }
+const clampPass = new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: 'uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);c.rgb=(c.r==c.r&&c.g==c.g&&c.b==c.b)?min(c.rgb,vec3(12.)):vec3(0.);gl_FragColor=c;}' });
+composer.addPass(clampPass);
+const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.45, 0.5, 3.2); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader: `uniform sampler2D tDiffuse;varying vec2 vUv;
   void main(){vec3 c=texture2D(tDiffuse,vUv).rgb;float l=dot(c,vec3(.299,.587,.114));
-  c=mix(vec3(l),c,1.08);c=c*c*(3.-2.*c)*.35+c*.65;
-  c+=mix(vec3(-.012,.0,.018),vec3(.03,.012,-.02),smoothstep(.2,.8,l));
-  vec2 q=vUv-.5;c*=1.-dot(q,q)*.55;gl_FragColor=vec4(clamp(c,0.,1.),1.);}` });
+  c=mix(vec3(l),c,1.12);c=c*c*(3.-2.*c)*.3+c*.7;
+  c+=mix(vec3(-.01,.0,.025),vec3(.035,.012,-.02),smoothstep(.15,.85,l));
+  vec2 q=vUv-.5;c*=1.-dot(q,q)*.6;gl_FragColor=vec4(clamp(c,0.,1.),1.);}` });
 composer.addPass(grade);
 
 function resize() { const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = gunCam.aspect = w / h;
-  camera.fov = w < h ? 85 : 72; gunCam.fov = w < h ? 82 : 55; camera.updateProjectionMatrix(); gunCam.updateProjectionMatrix(); }
+  camera.fov = w < h ? 85 : 72; gunCam.fov = w < h ? 62 : 55; Object.assign(GP, w < h ? { x: 0.07, y: -0.2, z: -0.4, ry: 0.035 } : { x: 0.12, y: -0.17, z: -0.3, ry: 0.06 }); camera.updateProjectionMatrix(); gunCam.updateProjectionMatrix(); }
 addEventListener('resize', resize); resize();
 
 let last = performance.now(), fps = 60, fT = 0;
 function frame(t) {
-  requestAnimationFrame(frame); const dt = Math.min(0.05, (t - last) / 1000); last = t; fps = fps * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05;
-  move(dt);
+  if (!window.NEXT_PAUSE) requestAnimationFrame(frame);
+  const dt = Math.min(0.05, (t - last) / 1000); last = t; fps = fps * 0.95 + (1 / Math.max(dt, 1e-3)) * 0.05;
+  move(dt); step(dt);
+  if ((fT += dt) > 0.5) { fT = 0; $('fps').textContent = Math.round(fps) + ' fps'; }
+}
+function step(dt) {
   camera.position.copy(P.p); camera.position.y += Math.sin(P.bob) * 0.03 * P.mv; camera.rotation.set(P.pitch, P.yaw, 0, 'YXZ');
-  // the sun's shadow box follows the player in whole texels, so edges don't crawl
-  const ts = 110 / sun.shadow.mapSize.x, cx = Math.round(P.p.x / ts) * ts, cz = Math.round(P.p.z / ts) * ts;
-  sun.target.position.set(cx, 0, cz); sun.position.set(cx + sunDir.x * 150, sunDir.y * 150, cz + sunDir.z * 150);
+  const ts = 96 / sun.shadow.mapSize.x, cx = Math.round(P.p.x / ts) * ts, cz = Math.round(P.p.z / ts) * ts;   // shadow box follows in whole texels
+  sun.target.position.set(cx, 0, cz); sun.position.set(cx + sunDir.x * 120, sunDir.y * 120 + 8, cz + sunDir.z * 120);
   for (const b of bots) { b.t += dt; b.m.rotation.y = b.a + Math.sin(b.t * 0.4) * 0.6; }
-  gun.position.set(0.062 + Math.cos(P.bob * 0.5) * 0.008 * P.mv, -0.14 - Math.abs(Math.sin(P.bob * 0.5)) * 0.012 * P.mv, -0.44); gun.rotation.set(0.03, 0.035, 0);
+  gun.position.set(GP.x + Math.cos(P.bob * 0.5) * 0.008 * P.mv, GP.y - Math.abs(Math.sin(P.bob * 0.5)) * 0.012 * P.mv, GP.z); gun.rotation.set(GP.rx, GP.ry, GP.rz);
   if (RAW) renderer.render(scene, camera); else composer.render();
   renderer.autoClear = false; renderer.clearDepth(); renderer.render(gunScene, gunCam); renderer.autoClear = true;
-  if ((fT += dt) > 0.5) { fT = 0; $('fps').textContent = Math.round(fps) + ' fps · ' + renderer.info.render.triangles.toLocaleString() + ' tris'; }
 }
 requestAnimationFrame(frame);
-window.NEXT = { P, renderer, scene, camera, THREE, M, sun, composer, bloom };
+window.NEXT = { GP, P, renderer, scene, camera, THREE, M, sun, composer, bloom, ao, gun, arms, step, gunScene, gunCam, GRIP, buildArms };
 
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }

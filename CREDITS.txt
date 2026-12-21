@@ -122,3 +122,9 @@ ROBOT DOG SOUNDS (dog_*.wav; licences checked on the OpenGameArt pages on 16 Dec
 HD textures (atlas_hd.webp, built by tools/atlas_hd.py)
 - 50 Free Textures 5, by Nobiax (CC0): https://opengameart.org/content/50-free-textures-5-with-normalmaps
 - Seamless Textures (CC0): https://opengameart.org/content/seamless-textures
+
+YOUPEW Next (next/ folder), all CC0 from Poly Haven (https://polyhaven.com):
+- Props: Barrel_01, Barrel_02, barrel_03, barrel_stove, cardboard_box_01, cement_bag, concrete_road_barrier, concrete_road_barrier_02, covered_car, exterior_aircon_unit, fire_hydrant, flood_lights, hand_truck, metal_jerrycan_green, metal_trash_can, modular_chainlink_fence, old_military_crate, old_tyre, plastic_crate_03, portable_generator, propane_tank, rollershutter_door, rusted_wheel_rim_01, security_light, street_lamp_01, trashbag, utility_box_01, utility_box_02, water_manhole_cover, wooden_crate_01, wooden_crate_02
+- Textures: container_side, worn_asphalt, road_damaged, rusty_corrugated_iron, rusty_painted_metal, concrete_wall_008, dirty_concrete, metal_plate_02, painted_concrete, cotton_jersey, fabric_leather_02
+- Sky: belfast_sunset_puresky HDRI
+- Code: three.js (MIT), N8AO (MIT)
