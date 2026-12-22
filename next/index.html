@@ -1,25 +1,93 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>YOUPEW Next: engine prototype</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta http-equiv="Cache-Control" content="no-cache">
+<title>YOUPEW Next</title>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;overflow:hidden;background:#000;touch-action:none;-webkit-user-select:none;user-select:none;font:600 12px/1.3 system-ui,sans-serif;color:#fff}
-#c{position:fixed;inset:0;width:100%;height:100%;display:block}
-#hud{position:fixed;left:12px;top:max(10px,env(safe-area-inset-top));pointer-events:none;text-shadow:0 1px 2px #000}
-#hud b{letter-spacing:.12em;font-size:13px}#hud span{opacity:.7;font-weight:500}
-#fps{opacity:.6;font-weight:500;margin-top:2px}
-@media (max-width:600px){#hud span{display:block}#help{font-size:11px;padding:0 10px;box-sizing:border-box}}
-#x{position:fixed;left:50%;top:50%;width:18px;height:18px;margin:-9px;pointer-events:none}
-#x:before,#x:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}
-#x:before{left:8px;top:0;width:2px;height:18px}#x:after{top:8px;left:0;height:2px;width:18px}
-#knob{display:none;position:fixed;width:120px;height:120px;margin:-60px;border-radius:50%;border:2px solid #fff6;pointer-events:none}
-#help{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));width:100%;text-align:center;opacity:.65;font-weight:500;pointer-events:none}
-#back{position:fixed;right:12px;top:max(10px,env(safe-area-inset-top));color:#fff;background:#0006;border:1px solid #fff4;padding:6px 10px;border-radius:6px;text-decoration:none}
+/* layout, HUD and touch controls match the main YOUPEW game: landscape only (turned on its side when the phone is upright) */
+:root{--u:4px;--ink:#efe8d2;--dim:#a39f88;--acc:#ff6a1f;--ok:#9fd356;--bad:#ff3b30}
+html,body{margin:0;position:fixed;inset:0;width:100%;height:100%;background:#050605;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+body{font-family:Silkscreen,ui-monospace,Menlo,Consolas,monospace;color:var(--ink);user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+#phone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#000;touch-action:none}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block}
+#view{position:absolute;inset:0}
+#hud{position:absolute;inset:0;pointer-events:none;font-size:calc(var(--u)*3.4);text-transform:uppercase;text-shadow:0 calc(var(--u)*.35) 0 #000;display:none}
+.play #hud{display:block}
+#top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;padding:calc(var(--u)*2) calc(var(--u)*3);background:linear-gradient(#000b,#0000)}
+#top small{font-size:calc(var(--u)*2.2);color:var(--dim)}
+#row2{position:absolute;left:calc(var(--u)*3);right:calc(var(--u)*3);top:calc(var(--u)*10.5);display:flex;justify-content:space-between;align-items:flex-start;gap:calc(var(--u)*3)}
+#hpw{position:relative;width:calc(var(--u)*46);height:calc(var(--u)*4.4);background:#0009;border:calc(var(--u)*.5) solid var(--ink)}
+#hpb{position:absolute;left:0;top:0;bottom:0;width:100%;background:var(--ok)}
+#hpt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*3);color:#fff}
+#ammo{text-align:right;line-height:1.15;background:#0006;border:calc(var(--u)*.4) solid #fff5;padding:calc(var(--u)*.8) calc(var(--u)*1.6);margin-top:calc(var(--u)*-1)}
+#ammo b{font-size:calc(var(--u)*5.4);color:#fff}#ammo i{font-style:normal;color:var(--ink);font-size:calc(var(--u)*2.6)}#ammo u{text-decoration:none;color:var(--acc)}
+#feed{position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*17);font-size:calc(var(--u)*2.4)}#feed div{background:#0007;padding:calc(var(--u)*.4) calc(var(--u)*1.2);margin-bottom:calc(var(--u)*.6);display:table}
+#cross{position:absolute;left:50%;top:50%;width:0;height:0;--g:calc(var(--u)*2);transition:opacity .15s}
+#cross i{position:absolute;background:#fff;box-shadow:0 0 0 calc(var(--u)*.25) #000}
+#cross i:nth-child(1){left:calc(var(--u)*-.25);width:calc(var(--u)*.5);height:calc(var(--u)*2.2);top:calc(var(--g)*-1 - var(--u)*2.2)}
+#cross i:nth-child(2){left:calc(var(--u)*-.25);width:calc(var(--u)*.5);height:calc(var(--u)*2.2);top:var(--g)}
+#cross i:nth-child(3){top:calc(var(--u)*-.25);height:calc(var(--u)*.5);width:calc(var(--u)*2.2);left:calc(var(--g)*-1 - var(--u)*2.2)}
+#cross i:nth-child(4){top:calc(var(--u)*-.25);height:calc(var(--u)*.5);width:calc(var(--u)*2.2);left:var(--g)}
+.ads #cross{opacity:0}
+#hitm{position:absolute;left:50%;top:50%;width:calc(var(--u)*7);height:calc(var(--u)*7);margin:calc(var(--u)*-3.5);opacity:0;background:linear-gradient(45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%),linear-gradient(-45deg,transparent 46%,#fff 46%,#fff 54%,transparent 54%);transition:opacity .2s}
+#ctl{position:absolute;inset:0;display:none;pointer-events:none}
+.touch.play #ctl{display:block}
+#lz,#rz{position:absolute;bottom:0;pointer-events:auto}
+#lz{left:0;width:44%;height:calc(var(--u)*70)}
+#rz{right:0;width:44%;height:calc(var(--u)*42)}
+.sb{position:absolute;width:calc(var(--u)*22);height:calc(var(--u)*22);margin:calc(var(--u)*-11) 0 0 calc(var(--u)*-11);border-radius:50%;border:calc(var(--u)*.6) solid #fff5;background:#0003;pointer-events:none}
+.sb.on{border-color:#fffc}.sb.spr i{background:var(--acc)!important}
+.sb i{position:absolute;left:50%;top:50%;width:calc(var(--u)*10);height:calc(var(--u)*10);margin:calc(var(--u)*-5) 0 0 calc(var(--u)*-5);border-radius:50%;background:#fff8}
+.sb em{position:absolute;left:0;right:0;top:calc(var(--u)*-5);text-align:center;font-style:normal;font-size:calc(var(--u)*2.1);color:#fffa;text-shadow:0 1px 0 #000}
+#lb{left:calc(var(--u)*27);bottom:calc(var(--u)*24);top:auto;margin-bottom:0}
+#rb{left:auto;right:calc(var(--u)*13);bottom:calc(var(--u)*9);top:auto;margin:0}
+.bt{position:absolute;pointer-events:auto;border-radius:50%;border:calc(var(--u)*.6) solid #fff8;background:#0005;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:calc(var(--u)*1.7);font-weight:700;text-shadow:0 1px 0 #000;padding:0;transform:translate(50%,50%);gap:calc(var(--u)*.2)}
+.bt svg{width:44%;height:44%;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:square}
+.bt.on{background:#fff5}.bt.tg{background:var(--acc);border-color:#fff}
+#bF{right:calc(var(--u)*14);bottom:calc(var(--u)*55);width:calc(var(--u)*17.5);height:calc(var(--u)*17.5);border-color:var(--acc);border-width:calc(var(--u)*.9);background:#ff6a1f33}
+#bF svg{width:52%;height:52%;stroke:var(--acc);stroke-width:2.8}
+#bA{right:calc(var(--u)*37);bottom:calc(var(--u)*51);width:calc(var(--u)*12.5);height:calc(var(--u)*12.5)}
+#bS{right:calc(var(--u)*50);bottom:calc(var(--u)*14);width:calc(var(--u)*12);height:calc(var(--u)*12)}
+#bR{right:calc(var(--u)*37);bottom:calc(var(--u)*33);width:calc(var(--u)*9.1);height:calc(var(--u)*9.1)}
+#bG{right:calc(var(--u)*56);bottom:calc(var(--u)*36);width:calc(var(--u)*9.1);height:calc(var(--u)*9.1)}
+#card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*3);background:radial-gradient(#0006,#000d);text-align:center}
+.play #card{display:none}
+#card h1{margin:0;font-size:calc(var(--u)*9);letter-spacing:.06em;color:#fff}#card h1 em{font-style:normal;color:var(--acc)}
+#card p{margin:0;font-size:calc(var(--u)*2.6);color:var(--dim);max-width:80%}
+#play{font-size:calc(var(--u)*4.4);padding:calc(var(--u)*2) calc(var(--u)*7);background:var(--acc);border:0;color:#111}
+#load{font-size:calc(var(--u)*2.4);color:var(--dim)}
+#back{position:absolute;right:calc(var(--u)*3);bottom:calc(var(--u)*3);font-size:calc(var(--u)*2.4);color:var(--dim)}
+#fps{font-size:calc(var(--u)*2.2);color:var(--dim)}
 </style></head><body>
-<canvas id="c"></canvas>
-<div id="hud"><b>YOUPEW NEXT</b> <span>engine prototype · Container Clash yard</span><div id="fps"></div></div>
-<div id="x"></div><div id="knob"></div>
-<a id="back" href="../">Current game</a>
-<div id="help">Left thumb: move · Right thumb: look · Desktop: click, WASD + mouse</div>
-<script type="module" src="app.js"></script>
+<div id="phone">
+  <canvas id="c"></canvas>
+  <div id="view"></div>
+  <div id="hud">
+    <div id="top"><div>YOUPEW <span style="color:var(--acc)">NEXT</span> <small>engine prototype</small></div><div id="sK">0 kills</div><div id="fps"></div></div>
+    <div id="row2"><div id="hpw"><div id="hpb"></div><span id="hpt">100</span></div><div id="ammo"></div></div>
+    <div id="feed"></div>
+    <div id="cross"><i></i><i></i><i></i><i></i></div>
+    <div id="hitm"></div>
+  </div>
+  <div id="ctl">
+    <div id="lz"></div><div id="rz"></div>
+    <div class="sb" id="lb"><em>MOVE</em><i></i></div><div class="sb" id="rb"><em>LOOK</em><i></i></div>
+    <button class="bt" id="bF" data-a="fire"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 1v6M12 17v6M1 12h6M17 12h6"/></svg>FIRE</button>
+    <button class="bt" id="bA" data-a="aim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/></svg>AIM</button>
+    <button class="bt" id="bS" data-a="slide"><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8M4 20h16"/></svg>CROUCH</button>
+    <button class="bt" id="bR" data-a="reload"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2M20 3v5h-5"/></svg>RELOAD</button>
+    <button class="bt" id="bG" data-a="nade"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 7V3h5"/></svg>FRAG</button>
+  </div>
+  <div id="card">
+    <h1>YOUPEW <em>NEXT</em></h1>
+    <p>Engine prototype · Container Clash yard · scanned props, photo sky, real shadows</p>
+    <button id="play" type="button">PLAY</button>
+    <div id="load">Loading the yard…</div>
+    <a id="back" href="../">Back to the current game</a>
+  </div>
+</div>
+<script type="module" src="app.js?v=3"></script>
 </body></html>
