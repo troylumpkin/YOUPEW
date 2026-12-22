@@ -379,28 +379,35 @@ function buildGun() {
 /* ---------- player and controls: the same landscape layout and touch scheme as the main YOUPEW game ---------- */
 const phone = $('phone'), view = $('view');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-let U = 4, ROT = 0, LAND = 1, isTouch = touch, playing = false, mdx = 0, mdy = 0;
+let U = 4, ROT = 0, LAND = 1, LOCK = null, isTouch = touch, playing = false, mdx = 0, mdy = 0;
 const EYE = 1.65, CEYE = 1.12, MAG = 30;
 const P = { p: new THREE.Vector3(0, EYE, 4), yaw: 0, pitch: 0, vy: 0, bob: 0, mv: 0, hp: 100, mag: MAG, res: 150, nades: 3, ads: 0, cr: 0, rl: 0, kick: 0, cd: 0, kills: 0 };
 const K = {}, I = { mx: 0, my: 0, lx: 0, ly: 0, fire: false, aimT: false, aimM: false, sprint: false, crouch: false, jump: 0 };
 // pointer position and movement in the game's own (landscape) frame, whichever way the phone is held
-const pl = e => { const r = phone.getBoundingClientRect(); return ROT > 0 ? [e.clientY - r.top, r.width - (e.clientX - r.left)] : ROT < 0 ? [r.height - (e.clientY - r.top), e.clientX - r.left] : [e.clientX - r.left, e.clientY - r.top]; };
-const dl = (dx, dy) => ROT > 0 ? [dy, -dx] : ROT < 0 ? [-dy, dx] : [dx, dy];
+const pl = e => { const r = phone.getBoundingClientRect(); return ROT === 2 ? [r.width - (e.clientX - r.left), r.height - (e.clientY - r.top)] : ROT > 0 ? [e.clientY - r.top, r.width - (e.clientX - r.left)] : ROT < 0 ? [r.height - (e.clientY - r.top), e.clientX - r.left] : [e.clientX - r.left, e.clientY - r.top]; };
+const dl = (dx, dy) => ROT === 2 ? [-dx, -dy] : ROT > 0 ? [dy, -dx] : ROT < 0 ? [-dy, dx] : [dx, dy];
 const hap = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (_) {} };
 function setTouch(v) { isTouch = v; phone.classList.toggle('touch', v); }
 setTouch(touch);
 function start() {
-  if (playing) return; playing = true; phone.classList.add('play'); hud();
+  ainit(); if (playing) return; playing = true; phone.classList.add('play'); hud(); radio('start', 0.3);
+  if (touch) { LOCK = curAngle(); if (LOCK === 0 || LOCK === 180) LOCK = LAND * 90; resize(); }   // from here on the game stays put however the phone turns
   try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (_) {}
   if (!isTouch) try { view.requestPointerLock?.(); } catch (_) {}
 }
 $('play').addEventListener('click', e => { e.stopPropagation(); start(); });
 addEventListener('pointerdown', () => { try { screen.orientation?.lock?.('landscape').catch(() => {}); } catch (_) {} }, { once: true });
+addEventListener('pointerdown', () => { if (AC && AC.state !== 'running') AC.resume(); }, true);
+// no pinch or double-tap zoom: iPhone Safari ignores user-scalable=no, so stop its gestures here
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1 || (e.scale && e.scale !== 1)) e.preventDefault(); }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+{ let lastT = 0; document.addEventListener('touchend', e => { const n = performance.now(); if (n - lastT < 320 && e.target.closest('#ctl,#view')) e.preventDefault(); lastT = n; }, { passive: false }); }
 
 // keyboard and mouse
 const ads = () => I.aimT || I.aimM;
 function togAim() { I.aimT = !I.aimT; $('bA').classList.toggle('tg', I.aimT); }
-function togCrouch() { I.crouch = !I.crouch; $('bS').classList.toggle('tg', I.crouch); }
+function togCrouch() { SND.cloth(); I.crouch = !I.crouch; $('bS').classList.toggle('tg', I.crouch); }
 addEventListener('keydown', e => { K[e.code] = 1; if (!playing) { if (e.code === 'Enter') start(); return; }
   if (e.code === 'Space') I.jump = 1; else if (e.code === 'KeyR') reload(); else if (e.code === 'KeyG') throwNade(); else if (e.code === 'KeyC') togCrouch(); else if (e.code === 'KeyE') togAim(); });
 addEventListener('keyup', e => { K[e.code] = 0; });
@@ -444,6 +451,48 @@ function hud() { $('ammo').innerHTML = `<b>${P.rl > 0 ? '--' : P.mag}</b><i> / $
 function feed(html) { const f = $('feed'), d = document.createElement('div'); d.innerHTML = html; f.appendChild(d); while (f.children.length > 4) f.removeChild(f.firstChild); setTimeout(() => d.remove(), 4000); }
 let hitT = 0; const hitm = () => { hitT = 0.18; $('hitm').style.opacity = 1; };
 
+/* ---------- sound: the main game's own recordings (gunfire, reloads, hits, death screams, radio callouts, wind) ---------- */
+const SFX = {far_ak:[0,28800],far_shot:[29280,28800],far_snipe:[58560,28800],step1:[87840,3231],step2:[91551,3162],step3:[95193,3162],step4:[98835,3162],step5:[102477,3162],step6:[106119,3162],step7:[109761,3162],step8:[113403,3162],hit1:[117045,9600],hit2:[127125,9600],hit3:[137205,9600],hurt1:[147285,9600],hurt2:[157365,9600],yell1:[167445,7428],yell2:[175353,7472],yell3:[183305,8682],yell4:[192467,9471],yell5:[202418,10038],die1:[212936,15617],die2:[229033,16775],die3:[246288,17384],strain1:[264152,12963],strain2:[277595,12019],coin:[290094,5903],cloth1:[296477,12607],cloth2:[309564,8468],cloth3:[318512,11133],cloth4:[330125,9224],belt1:[339829,16287],belt2:[356596,12250],click:[369326,9435],latch:[379241,5073],land1:[384794,9796],land2:[395070,14014],r_out:[409564,6480],r_in:[416524,4080],r_cock:[421084,8160],p_out:[429724,4800],p_in:[435004,6000],p_slide:[441484,9120],bolt:[451084,8615],pump:[460179,10178],shell_in:[470837,5525],clip2:[476842,3996],casing1:[481318,6000],casing2:[487798,5937],casing3:[494215,6000],shell:[500695,7622],thunk:[508797,9688],ric1:[518965,4080],ric2:[523525,7551],ric3:[531556,5504],rung:[537540,6000],imp1:[544020,2203],imp2:[546703,2610],imp3:[549793,5861],woodhit1:[556134,3583],woodhit2:[560197,5461],wood1:[566138,7131],wood2:[573749,5599],glass1:[579828,8649],glass2:[588957,11725],rock:[601162,12299],chest:[613941,45600],fanfare:[660021,36000],burst:[696501,21600],winj:[718581,52002],whiz:[771063,22800],static:[794343,5947],blip:[800770,6000],prop:[807250,37680],heli:[845410,36000],wind:[881890,91200],scream1:[973570,40800],scream2:[1014850,40800],scream3:[1056130,40800],scream4:[1097410,37396],zg1:[1135286,18830],zg2:[1154596,17047],zg3:[1172123,18987],zg4:[1191590,19664],zg5:[1211734,18243],zg6:[1230457,19928],zg7:[1250865,22223],zg8:[1273568,18005],zg9:[1292053,26018],zatk1:[1318551,11118],zatk2:[1330149,11773],zatk3:[1342402,13614],zhit1:[1356496,13439],zhit2:[1370415,11663],zhit3:[1382558,12499],zdie1:[1395537,33463],zdie2:[1429480,36743],zdie3:[1466703,25475],zamb1:[1492658,50805],zamb2:[1543943,46032],zamb3:[1590455,16100],heart:[1607035,26400],pant:[1633915,74400],jackpot:[1708795,32400],riff1:[1741675,32400],riff2:[1774555,32400],riff3:[1807435,32400],sup_rifle:[1840315,9600],sup_pistol:[1850395,9600],sup_snipe:[1860475,9600],eng:[1870555,62640],eng_on:[1933675,44512],eng_off:[1978667,45448],door:[2024595,14115],rpg:[2039190,18238],fwz:[2057908,24491]};
+let AC = null, MG = null, HG = null; const RB = {};
+const rv = n => 1 + (Math.random() * n | 0);
+function ainit() { if (AC) { if (AC.state !== 'running') AC.resume(); return; }
+  try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; return; }
+  MG = AC.createGain(); MG.gain.value = 0.9; const cp = AC.createDynamicsCompressor(); cp.threshold.value = -5; cp.knee.value = 4; cp.ratio.value = 5; cp.attack.value = 0.002; cp.release.value = 0.09;
+  MG.connect(cp); cp.connect(AC.destination); HG = AC.createGain(); HG.connect(cp);
+  // iOS starts audio only from inside a touch: play one silent sample now
+  try { const b = AC.createBuffer(1, 1, 22050), s = AC.createBufferSource(); s.buffer = b; s.connect(AC.destination); s.start(0); } catch (_) {}
+  const dec = b => new Promise((res, rej) => AC.decodeAudioData(b, res, rej)), get = u => fetch('../' + u).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); });
+  for (const k of ['g_rifle1', 'g_rifle2', 'g_boom1', 'g_boom2', 'k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'start']) get(k + '.wav').then(dec).then(b => { RB[k] = b; }).catch(() => {});
+  get('sfx.wav').then(dec).then(b => { const q = b.sampleRate / 24000, d = b.getChannelData(0);
+    for (const k in SFX) { const o = Math.round(SFX[k][0] * q), n = Math.max(1, Math.min(d.length - o, Math.round(SFX[k][1] * q))), c = AC.createBuffer(1, n, b.sampleRate); c.getChannelData(0).set(d.subarray(o, o + n)); RB[k] = c; }
+    amb(); }).catch(() => {});
+}
+function smp(k, v, pan, rate, delay, keep, bus) { const b = RB[k]; if (!AC || !b || v < 0.004) return; try { const s = AC.createBufferSource(), g = AC.createGain(); s.buffer = b; s.playbackRate.value = (rate || 1) * (0.96 + Math.random() * 0.08); g.gain.value = v;
+  s.connect(g); if (pan && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = clamp(pan, -1, 1); g.connect(p); p.connect(bus || MG); } else g.connect(bus || MG); s.start(AC.currentTime + (delay || 0)); if (keep) keep.push(s); } catch (e) {} }
+let ambS = null; function amb() { if (ambS || !AC || !RB.wind) return; try { ambS = AC.createBufferSource(); ambS.buffer = RB.wind; ambS.loop = true; const g = AC.createGain(); g.gain.value = 0.16; ambS.connect(g); g.connect(MG); ambS.start(); } catch (e) {} }
+let radioT = 0; function radio(k, d) { if (!AC || AC.currentTime < radioT) return; smp('static', 0.4, 0, 1, d); const b = RB[k]; if (!b) return;
+  try { const a = AC.createBufferSource(), g = AC.createGain(), f = AC.createBiquadFilter(); a.buffer = b; f.type = 'lowpass'; f.frequency.value = 1700; g.gain.value = 0.9; a.connect(f); f.connect(g); g.connect(MG); a.start(AC.currentTime + d + 0.14); radioT = AC.currentTime + d + 0.14 + b.duration; } catch (e) {} }
+// where a sound is in the world: distance and left/right pan from the camera
+function where(p) { const dx = p.x - camera.position.x, dz = p.z - camera.position.z, d = Math.hypot(dx, dz) || 1; return [d, clamp((dx * Math.cos(P.yaw) - dz * Math.sin(P.yaw)) / d, -1, 1)]; }
+let stepN = 0, thudT = 0; const relSrc = []; function relStop() { for (const q of relSrc) try { q.stop(); } catch (e) {} relSrc.length = 0; }
+const SND = {
+  rifle: () => { smp('g_rifle' + rv(2), 0.95); for (let i = 0; i < 1; i++) smp('casing' + rv(3), 0.2, 0.3, 1.5 + Math.random() * 0.5, 0.25 + Math.random() * 0.1); },
+  dry: () => smp('click', 0.6),
+  reload: t => { relStop(); const q = (k, v, f, r) => smp(k, v, 0, r || 1, t * f, relSrc); q('r_out', 0.85, 0); q('r_in', 0.95, 0.4); q('r_cock', 0.95, 0.6); },
+  step: v => smp('step' + (1 + stepN++ % 8), (v || 0.5) * 1.15, 0, 0.94 + Math.random() * 0.1),
+  jump: () => smp('cloth2', 0.4, 0, 1.15), land: v => { smp('land1', Math.min(1, 0.3 + 0.55 * v)); smp('cloth4', 0.3); },
+  cloth: () => smp('cloth' + rv(4), 0.5), ui: () => smp('click', 0.5, 0, 1.2), pin: () => smp('latch', 0.6, 0, 1.3),
+  ric: (p, kind) => { const [d, pan] = where(p), v = clamp(1.4 - d / 30, 0.15, 1); smp(kind === 'metal' ? 'ric' + rv(3) : 'imp' + rv(3), 0.6 * v, pan); },
+  hitm: head => { const n = performance.now(); if (n - thudT < 60 || !AC) return; thudT = n; const t = AC.currentTime, g = MG.gain;
+    try { g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(0.24, t + 0.03); g.setValueAtTime(0.24, t + 0.16); g.linearRampToValueAtTime(0.9, t + 0.32); } catch (e) {}
+    smp('imp2', 2.6, 0, 1.2, 0.035, null, HG); smp('thunk', 2.4, 0, 0.78, 0.035, null, HG); smp('hit' + rv(3), 1.8, 0, 1.05, 0.04, null, HG); if (head) smp('imp2', 2.3, 0, 1.85, 0.085, null, HG); },
+  die: p => { const [d, pan] = where(p), v = clamp(1.3 - d / 40, 0.2, 1); smp('scream' + rv(4), 0.85 * v, pan, 0.95 + Math.random() * 0.1); smp('land2', 0.5 * v, pan, 0.8, 0.6); },
+  kill: () => { smp('jackpot', 1, 0, 1, 0.08); if (Math.random() < 0.7) radio('k' + rv(6), 0.45); },
+  boom: p => { const [d, pan] = where(p), v = clamp(1.5 - d / 60, 0.3, 1.4); smp(Math.random() < 0.5 ? 'g_boom1' : 'g_boom2', v, pan, 0.85); smp('rock', 0.5 * v, pan, 1, 0.18); },
+  bounce: p => { const [d, pan] = where(p); smp('thunk', clamp(0.7 - d / 30, 0.1, 0.6), pan, 1.4); },
+  start: () => { smp('start', 0.8); },
+};
+
 /* ---------- weapon: hitscan rifle with muzzle flash, recoil, impacts, frag grenades ---------- */
 const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
   r.addColorStop(0, '#fff'); r.addColorStop(0.25, '#ffd890'); r.addColorStop(0.6, '#ff7a1a55'); r.addColorStop(1, '#0000'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
@@ -465,26 +514,26 @@ function cast(o, d) { let best = d.y < 0 ? -o.y / d.y : 200, bot = null;
   return { t: best, bot }; }
 const _o = new THREE.Vector3(), _d = new THREE.Vector3();
 function shoot() {
-  if (P.rl > 0 || P.cd > 0) return; if (P.mag <= 0) { reload(); return; }
-  P.mag--; P.cd = 0.095; P.kick = Math.min(P.kick + 1, 3); hud();
+  if (P.rl > 0 || P.cd > 0) return; if (P.mag <= 0) { if (P.res <= 0 && P.cd < -0.3) { SND.dry(); P.cd = 0.3; } reload(); return; }
+  P.mag--; P.cd = 0.095; SND.rifle(); P.kick = Math.min(P.kick + 1, 3); hud();
   const spread = (ads() ? 0.003 : 0.016) * (1 + P.mv), cr = P.cr > 0.5 ? 0.7 : 1;
   _o.copy(camera.position); _d.set((Math.random() - 0.5) * spread * cr, (Math.random() - 0.5) * spread * cr, -1).normalize().applyEuler(camera.rotation);
   const r = cast(_o, _d), hp = _o.clone().addScaledVector(_d, Math.min(r.t, 150) - 0.04);
-  if (r.t < 150) impact(hp, !!r.bot);
-  if (r.bot) { const b = r.bot.b; b.hp -= r.bot.head ? 100 : 34; hitm(); hap(10); if (b.hp <= 0) kill(b, r.bot.head); }
+  if (r.t < 150) { impact(hp, !!r.bot); if (!r.bot) SND.ric(hp, hp.y > 0.05 ? 'metal' : 'ground'); }
+  if (r.bot) { const b = r.bot.b; b.hp -= r.bot.head ? 100 : 34; hitm(); hap(10); SND.hitm(r.bot.head); if (b.hp <= 0) kill(b, r.bot.head); }
   flash.visible = true; flash.material.rotation = Math.random() * 6.28; flash.scale.setScalar(0.12 + Math.random() * 0.08);
   flashL.position.copy(camera.position).addScaledVector(_d, 1.2); flashL.intensity = 26;
   P.pitch = clamp(P.pitch + (ads() ? 0.0035 : 0.006), -1.45, 1.45); P.yaw += (Math.random() - 0.5) * 0.004;
   if (P.mag === 0) setTimeout(reload, 250);
 }
-function kill(b, head) { b.dead = 1; b.fall = 0; b.respawn = 7; P.kills++; hud(); feed(`<span style="color:var(--acc)">YOU</span> ✕ ${b.name}${head ? ' · HEADSHOT' : ''}`); }
-function reload() { if (P.rl > 0 || P.mag >= MAG || P.res <= 0) return; P.rl = 1.7; hud(); }
+function kill(b, head) { SND.die(b.m.position); SND.kill(); b.dead = 1; b.fall = 0; b.respawn = 7; P.kills++; hud(); feed(`<span style="color:var(--acc)">YOU</span> ✕ ${b.name}${head ? ' · HEADSHOT' : ''}`); }
+function reload() { if (P.rl > 0 || P.mag >= MAG || P.res <= 0) return; P.rl = 1.7; SND.reload(1.7); hud(); }
 const nades = [], nadeGeo = new THREE.SphereGeometry(0.05, 10, 8), nadeMat = new THREE.MeshStandardMaterial({ color: 0x3c4630, roughness: 0.6, metalness: 0.3 });
-function throwNade() { if (!playing || P.nades <= 0) return; P.nades--; hud();
+function throwNade() { if (!playing || P.nades <= 0) return; P.nades--; hud(); SND.pin();
   const m = new THREE.Mesh(nadeGeo, nadeMat); m.castShadow = true; m.position.copy(camera.position); scene.add(m);
   const d = new THREE.Vector3(0, 0.25, -1).normalize().applyEuler(camera.rotation); nades.push({ m, v: d.multiplyScalar(15), t: 2.2 }); }
 const boom = new THREE.PointLight(0xffa040, 0, 26, 1.6); scene.add(boom);
-function explode(p) { boom.position.copy(p).setY(p.y + 1); boom.intensity = 900; hap(40);
+function explode(p) { SND.boom(p); boom.position.copy(p).setY(p.y + 1); boom.intensity = 900; hap(40);
   for (let k = 0; k < 8; k++) { const f = puffs[pfI++ % puffs.length]; f.s.position.copy(p).add(new THREE.Vector3((Math.random() - 0.5) * 2, Math.random() * 1.8, (Math.random() - 0.5) * 2)); f.t = 1.6; f.s.visible = true; f.s.material.color.set(0x4a4642); }
   for (let k = 0; k < 10; k++) { const q = sparks[spI++ % sparks.length]; q.s.position.copy(p); q.t = 0.5; q.s.visible = true; q.s.scale.setScalar(0.5); q.s.material.color.set(0xffb060); q.s.material.blending = THREE.AdditiveBlending; q.v.set(Math.random() - 0.5, Math.random() * 1.5, Math.random() - 0.5).multiplyScalar(9); }
   for (const b of bots) if (!b.dead && b.m.position.distanceTo(p) < 6) kill(b, false); }
@@ -497,7 +546,7 @@ function weapon(dt) {
   for (const f of puffs) if (f.s.visible) { f.t -= dt; f.s.position.y += dt * 0.5; f.s.scale.setScalar(0.3 + (1 - f.t) * 0.9); f.s.material.opacity = clamp(f.t, 0, 0.5); if (f.t <= 0) f.s.visible = false; }
   for (let i = nades.length - 1; i >= 0; i--) { const n = nades[i]; n.t -= dt; n.v.y -= 12 * dt; const np = n.m.position.clone().addScaledVector(n.v, dt);
     if (hits(np.x, np.z, 0.06, np.y)) { n.v.x *= -0.4; n.v.z *= -0.4; } else n.m.position.copy(np);
-    if (n.m.position.y < 0.05) { n.m.position.y = 0.05; n.v.y *= -0.35; n.v.x *= 0.6; n.v.z *= 0.6; }
+    if (n.m.position.y < 0.05) { if (n.v.y < -2) SND.bounce(n.m.position); n.m.position.y = 0.05; n.v.y *= -0.35; n.v.x *= 0.6; n.v.z *= 0.6; }
     if (n.t <= 0) { explode(n.m.position); scene.remove(n.m); nades.splice(i, 1); } }
   if (hitT > 0 && (hitT -= dt) <= 0) $('hitm').style.opacity = 0;
 }
@@ -511,9 +560,9 @@ function move(dt) {
   const s = Math.sin(P.yaw), c = Math.cos(P.yaw), vx = (mx * c - mz * s) * sp, vz = (-mx * s - mz * c) * sp;
   const nx = P.p.x + vx * dt, nz = P.p.z + vz * dt; if (!hits(nx, P.p.z, 0.35)) P.p.x = nx; if (!hits(P.p.x, nz, 0.35)) P.p.z = nz;
   P.cr = THREE.MathUtils.lerp(P.cr, I.crouch || K.ControlLeft ? 1 : 0, 1 - Math.exp(-12 * dt)); const eye = EYE + (CEYE - EYE) * P.cr;
-  if (I.jump) { I.jump = 0; if (P.p.y <= eye + 0.01) { P.vy = 4.6; if (I.crouch) togCrouch(); } }
-  P.vy -= 13 * dt; P.p.y = Math.max(eye, P.p.y + P.vy * dt); if (P.p.y <= eye) P.vy = 0;
-  P.mv = THREE.MathUtils.lerp(P.mv, Math.min(1, Math.hypot(vx, vz) / 4.6), 1 - Math.exp(-10 * dt)); P.bob += dt * (spr ? 12 : 9) * P.mv;
+  if (I.jump) { I.jump = 0; if (P.p.y <= eye + 0.01) { P.vy = 4.6; SND.jump(); if (I.crouch) togCrouch(); } }
+  P.vy -= 13 * dt; const air = P.p.y > eye + 0.01; P.p.y = Math.max(eye, P.p.y + P.vy * dt); if (P.p.y <= eye) { if (air && P.vy < -3) SND.land(Math.min(1, -P.vy / 9)); P.vy = 0; }
+  P.mv = THREE.MathUtils.lerp(P.mv, Math.min(1, Math.hypot(vx, vz) / 4.6), 1 - Math.exp(-10 * dt)); const st0 = Math.floor(P.bob / Math.PI); P.bob += dt * (spr ? 12 : 9) * P.mv; if (Math.floor(P.bob / Math.PI) !== st0 && P.p.y <= eye + 0.01 && P.mv > 0.25) SND.step((spr ? 0.6 : 0.42) * (P.cr > 0.5 ? 0.5 : 1));
   P.ads = THREE.MathUtils.lerp(P.ads, a ? 1 : 0, 1 - Math.exp(-14 * dt)); phone.classList.toggle('ads', P.ads > 0.6);
   const fov = 72 - 22 * P.ads; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
 }
@@ -537,13 +586,17 @@ const grade = new ShaderPass({ uniforms: { tDiffuse: { value: null } }, vertexSh
 composer.addPass(grade);
 
 // landscape only, like the main game: when the phone is held upright the whole game is turned on its side
-function resize() { const iw = innerWidth, ih = innerHeight, port = touch && ih > iw * 1.05, so = screen.orientation;
-  const o = typeof window.orientation === 'number' ? window.orientation : so ? (so.angle === 90 ? 90 : so.angle === 270 ? -90 : 0) : 0;
-  if (!port) { if (o === 90) LAND = 1; else if (o === -90) LAND = -1; } ROT = port ? LAND : 0; const aw = ROT ? ih : iw, ah = ROT ? iw : ih;
+function curAngle() { const so = screen.orientation; const o = typeof window.orientation === 'number' ? window.orientation : so ? (so.angle === 90 ? 90 : so.angle === 270 ? -90 : so.angle === 180 ? 180 : 0) : 0; return o; }
+// Before PLAY an upright phone shows the game on its side, like the main game. After PLAY the game is locked to the landscape
+// it started in: when Safari turns the page, the game is turned back so it never moves on the phone.
+function resize() { const iw = innerWidth, ih = innerHeight, o = curAngle();
+  if (LOCK !== null) { let r = ((LOCK - o) % 360 + 540) % 360 - 180; ROT = r === 90 ? 1 : r === -90 ? -1 : Math.abs(r) === 180 ? 2 : 0; }
+  else { const port = touch && ih > iw * 1.05; if (!port) { if (o === 90) LAND = 1; else if (o === -90) LAND = -1; } ROT = port ? LAND : 0; }
+  const side = ROT === 1 || ROT === -1, aw = side ? ih : iw, ah = side ? iw : ih;
   let h = ah, w = Math.min(aw, Math.round(ah * 19.5 / 9)); if (w / h < 1.25) { w = aw; h = Math.min(ah, Math.round(aw * 9 / 16)); }
-  phone.style.width = w + 'px'; phone.style.height = h + 'px'; phone.style.transform = 'translate(-50%,-50%)' + (ROT ? ' rotate(' + ROT * 90 + 'deg)' : ''); U = h / 100; phone.style.setProperty('--u', U + 'px');
+  phone.style.width = w + 'px'; phone.style.height = h + 'px'; phone.style.transform = 'translate(-50%,-50%)' + (ROT ? ' rotate(' + (ROT === 2 ? 180 : ROT * 90) + 'deg)' : ''); U = h / 100; phone.style.setProperty('--u', U + 'px');
   renderer.setSize(w, h, false); composer.setSize(w, h); camera.aspect = gunCam.aspect = w / h; gunCam.fov = 55; camera.updateProjectionMatrix(); gunCam.updateProjectionMatrix(); }
-addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 120)); resize();
+addEventListener('resize', resize); addEventListener('orientationchange', () => { resize(); setTimeout(resize, 120); setTimeout(resize, 500); }); screen.orientation?.addEventListener?.('change', () => setTimeout(resize, 60)); resize();
 let last = performance.now(), fps = 60, fT = 0;
 function frame(t) {
   if (!window.NEXT_PAUSE) requestAnimationFrame(frame);
@@ -569,6 +622,6 @@ function step(dt) {
 }
 if (QS.has('play')) start();
 requestAnimationFrame(frame);
-window.NEXT = { start, press, I, ADS, bots, cast, GP, P, renderer, scene, camera, THREE, M, sun, composer, bloom, ao, gun, arms, step, gunScene, gunCam, GRIP, buildArms };
+window.NEXT = { RB, start, press, I, ADS, bots, cast, GP, P, renderer, scene, camera, THREE, M, sun, composer, bloom, ao, gun, arms, step, gunScene, gunCam, GRIP, buildArms };
 
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
