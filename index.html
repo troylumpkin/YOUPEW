@@ -125,7 +125,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #res tr.me td{color:var(--acc)}#res .rsub{font-size:calc(var(--u)*2.2);letter-spacing:.25em;opacity:.7;margin:calc(var(--u)*-1.2) 0 calc(var(--u)*1.2)}#res tr.hd td{opacity:.55;font-size:.75em;letter-spacing:.15em}
 .chips div{display:flex;gap:calc(var(--u)*2);align-items:baseline;padding:calc(var(--u)*1.3) 0;border-top:1px solid var(--line)}
 .chips span{flex:0 0 calc(var(--u)*21);color:var(--dim);font-size:calc(var(--u)*2.4)}
-#mprow[hidden]{display:none}#mprow{flex-wrap:wrap}#mode,#arena{font-style:normal}#gmn{font-style:normal;font-weight:700;color:var(--acc)}#gtb,#botb,#gmb,#coopb{margin-left:auto;margin-right:0!important}#invb,#vbtn,#codeb,#gtb,#botb,#gmb,#coopb,#gfxb{background:none;color:inherit;font:inherit;border:calc(var(--u)*.5) solid var(--ink);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.5);margin-right:calc(var(--u)*1.5)}
+#mprow[hidden]{display:none}#roomp[hidden]{display:none}
+#roomp{margin:calc(var(--u)*1.6) 0 calc(var(--u)*.8);padding:calc(var(--u)*1.2) calc(var(--u)*1.8);border:calc(var(--u)*.5) solid var(--acc);background:rgba(0,0,0,.35);max-width:calc(var(--u)*64)}
+#rtop{display:flex;align-items:center;gap:calc(var(--u)*1.6)}#rtop span{white-space:nowrap;color:var(--dim);font-size:calc(var(--u)*2.3);letter-spacing:.08em}
+#rcode{font-size:calc(var(--u)*7);line-height:1;letter-spacing:.14em;color:var(--acc);font-weight:800}
+#rnew{white-space:nowrap;margin-left:auto;background:none;color:inherit;font:inherit;border:calc(var(--u)*.4) solid var(--ink);padding:calc(var(--u)*.4) calc(var(--u)*1.4);font-size:calc(var(--u)*2.1)}
+#rwho{margin-top:calc(var(--u)*.8);font-size:calc(var(--u)*2.6);line-height:1.35}#rwho i{font-style:normal;color:var(--dim)}#rwho b{color:#7dff8a;font-weight:700}
+#rst{font-size:calc(var(--u)*2.3);color:#ffcf5a;min-height:1em}#rst.ok{color:#7dff8a}#rst.bad{color:#ff6b5a}#mprow{flex-wrap:wrap}#mode,#arena{font-style:normal}#gmn{font-style:normal;font-weight:700;color:var(--acc)}#gtb,#botb,#gmb,#coopb{margin-left:auto;margin-right:0!important}#invb,#vbtn,#codeb,#gtb,#botb,#gmb,#coopb,#gfxb{background:none;color:inherit;font:inherit;border:calc(var(--u)*.5) solid var(--ink);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.5);margin-right:calc(var(--u)*1.5)}
 #reroll{margin-left:auto;background:none;border:calc(var(--u)*.5) solid var(--ink);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.5)}
 #play{display:block;width:100%;margin:calc(var(--u)*4) 0 calc(var(--u)*3);padding:calc(var(--u)*3.2);background:var(--acc);border:0;color:#140700;font-size:calc(var(--u)*5.6);font-weight:700;box-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #000}
 #play:active{transform:translate(calc(var(--u)*.5),calc(var(--u)*.5))}
@@ -176,6 +182,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="sub">Example game · made in three taps</div>
     <h1 id="ttl">CONTAINER CLASH</h1>
     <button id="play" disabled>LOADING</button>
+    <div id="roomp" hidden><div id="rtop"><span>ROOM CODE</span><strong id="rcode">····</strong><button id="rnew" type="button">NEW ROOM</button></div><div id="rwho"></div><div id="rst"></div></div>
     <button id="schk" type="button">SOUND CHECK</button> <button id="mchk" type="button" hidden>MIC CHECK</button> <button id="cred" type="button">CREDITS &amp; LICENCES</button>
     </div><div id="cR">
     <div id="res"></div>
@@ -2759,7 +2766,7 @@ function voiceOn(id,stream){voiceOff(id);ainit();if(!AC)return;try{const el=new 
     if(!PJ.vbus){const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.knee.value=6;c.ratio.value=12;c.attack.value=.003;c.release.value=.2;c.connect(AC.destination);PJ.vbus=c}if(pan){g.connect(pan);pan.connect(PJ.vbus)}else g.connect(PJ.vbus);
     PJ.voice.set(id,{el,src,g,pan,an,buf:new Float32Array(256),quiet:0,heard:false,viaEl:false})}catch(e){}}
 // twice a second: re-place any call that failed or never connected, check each incoming voice actually carries sound, refresh the buttons
-function voiceTick(){const now=Date.now();
+function voiceTick(){const now=Date.now();pjWatch();pjUI();
   if(PJ.mic){const tr=PJ.mic.getAudioTracks()[0];if(!tr||tr.readyState==='ended'){for(const k of PJ.calls.values())try{k.close()}catch(e){}PJ.calls.clear();PJ.mic=null;PJ.micOn=false}}
   if(PJ.mic){for(const[id,k]of[...PJ.calls]){const pc=k.peerConnection,st=pc&&pc.iceConnectionState;if(pc&&(st==='failed'||st==='closed'||(st!=='connected'&&st!=='completed'&&now-k._t0>12000))){PJ.calls.delete(id);try{k.close()}catch(e){}}}
     for(const id of PJ.conns.keys())if(!PJ.calls.has(id))pjCall(id)}
@@ -2793,24 +2800,47 @@ async function micCheck(){const b=$('mchk');if(mchkBusy||!b)return;mchkBusy=true
   catch(e){fin('MIC CHECK FAILED','bad')}}
 document.addEventListener('pointerdown',()=>{if(!PJ.voice.size)return;for(const v of PJ.voice.values())if(v.el.paused)try{const p=v.el.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}},true);
 // take the room's directory if nobody holds it; otherwise link to whoever does; start over whenever that link fails
-function pjConnect(){const gen=++PJ.gen;if(PJ.peer)try{PJ.peer.destroy()}catch(e){}for(const id of[...PJ.voice.keys()])voiceOff(id);PJ.conns.clear();PJ.others.clear();PJ.calls.clear();PJ.callT.clear();PJ.dirty=true;PJ.ok=false;PJ.isHub=false;PJ.linked=false;PJ.me='';PJ.stat='Connecting…';
+const PJERR={network:'Can\'t reach the match service — check your internet',['server-error']:'Match service error — retrying',['socket-error']:'Lost the match service — retrying',['socket-closed']:'Lost the match service — retrying',['browser-incompatible']:'This browser can\'t do online play — use Safari or Chrome',['ssl-unavailable']:'Secure connection unavailable',webrtc:'Phones couldn\'t link directly — try Wi-Fi, or the other way round',disconnected:'Lost the match service — retrying'};
+const pjWhy=t=>PJERR[t]||('Connection problem ('+cleanName(t||'unknown')+') — retrying');
+// a phone that comes back from the background, or back online, checks its link right away instead of waiting for a timeout
+function pjWake(){if(!PJ.active)return;const p=PJ.peer;if(!p||p.destroyed){pjConnect();return}if(p.disconnected){PJ.stat='Reconnecting…';try{p.reconnect()}catch(e){pjConnect();return}PJ.rcT=Date.now()}
+  if(!PJ.linked&&Date.now()-(PJ.t0||0)>9000)pjConnect();else if(!PJ.isHub&&PJ.linked&&!PJ.conns.has(PJ.hub))pjConnect()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(pjWake,300)});addEventListener('online',()=>setTimeout(pjWake,300));addEventListener('pageshow',e=>{if(e.persisted)setTimeout(pjWake,300)});
+// every half second: a link to the match service that stays down for 6 s is rebuilt from scratch (rejoins the room as a guest if someone else now holds it)
+function pjWatch(){const p=PJ.peer;if(!PJ.active||!p)return;const now=Date.now();if(p.destroyed||(p.disconnected&&now-(PJ.rcT||now)>6000)){pjConnect();return}if(p.disconnected&&!PJ.rcT){PJ.rcT=now;try{p.reconnect()}catch(e){}}if(!p.disconnected)PJ.rcT=0}
+function pjConnect(){const gen=++PJ.gen;PJ.t0=Date.now();PJ.rcT=0;if(PJ.peer)try{PJ.peer.destroy()}catch(e){}for(const id of[...PJ.voice.keys()])voiceOff(id);PJ.conns.clear();PJ.others.clear();PJ.calls.clear();PJ.callT.clear();PJ.dirty=true;PJ.ok=false;PJ.isHub=false;PJ.linked=false;PJ.me='';PJ.stat='Connecting…';
   const live=()=>gen===PJ.gen,again=ms=>setTimeout(()=>{if(live())pjConnect()},ms),net=t=>/network|server-error|socket|disconnected/.test(t||'');
-  const wire=p=>{PJ.peer=p;p.on('connection',c=>{if(live())pjReg(c)});p.on('call',k=>{if(!live())return;try{k.answer()}catch(e){}k.on('stream',st=>voiceOn(k.peer,st));k.on('close',()=>voiceOff(k.peer))});
-    p.on('disconnected',()=>{if(!live())return;setTimeout(()=>{if(live()&&!p.destroyed)try{p.reconnect()}catch(e){}},1500)})};
-  const join=()=>{const p=new Peer({debug:0});wire(p);
+  const wire=p=>{PJ.peer=p;p.on('connection',c=>{if(live())pjReg(c)});
+    // after a reconnect the room's id may belong to someone else now: start over so this phone joins their room instead of keeping a second one
+    p.on('error',e=>{if(!live())return;const ty=e&&e.type;if(PJ.ok&&ty!=='peer-unavailable'&&ty!=='webrtc'){PJ.stat=pjWhy(ty);again(ty==='network'?2500:600)}else if(ty==='webrtc')PJ.stat=pjWhy(ty)});
+    p.on('open',()=>{if(live())PJ.rcT=0});p.on('call',k=>{if(!live())return;try{k.answer()}catch(e){}k.on('stream',st=>voiceOn(k.peer,st));k.on('close',()=>voiceOff(k.peer))});
+    p.on('disconnected',()=>{if(!live())return;PJ.rcT=Date.now();setTimeout(()=>{if(live()&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},800)})};
+  const join=()=>{const p=new Peer(pjOpt());wire(p);
     p.on('open',id=>{if(!live())return;PJ.me=id;PJ.ok=true;PJ.stat='Finding the room…';const c=p.connect(PJ.hub,{serialization:'json'});pjReg(c);c.on('open',()=>{if(live()){PJ.linked=true;PJ.stat=''}});
       setTimeout(()=>{if(live()&&!PJ.linked){PJ.stat='Room host not answering — retrying';pjConnect()}},8000)});
-    p.on('error',e=>{if(!live())return;const ty=e&&e.type;if(ty==='peer-unavailable'){if(!PJ.linked)again(900)}else if(!PJ.linked){PJ.stat='Connection problem ('+cleanName(ty||'unknown')+') — retrying';again(4000)}})};
+    p.on('disconnected',()=>{});
+    p.on('error',e=>{if(!live())return;const ty=e&&e.type;if(ty==='peer-unavailable'){if(!PJ.linked)again(900)}else if(!PJ.linked&&!PJ.ok){PJ.stat=pjWhy(ty);again(4000)}})};
   setTimeout(()=>{if(live()&&!PJ.ok){PJ.stat='Match service not answering — retrying';pjConnect()}},12000);
-  const p=new Peer(PJ.hub,{debug:0});let settled=false;wire(p);
+  const p=new Peer(PJ.hub,pjOpt());let settled=false;wire(p);
   p.on('open',id=>{if(!live())return;settled=true;PJ.me=id;PJ.ok=true;PJ.isHub=true;PJ.linked=true;PJ.stat=''});
-  p.on('error',e=>{if(!live())return;const ty=e&&e.type;if(!settled&&ty==='unavailable-id'){settled=true;try{p.destroy()}catch(_){}join()}else if(!settled){settled=true;PJ.stat='Connection problem ('+cleanName(ty||'unknown')+') — retrying';again(4000)}})}
-function pjStart(){const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code=(location.hash||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,6);if(code.length<4){code='';for(let i=0;i<4;i++)code+=AB[Math.random()*AB.length|0];try{history.replaceState(null,'','#'+code)}catch(e){location.hash=code}}
-  PJ.code=code;PJ.hub='youpew-room-'+code.toLowerCase();PJ.active=true;phone.classList.add('pj');NET.tag='Room '+code+' · ';
+  p.on('error',e=>{if(!live())return;const ty=e&&e.type;if(!settled&&ty==='unavailable-id'){settled=true;try{p.destroy()}catch(_){}join()}else if(!settled){settled=true;PJ.stat=pjWhy(ty);again(4000)}})}
+// the PeerJS defaults already carry Google's STUN and PeerJS's free TURN relay; a test page may point it at its own server
+function pjOpt(){return Object.assign({debug:0},window.__PJOPT||{})}
+function pjNewCode(){const AB='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<4;i++)c+=AB[Math.random()*AB.length|0];return c}
+function pjStart(){let code=(location.hash||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,6);
+  if(code.length<4){code='';try{const r=JSON.parse(localStorage.getItem('yp_room')||'null');if(r&&typeof r.c==='string'&&/^[A-Z0-9]{4,6}$/.test(r.c)&&Date.now()-r.t<12*3600e3)code=r.c}catch(e){}if(!code)code=pjNewCode();try{history.replaceState(null,'','#'+code)}catch(e){location.hash=code}}
+  try{localStorage.setItem('yp_room',JSON.stringify({c:code,t:Date.now()}))}catch(e){}
+  PJ.code=code;PJ.hub='youpew-room-'+code.toLowerCase();PJ.active=true;phone.classList.add('pj');NET.tag='';$('roomp').hidden=false;$('rcode').textContent=code;
   pjConnect();
   // the same calls the game makes on Claude's own live room
   return{peers(){if(PJ.dirty){PJ.snap=[{peer:PJ.me,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:PJ.mine,updatedAt:Date.now()},...PJ.others.values()];PJ.dirty=false}return PJ.snap},
     presence(o){PJ.mine=o;PJ.dirty=true;const m={t:'p',o};for(const c of PJ.conns.values())if(c.open)try{c.send(m)}catch(e){}return Promise.resolve()},connected(){return PJ.ok&&!!PJ.me},onConnection(f){return()=>{}}}}
+// the big room code, who is in the room, and what the link is doing
+function pjUI(){const w=$('rwho'),st=$('rst');if(!w||!st)return;const nm=[`<b>● ${myName} (you)</b>`];
+  for(const o of PJ.others.values()){const q=o.presence||{};nm.push(`<b>● ${cleanName(q.n)}</b>`)}
+  const n=nm.length,h=(PJ.ok&&PJ.linked?nm.join('  '):`<i>${myName} (you)</i>`)+(n<2&&PJ.ok&&PJ.linked?'  <i>· nobody else yet</i>':'');if(w.innerHTML!==h)w.innerHTML=h;
+  let s,c;if(!PJ.ok||!PJ.linked){s=PJ.stat||'Connecting…';c=/problem|can't|couldn't|error|Lost/i.test(s)?'bad':''}else{s=n>1?`${n} in this room · everyone presses PLAY`:'Send INVITE LINK, or friends tap ENTER CODE and type '+PJ.code;c=n>1?'ok':''}
+  if(st.textContent!==s)st.textContent=s;if(st.className!==c)st.className=c}
 function loadJS(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function setName(v){myName=cleanName(v);try{localStorage.setItem('yp_name',myName)}catch(e){}const g=$('gt');if(g)g.textContent=myName}
 // the system prompt where the page may open one; a text box in the row where it may not (embedded pages)
@@ -2826,7 +2856,7 @@ setName(myName);$('gtb').addEventListener('click',askName);setMode(GM,gmT);$('gm
   if(window.claude&&window.claude.use){mpNote('Connecting…');const r=await window.claude.use('room');if(!r){mpNote('Not available for this viewer');return}NET.room=r;r.onConnection(c=>{NET.conn=c},e=>{NET.room=null;mpNote('Not available for this viewer')});return}
   const local=location.protocol==='file:'||/^(localhost|127\.|\[::1\])/.test(location.hostname);
   if(!window.Peer){if(local){mpNote('Single player');return}mpNote('Connecting…');await loadJS('https://cdn.jsdelivr.net/npm/peerjs@1/dist/peerjs.min.js')}
-  if(!window.Peer){mpNote('Single player');return}NET.room=pjStart();$('mprow').hidden=false;$('invb').addEventListener('click',invite);$('vbtn').addEventListener('click',voiceToggle);$('codeb').addEventListener('click',()=>{const c=(prompt('Type the four-letter room code your friend sees on their ONLINE line')||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,6);if(c.length>=4){location.hash=c;location.reload()}});$('bV').addEventListener('click',voiceToggle);$('mchk').hidden=false;$('mchk').addEventListener('click',micCheck);voiceUI()
+  if(!window.Peer){mpNote('Single player');return}NET.room=pjStart();$('mprow').hidden=false;$('invb').addEventListener('click',invite);$('vbtn').addEventListener('click',voiceToggle);$('rnew').addEventListener('click',()=>{if(state==='play')return;const c=pjNewCode();try{localStorage.setItem('yp_room',JSON.stringify({c,t:Date.now()}))}catch(e){}location.hash=c;location.reload()});$('codeb').addEventListener('click',()=>{const c=(prompt('Type the ROOM CODE shown in big letters on your friend\'s screen')||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,6);if(c.length>=4){location.hash=c;location.reload()}});$('bV').addEventListener('click',voiceToggle);$('mchk').hidden=false;$('mchk').addEventListener('click',micCheck);voiceUI()
 }catch(e){mpNote('Single player (could not reach the match service)')}})();
 
 /* ---------- main loop ---------- */
