@@ -125,7 +125,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #res tr.me td{color:var(--acc)}#res .rsub{font-size:calc(var(--u)*2.2);letter-spacing:.25em;opacity:.7;margin:calc(var(--u)*-1.2) 0 calc(var(--u)*1.2)}#res tr.hd td{opacity:.55;font-size:.75em;letter-spacing:.15em}
 .chips div{display:flex;gap:calc(var(--u)*2);align-items:baseline;padding:calc(var(--u)*1.3) 0;border-top:1px solid var(--line)}
 .chips span{flex:0 0 calc(var(--u)*21);color:var(--dim);font-size:calc(var(--u)*2.4)}
-#mprow{display:none!important}#roomp[hidden]{display:none}
+#mprow{display:none!important}
+#cL .sub{display:none}#cL:has(#res:not(:empty)) #ttl{display:none}#cL #res{max-height:calc(var(--u)*34);overflow:auto;margin:calc(var(--u)*2) 0 0}#cL #res h2{font-size:calc(var(--u)*4.2);margin-bottom:calc(var(--u)*1)}#cL #res table{font-size:calc(var(--u)*2.6)}#cL #play{margin-top:calc(var(--u)*2.5)}#roomp[hidden]{display:none}
 .adv{display:none!important}.setopen .adv{display:flex!important}.setopen #help.adv,.setopen #hapi.adv{display:block!important}.setopen #advb{flex-wrap:wrap;gap:calc(var(--u)*1.2)}
 .pj #onl{display:none}#setr{border-top:1px solid var(--line)}#setb{margin-left:auto;background:none;color:var(--dim);font:inherit;border:calc(var(--u)*.4) solid var(--dim);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.4)}
 #rbtn{display:flex;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*1);flex-wrap:wrap}#rbtn button{flex:1 1 0;min-width:0;white-space:nowrap;background:none;color:inherit;font:inherit;border:calc(var(--u)*.45) solid var(--ink);padding:calc(var(--u)*1) calc(var(--u)*.8);font-size:calc(var(--u)*2.4)}#codeb{border-color:var(--acc)!important;color:var(--acc)!important}
@@ -184,9 +185,9 @@ button{font:inherit;color:inherit;cursor:pointer}
     <a id="yapp" href="app/" hidden style="color:inherit;opacity:.75;font-size:.8em;text-decoration:none">‹ YOUPEW APP</a>
     <div class="sub">Example game · made in three taps</div>
     <h1 id="ttl">CONTAINER CLASH</h1>
+    <div id="res"></div>
     <button id="play" disabled>LOADING</button>
     </div><div id="cR">
-    <div id="res"></div>
     <div id="roomp" hidden><div id="rtop"><span>ROOM</span><strong id="rcode">····</strong><button id="rnew" type="button">NEW ROOM</button></div><div id="rwho"></div><div id="rst"></div>
       <div id="rbtn"><button id="invb" type="button">INVITE LINK</button><button id="codeb" type="button">ENTER CODE</button><button id="vbtn" type="button">VOICE: OFF</button></div></div>
     <div class="chips">
@@ -1327,25 +1328,53 @@ function treeFall(i,a,remote){const o=LV.scn[i];if(!o||o.fell)return;o.fell=1;o.
   smpAt('wood'+rv(2),[o.x,o.y+1,o.z],2.4,.6);smpAt('woodhit'+rv(2),[o.x,o.y+1,o.z],2.2,.5);chunk([o.x,o.y+1.2,o.z],T.PLANK,[.6,.5,.4],5,4,.14);for(let k=0;k<6;k++)part([o.x+rnd(-1,1),o.y+rnd(1,3),o.z+rnd(-1,1)],[rnd(-1,1),rnd(.5,2),rnd(-1,1)],rnd(.8,1.4),rnd(.3,.6),T.GRASS,[.5,.8,.35],0,4)}
 // jet: always moving; look to steer and climb, left stick up for throttle, FIRE missiles, FRAG drops bombs
 let JROLL=.7;
+/* enemy fighters: three bot jets patrol a wide orbit round the island and dogfight anyone flying a jet or a heli.
+   Each phone flies its own set (they only hunt that phone's player), so nothing about them crosses the network. */
+let EJ=[],EJQ=[];const EJN=3;
+function ejNew(){const a=Math.random()*6.28,r=470;return{k:3,ai:1,i:-1,p:[Math.cos(a)*r,105+Math.random()*45,Math.sin(a)*r],yaw:Math.atan2(Math.sin(a),-Math.cos(a)),pt:0,rl:0,sp:30,vx:0,vy:0,vz:0,hp:450,mhp:450,hitT:0,cd:3,air:1,orb:Math.random()<.5?1:-1,dead:0,drv:null}}
+function ejInit(){EJ=[];EJQ=[];if(LV&&LV.br)for(let i=0;i<EJN;i++)EJ.push(ejNew())}
+function ejDmg(e,amt){if(e.dead)return;e.hitT=.15;e.hp-=amt;if(e.hp>0)return;e.dead=1;e.dt=0;const f=[-Math.sin(e.yaw)*e.sp,0,-Math.cos(e.yaw)*e.sp];e.vx=f[0];e.vz=f[2];e.vy=2;
+  const was=NET.fx;NET.fx=true;try{explode(e.p.slice(),null,.6)}finally{NET.fx=was}feed('<b style="color:#ff6a1f">ENEMY JET DOWN</b>');msg('ENEMY JET DOWN',1.2);smp('blip',1,0,1.3);hap([40,30,60]);P.kills=(P.kills||0)+1;EJQ.push(gT+45)}
+function ejStep(dt){if(!LV.br||!RY||RY.ph<2){for(const e of EJ)e.p[1]=-999;return}
+  if(EJQ.length&&gT>EJQ[0]){EJQ.shift();EJ.push(ejNew())}
+  const tv=VD&&(VD.k===3||VD.k===1)&&VD.air&&P.alive&&!VD.dead?VD:null;
+  for(let i=EJ.length-1;i>=0;i--){const e=EJ[i];e.hitT=Math.max(0,e.hitT-dt);if(e.p[1]<-900)e.p[1]=110;
+    if(e.dead){// out of control: rolls, noses down, trails fire, and blows up where it hits
+      e.vy-=12*dt;e.p[0]+=e.vx*dt;e.p[1]+=e.vy*dt;e.p[2]+=e.vz*dt;e.rl+=4*dt;e.pt=Math.max(-1.1,e.pt-dt*.7);
+      if(Math.random()<dt*40)part([e.p[0]+rnd(-.5,.5),e.p[1]+1,e.p[2]+rnd(-.5,.5)],[rnd(-.4,.4),rnd(.5,1.5),rnd(-.4,.4)],rnd(1,2),rnd(.8,1.6),Math.random()<.4?T.FIRE:T.SMOKE,Math.random()<.4?[1.6,1,.5]:[.25,.23,.22],2,-.2,1.8);
+      const g=Math.max(TH(e.p[0],e.p[2]),BRSEA);if(e.p[1]<=g+.5){const was=NET.fx;NET.fx=true;try{explode([e.p[0],g,e.p[2]],null,1.4)}finally{NET.fx=was}miniCloud([e.p[0],g,e.p[2]],.14);EJ.splice(i,1)}continue}
+    let goal;const d=tv?dist(tv.p,e.p):1e9;
+    if(tv&&d<750){const lt=Math.min(3,d/80);goal=[tv.p[0]+(tv.vx||0)*lt,tv.p[1]+1,tv.p[2]+(tv.vz||0)*lt];e.mode=1}
+    else{const a=Math.atan2(e.p[2],e.p[0])+e.orb*.3;goal=[Math.cos(a)*400,120,Math.sin(a)*400];e.mode=0}
+    const dx=goal[0]-e.p[0],dy=goal[1]-e.p[1],dz=goal[2]-e.p[2],hd=Math.hypot(dx,dz)||1,want=Math.atan2(-dx,-dz),dyw=((want-e.yaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;
+    const tr=clamp(dyw*1.6,-.62,.62);e.yaw+=tr*dt;e.rl=lerp(e.rl,tr*1.5,1-Math.exp(-3*dt));
+    const gh=TH(e.p[0],e.p[2]);let pw=clamp(Math.atan2(dy,hd),-.45,.45);if(e.p[1]-Math.max(gh,BRSEA)<40)pw=Math.max(pw,.3);e.pt=lerp(e.pt,pw,1-Math.exp(-1.6*dt));
+    e.sp=lerp(e.sp,e.mode?(d<120?30:42):30,1-Math.exp(-.6*dt));const cp=Math.cos(e.pt);e.vx=-Math.sin(e.yaw)*cp*e.sp;e.vy=Math.sin(e.pt)*e.sp;e.vz=-Math.cos(e.yaw)*cp*e.sp;
+    e.p[0]+=e.vx*dt;e.p[1]=Math.max(e.p[1]+e.vy*dt,Math.max(gh,BRSEA)+18);e.p[2]+=e.vz*dt;
+    // guns-free once it has you in front of it inside 300 m
+    if(e.mode&&(e.cd-=dt)<=0&&d<300){const to=[tv.p[0]+(tv.vx||0)*d/110-e.p[0],tv.p[1]+.8-e.p[1],tv.p[2]+(tv.vz||0)*d/110-e.p[2]],l=Math.hypot(...to)||1,f=[-Math.sin(e.yaw)*cp,Math.sin(e.pt),-Math.cos(e.yaw)*cp];
+      if((to[0]*f[0]+to[1]*f[1]+to[2]*f[2])/l>.93){e.cd=2+Math.random()*1.5;const R=vehMat(e);e.side=-(e.side||1);const o=ap(R,[e.side*2.3,-.1,-1.6],e.p);const j=.035;
+        ROCK.push({p:o,d:[to[0]/l+rnd(-j,j),to[1]/l+rnd(-j,j),to[2]/l+rnd(-j,j)],t:0,owner:null,src:e,v0:e.sp});smpAt('rpg',o,2.4,1.1);if(d<160)msg('<b style="color:#ff5a4a">MISSILE!</b>',.6)}else e.cd=.25}}}
 function flyStick(){return[clamp(I.lx+GPD.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8+mdx*.02,-1,1),clamp(I.ly+GPD.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.8+mdy*.02,-1,1)]}
 const JSEA=520,JMAX=600;
 function jetDrive(v,dt,mx,mz){const g=Math.max(vehGnd(v.p[0],v.p[2],v.p[1]+.5),BRSEA-.15),onG=v.p[1]<=g+.15,[lx,ly]=flyStick();mdx=mdy=0;
-  if(onG){v.sp=clamp((v.sp||0)+(mz>0?mz*16:mz*20-3)*dt,0,48);v.yaw-=(mx+lx*.5)*.9*dt*(v.sp<8?1:.6);v.pt=lerp(v.pt,0,1-Math.exp(-6*dt));v.rl=lerp(v.rl||0,0,1-Math.exp(-6*dt));v.thr=v.sp/95;if(v.sp>26&&ly>.25)v.vy=6}
+  if(onG){v.sp=clamp((v.sp||0)+(mz>0?mz*9:mz*12-2)*dt,0,26);v.yaw-=(mx+lx*.5)*.9*dt*(v.sp<8?1:.6);v.pt=lerp(v.pt,0,1-Math.exp(-6*dt));v.rl=lerp(v.rl||0,0,1-Math.exp(-6*dt));v.thr=v.sp/48;if(v.sp>14&&ly>.25)v.vy=5}
   else{// throttle sets the speed the engine pulls toward; climbing bleeds speed, diving adds it
-    v.thr=clamp((v.thr??.6)+mz*.65*dt,0,1);v.sp=clamp((v.sp||40)+((30+v.thr*65)-(v.sp||40))*.55*dt-Math.sin(v.pt||0)*9.8*.7*dt,22,105);
+    v.thr=clamp((v.thr??.6)+mz*.65*dt,0,1);v.sp=clamp((v.sp||22)+((16+v.thr*32)-(v.sp||22))*.55*dt-Math.sin(v.pt||0)*9.8*.45*dt,13,56);
     // bank with the stick sideways; the wings' lift then turns the jet, and pulling back while banked tightens the turn
     // (v.rl is the drawn roll: positive lifts the right wing, so a bank to the right is a negative v.rl)
-    v.rl=clamp((v.rl||0)-lx*2.6*dt,-1.5,1.5);if(Math.abs(lx)<.08)v.rl*=1-Math.min(1,.22*dt);
-    const bk=-v.rl,q=ly*1.3,lift=9.8/Math.max(v.sp,25)*1.7,b=clamp(bk,-1.25,1.25);
-    v.yaw-=(q*Math.sin(bk)+Math.tan(b)*lift+mx*.35)*dt;v.pt=clamp((v.pt||0)+(q*Math.cos(bk)-(1-Math.cos(bk))*.3)*dt,-1.25,1.25)}
+    // the roll is free: hold the stick over for a full barrel roll, roll while pulling back for a corkscrew; near level it eases back flat
+    v.rl=(v.rl||0)-lx*3.4*dt;v.rl=((v.rl+PI)%(2*PI)+2*PI)%(2*PI)-PI;if(Math.abs(lx)<.08&&Math.abs(v.rl)<1.3)v.rl*=1-Math.min(1,.3*dt);
+    const bk=-v.rl,q=ly*1.4,lift=9.8/Math.max(v.sp,13)*.9;
+    v.yaw-=(q*Math.sin(bk)+Math.sin(bk)*Math.min(1.6,lift)*1.1+mx*.35)*dt;v.pt=clamp((v.pt||0)+(q*Math.cos(bk)-(1-Math.cos(bk))*.22)*dt,-1.25,1.25)}
   P.yaw=v.yaw;P.pitch=clamp((v.pt||0)*.85,-1.2,1.2);
   const fp=onG&&v.vy<=0?0:v.pt,fx=-Math.sin(v.yaw)*Math.cos(fp),fz=-Math.cos(v.yaw)*Math.cos(fp),fy=Math.sin(fp);v.vx=fx*v.sp;v.vz=fz*v.sp;
-  let vy=onG&&v.vy<=0?0:fy*v.sp;if(!onG&&v.sp<34)vy-=(34-v.sp)*.9;if(v.vy>0){vy=Math.max(vy,v.vy);v.vy=Math.max(0,v.vy-dt*4)}
+  let vy=onG&&v.vy<=0?0:fy*v.sp;if(!onG&&v.sp<17)vy-=(17-v.sp)*1.6;if(v.vy>0){vy=Math.max(vy,v.vy);v.vy=Math.max(0,v.vy-dt*4)}
   let nx=v.p[0]+v.vx*dt,nz=v.p[2]+v.vz*dt,ny=Math.min(230,v.p[1]+vy*dt);
   // open ocean all round the island: past JSEA the jet is steered back toward the island, and it can never pass JMAX
   const rr=Math.hypot(nx,nz);if(v.auto&&rr<JSEA-40){v.auto=0}if(v.auto){v.rl=lerp(v.rl||0,0,1-Math.exp(-1.5*dt));v.pt=lerp(v.pt||0,.08,1-Math.exp(-1.5*dt))}if(rr>JSEA){v.auto=1;v.pt=lerp(v.pt||0,.08,1-Math.exp(-2*dt));const want=Math.atan2(nx,nz),d=((want-v.yaw+PI)%(2*PI)+2*PI)%(2*PI)-PI;v.yaw+=clamp(d,-1,1)*Math.min(1,(rr-JSEA)/60)*1.6*dt;v.rl=lerp(v.rl||0,-Math.sign(d)*.7,1-Math.exp(-2*dt));if(v===VD&&rr>JSEA+10)msg('TURN BACK',.3);if(rr>JMAX){nx*=JMAX/rr;nz*=JMAX/rr}}
   const hs=vehHit(nx,nz,ny,1.8,1.6);if(hs&&v.sp>12&&!(hs[3]-hs[0]>150||hs[5]-hs[2]>150)){vehDmg(v,9999);return}
-  const g2=Math.max(vehGnd(nx,nz,ny+.5),BRSEA-.15);if(ny<=g2){if(!onG&&(vy<-9||v.sp>55||Math.abs(v.rl)>.6)){vehDmg(v,9999);return}v.rl=0;ny=g2;if(!onG){v.pt=0;smpAt('land2',v.p,2,.7);shakeAdd(.3)}}
+  const g2=Math.max(vehGnd(nx,nz,ny+.5),BRSEA-.15);if(ny<=g2){if(!onG&&(vy<-7||v.sp>30||Math.abs(v.rl)>.6)){vehDmg(v,9999);return}v.rl=0;ny=g2;if(!onG){v.pt=0;smpAt('land2',v.p,2,.7);shakeAdd(.3)}}
   v.p=[nx,ny,nz];v.air=ny>g2+.2?1:0;v.cd=(v.cd||0)-dt;v.bd=(v.bd||0)-dt;
   if(I.fire&&v.cd<=0&&v.sp>5){v.cd=.42;v.side=-(v.side||1);const R=vehMat(v),mz2=ap(R,[v.side*2.3,-.1,-1.6],v.p),to=aimPt(600),d=[to[0]-mz2[0],to[1]-mz2[1],to[2]-mz2[2]],l=Math.hypot(d[0],d[1],d[2])||1;
     ROCK.push({p:mz2,d:[d[0]/l,d[1]/l,d[2]/l],t:0,owner:P,v0:v.sp});smpAt('rpg',mz2,2.2,1.1);smp('whiz',.5,0,1.3);hap([30,20,30]);shakeAdd(.12);heard(P)}
@@ -1363,7 +1392,7 @@ function tankDraw(v,bx,R,p,TY,OD,O2,DK,MT,far){const at=c=>ap(R,c,p),Rx=m3(R,rot
   const tr=angD(v.yaw,v.tur??v.yaw),Rt=m3(R,rotY(tr)),tc=ap(R,[0,1.62,.3],p),tp=(c,h,tile,tn,R2)=>box(D,R2?m3(Rt,R2):Rt,ap(Rt,c,tc),h[0],h[1],h[2],tile,tn,1.4,0);
   tp([0,0,0],[1.05,.36,1.35],T.CAMO,OD);tp([0,.42,.3],[.35,.08,.35],T.GMET,DK);tp([.6,.4,.6],[.04,.5,.04],T.GMET,DK);
   const gp=v.gp||0,rc=(v.rc||0)*.5,Rg=m3(Rt,rotX(gp));box(D,Rg,ap(Rt,[0,.02,-1.35],tc),.32,.26,.3,T.CAMO,O2,1.4,0);box(D,Rg,ap(Rg,[0,0,-2.55+rc],ap(Rt,[0,.02,-.2],tc)),.11,.11,1.85,T.GMET,DK,1.4,0);box(D,Rg,ap(Rg,[0,0,-4.25+rc],ap(Rt,[0,.02,-.2],tc)),.16,.16,.22,T.GMET,DK,1.4,0)}
-function jetDraw(v,bx,R,p,OD,O2,DK,GL,far){const Rz=m3(R,rotX(PI/2)),at=c=>ap(R,c,p),tb=(c,r0,r1,hl,n,tile,tn)=>prism(D,Rz,at(c),r0,r1,hl,far?5:n,tile,tile,tn,3,2),k=OD[0]/.6,GR=[.95*k,1*k,1.06*k];
+function jetDraw(v,bx,R,p,OD,O2,DK,GL,far){const Rz=m3(R,rotX(PI/2)),at=c=>ap(R,c,p),tb=(c,r0,r1,hl,n,tile,tn)=>prism(D,Rz,at(c),r0,r1,hl,far?5:n,tile,tile,tn,3,2),k=OD[0]/(v.ai?.9:.6),GR=v.ai?[1.15*k,.55*k,.5*k]:[.95*k,1*k,1.06*k];
   tb([0,1,.2],.62,.55,3.2,8,T.GMET,GR);tb([0,1,-3.6],.05,.62,.75,8,T.GMET,DK);tb([0,1,3.7],.5,.42,.4,8,T.GMET,DK);bx([0,1.55,-1.6],[.36,.28,1],T.GLASS,GL);
   for(const s of[-1,1]){bx([s*2.1,.95,.9],[2.1,.07,1.1],T.GMET,GR,rotY(s*.38));bx([s*1.05,1.1,3.2],[.95,.05,.5],T.GMET,GR,rotY(s*.3));bx([s*.55,1.9,3],[.05,.75,.6],T.GMET,GR,rotX(-.35));if(!far){bx([s*2.3,.82,-.3],[.09,.09,.8],T.GMET,DK);bx([s*1.3,.75,.5],[.12,.25,.5],T.GMET,DK)}}
   for(const s of[-1,1])if(!far)prism(D,Rz,at([s*1.1,.35,-.8]),.14,.14,.05,8,T.TREAD,T.TSIDE,[1,1,1],3,1);
@@ -1398,7 +1427,7 @@ function knifeStep(dt){P.knT=Math.max(0,(P.knT||0)-dt);P.knA=Math.max(0,(P.knA||
 function knifeDraw(){if(!(P.knA>0)||!P.alive||VD)return;const k=1-P.knA,b=camB,r=b.r,u=b.u,f=b.f,s=Math.sin(k*PI),x=.3-.6*k,y=-.2+.08*s,z=.62+.16*s,c=[cam[0]+f[0]*z+r[0]*x+u[0]*y,cam[1]+f[1]*z+r[1]*x+u[1]*y,cam[2]+f[2]*z+r[2]*x+u[2]*y];
   const Rc=[r[0],u[0],-f[0],r[1],u[1],-f[1],r[2],u[2],-f[2]],R=m3(m3(Rc,rotZ(1.15-1.3*k)),rotX(-.5));OL=Z3;
   box(D,R,ap(R,[0,.075,0],c),.009,.065,.0025,T.GMET,[1.25,1.22,1.15],0,0);box(D,R,ap(R,[0,-.022,0],c),.018,.006,.01,T.GMET,[.45,.43,.4],0,0);box(D,R,ap(R,[0,-.064,0],c),.011,.036,.011,T.TREAD,[.45,.36,.3],0,0)}
-function vehInit(){STRK=[];NUKES=[];DEB=[];DEBQ=[];P.stk=0;P.strikes=0;phone.classList.remove('strk');if($('smap'))$('smap').style.display='none';vehQuiet();if(DG)dogExit();DOG=null;P.dogK=0;dogHud();BOMBS=[];VEH=((LV&&LV.vsp)||[]).map((s,i)=>({veh:1,i,k:s[3],p:[s[0],TH(s[0],s[1]),s[1]],yaw:s[2],sp:0,vx:0,vz:0,vy:0,pt:0,rl:0,hp:[300,380,2600,520,160][s[3]],mhp:[300,380,2600,520,160][s[3]],walk:0,tur:s[2],drv:null,rot:0,spin:0,dead:0,own:0,mine:0,air:0,snd:null,hitT:0,up:0,tp:null,ty:0,tpt:0,trl:0}));VD=null;ROCK=[]}
+function vehInit(){STRK=[];NUKES=[];DEB=[];DEBQ=[];P.stk=0;P.strikes=0;phone.classList.remove('strk');if($('smap'))$('smap').style.display='none';vehQuiet();if(DG)dogExit();DOG=null;P.dogK=0;dogHud();BOMBS=[];VEH=((LV&&LV.vsp)||[]).map((s,i)=>({veh:1,i,k:s[3],p:[s[0],TH(s[0],s[1]),s[1]],yaw:s[2],sp:0,vx:0,vz:0,vy:0,pt:0,rl:0,hp:[300,380,2600,520,160][s[3]],mhp:[300,380,2600,520,160][s[3]],walk:0,tur:s[2],drv:null,rot:0,spin:0,dead:0,own:0,mine:0,air:0,snd:null,hitT:0,up:0,tp:null,ty:0,tpt:0,trl:0}));VD=null;ROCK=[];ejInit()}
 // the ground under a vehicle: the island, or a bridge deck or roof slab it can sit on
 function vehGnd(x,z,y){let g=TH(x,z);const S=LV.S;for(let i=0;i<S.length;i++){const s=S[i];if(s.dead||x<s[0]||x>s[3]||z<s[2]||z>s[5])continue;if(s[4]<=y+.7&&s[4]>g&&s[4]-s[1]<.45)g=s[4]}return g}
 function vehHit(x,z,y,r,h){const S=LV.S;for(let i=0;i<S.length;i++){const s=S[i];if(s.dead||s.lad||s[4]<y+.9||s[1]>y+h||x+r<s[0]||x-r>s[3]||z+r<s[2]||z-r>s[5])continue;return s}return null}
@@ -1424,6 +1453,7 @@ function vehKill(v,fx){if(v.dead)return;if(v.k===4){v.dead=1;v.hp=0;v.deadT=0;if
 // the helicopter's nose gun: a fast hitscan gun that fires where the crosshair sits
 function heliGun(v,dt){if((v.gc=(v.gc||0)-dt)>0)return;v.gc=.075;const R=vehMat(v),o=ap(R,[0,-.55,-2.4],v.p),to=aimPt(420),d0=[to[0]-o[0],to[1]-o[1],to[2]-o[2]],l=Math.hypot(...d0)||1,d=[d0[0]/l+rnd(-.012,.012),d0[1]/l+rnd(-.012,.012),d0[2]/l+rnd(-.012,.012)],r=rayS(o,d,420);
   let bt=r.t,bb=null;for(const e of HT){if(!e.alive||(e.rp&&RY&&RY.co))continue;const c=chestOf(e),w=[c[0]-o[0],c[1]-o[1],c[2]-o[2]],t=w[0]*d[0]+w[1]*d[1]+w[2]*d[2];if(t<0||t>bt)continue;const q=[w[0]-d[0]*t,w[1]-d[1]*t,w[2]-d[2]*t];if(Math.abs(q[1])<.95&&Math.hypot(q[0],q[2])<.55){bt=t;bb=e}}
+  let ej=null;for(const e of EJ){if(e.dead)continue;const q=rayB(o,d,e.p[0]-2.4,e.p[1]-.3,e.p[2]-2.4,e.p[0]+2.4,e.p[1]+2,e.p[2]+2.4);if(q>=0&&q<bt){bt=q;ej=e;bb=null}}if(ej){ejDmg(ej,22);part([o[0]+d[0]*bt,o[1]+d[1]*bt,o[2]+d[2]*bt],[0,1,0],.4,.15,T.GLOW,[1.6,1.2,.6],1,4)}
   const end=[o[0]+d[0]*bt,o[1]+d[1]*bt,o[2]+d[2]*bt];if(bb){blood(end,[d[0],.3,d[2]],false);damage(bb,26*fallK(0,bt*.35),P)}else if(r.s)impact(end,r.ax,r.sg,d,r.s);
   tracers.push({a:o,b:end,life:.06});light(o,[1.5,1.05,.5],9,.05);SND.rifle(1.1,0);shakeAdd(.04);hap(8);if(NET.on)NET.sc++;heard(P)}
 // you at the wheel, or at the stick
@@ -1461,7 +1491,7 @@ function vehDrive(dt){const v=VD,oy=v.yaw;P.adsT=0;P.mv=0;P.slideT=0;P.st=0;P.gr
         if(lavaAt(nx,nz)&&ny-TH(nx,nz)<.5)vehDmg(v,60*dt);
         P.p=[nx,ny+.9,nz];P.v=[v.vx,v.vy,v.vz];RY.tp=14;vehRam(v,Math.hypot(v.vx,v.vy,v.vz))}}}}
 // every frame, every machine: rotors, vehicles coming to rest, vehicles other people are driving, engine sounds
-function vehStep(dt){const pl=RY.plane;
+function vehStep(dt){const pl=RY.plane;ejStep(dt);
   for(const v of VEH){v.hitT=Math.max(0,v.hitT-dt);if(v.drv&&v.drv!==P&&(!v.drv.alive||v.drv.vh!==v.i||!NET.RP.has(v.drv.peer)))v.drv=null;
     v.spin=v.k===1&&v.drv&&!v.dead?Math.min(1,v.spin+dt*.45):Math.max(0,v.spin-dt*.22);v.rot+=dt*v.spin*27;
     if(v!==VD&&v.mine){if(AIR(v)&&!v.dead){const g=Math.max(vehGnd(v.p[0],v.p[2],v.p[1]+.5),BRSEA-.15);if(v.p[1]>g+.05){v.vy-=20*dt;v.p[1]+=v.vy*dt;v.p[0]+=v.vx*dt;v.p[2]+=v.vz*dt;v.air=1;v.pt=lerp(v.pt,-.5,dt);if(v.p[1]<=g){v.p[1]=g;const im=-v.vy;v.vy=v.vx=v.vz=0;v.air=0;v.pt=0;if(im>8)vehDmg(v,im*30)}}else v.air=0}if(v.own<gT&&!v.air)v.mine=0}
@@ -1495,7 +1525,7 @@ function horseDraw(v,R0,p,far,dk,h){const C=v.i%3,B0=[[.55,.33,.17],[.24,.16,.11
   const L=[[-.17,-.6,0],[.17,-.6,.5],[-.17,.6,.75],[.17,.6,.25]];for(const[x,z,o]of L){const a=v.dead?.3:Math.sin(ph+o*PI*2)*(.18+.4*gal)*Math.min(1,sp*.6+.05),k=v.dead?.4:Math.max(0,Math.sin(ph+o*PI*2+1.2))*(.3+.5*gal)*Math.min(1,sp*.6+.05),
     hip=[x,1.22+y0,z],knee=[x,.68+y0,z+Math.sin(a)*.5],ft=[x,.06+Math.max(0,k*.18),knee[2]+Math.sin(a-k*(z<0?-1:1))*.55];lb(hip,knee,.085,B0);lb(knee,ft,.05,B0);bx([ft[0],ft[1]+.04,ft[2]],[.065,.05,.075],HF)}}
 function vehDraw(v){const p=v.p,dc=Math.hypot(p[0]-cam[0],p[2]-cam[2]);if(dc>430)return;OL=v.dead?Z3:glowAt(p[0],p[1]+1,p[2]);
-  const R=vehMat(v),far=dc>150,dk=v.dead?.2:1,h=v.hitT>0?1.5:1,OD=[.6*dk*h,.7*dk*h,.44*dk*h],O2=[.5*dk*h,.58*dk*h,.36*dk*h],DK=[.3*dk,.3*dk,.33*dk],MT=[.75*dk,.75*dk,.8*dk],GL=[.8*dk,1*dk,1.08*dk],TY=[dk,dk,dk],SE=[.5*dk,.5*dk,.42*dk],at=c=>ap(R,c,p),
+  const R=vehMat(v),far=dc>150,dk=v.dead?.2:1,h=v.hitT>0?1.5:1,ai=v.ai?1:0,OD=[(.6+ai*.3)*dk*h,(.7-ai*.42)*dk*h,(.44-ai*.2)*dk*h],O2=[.5*dk*h,.58*dk*h,.36*dk*h],DK=[.3*dk,.3*dk,.33*dk],MT=[.75*dk,.75*dk,.8*dk],GL=[.8*dk,1*dk,1.08*dk],TY=[dk,dk,dk],SE=[.5*dk,.5*dk,.42*dk],at=c=>ap(R,c,p),
     bx=(c,hh,tile,tint,R2,tp)=>box(D,R2?m3(R,R2):R,at(c),hh[0],hh[1],hh[2],tile,tint,1.4,0,tp),Rz=m3(R,rotX(PI/2)),Rx=m3(R,rotZ(PI/2));
   if(v.k===4){horseDraw(v,R,p,far,dk,h);return}if(v.k===2){tankDraw(v,bx,R,p,TY,OD,O2,DK,MT,far);return}if(v.k===3){jetDraw(v,bx,R,p,OD,O2,DK,GL,far);return}
   if(!v.k){const wh=c=>{prism(D,Rx,at(c),.43,.43,.16,far?6:12,T.TREAD,T.TSIDE,TY,3,1);if(!far)prism(D,Rx,at([c[0]+(c[0]>0?.165:-.165),c[1],c[2]]),.2,.15,.025,8,T.GMET,T.GMET,MT,1,1)};
@@ -1530,9 +1560,11 @@ function rockStep(dt){for(let i=ROCK.length-1;i>=0;i--){const r=ROCK[i],d=r.d;if
     const hs=rayS(r.p,d,st);let bt=hs.t,hit=!!hs.s,hv=null;
     for(const e of ents){if(e===r.owner||!e.alive||(RY&&e.br&&brHide(e)))continue;const q=rayB(r.p,d,e.p[0]-.45,e.p[1],e.p[2]-.45,e.p[0]+.45,e.p[1]+1.8,e.p[2]+.45);if(q>=0&&q<bt){bt=q;hit=true}}
     for(const v of VEH){if(v.dead||(v.drv===r.owner&&r.t<.4))continue;const hx=[1.3,1.6,2,2.4,1][v.k],q=rayB(r.p,d,v.p[0]-hx,v.p[1],v.p[2]-hx,v.p[0]+hx,v.p[1]+[1.7,2.6,2.4,2,2.2][v.k],v.p[2]+hx);if(q>=0&&q<bt){bt=q;hit=true;hv=v}}
+    for(const e of EJ){if(e.dead||(r.src===e&&r.t<.8))continue;const q=rayB(r.p,d,e.p[0]-2.6,e.p[1]-.4,e.p[2]-2.6,e.p[0]+2.6,e.p[1]+2.2,e.p[2]+2.6);if(q>=0&&q<bt){bt=q;hit=true;hv=e}}
     r.p[0]+=d[0]*bt;r.p[1]+=d[1]*bt;r.p[2]+=d[2]*bt;part([r.p[0],r.p[1],r.p[2]],[rnd(-.4,.4),rnd(0,.6),rnd(-.4,.4)],rnd(.5,.9),rnd(.25,.45),T.SMOKE,[.75,.75,.75],2,-.2,2.2);light(r.p,[1.6,1,.5],9,.05);
+    if(!hit&&r.t>.3){if(r.owner===P){for(const e of EJ)if(!e.dead&&dist(r.p,[e.p[0],e.p[1]+.8,e.p[2]])<6){hit=true;hv=e;break}}else if(r.src&&VD&&VD.air&&dist(r.p,[VD.p[0],VD.p[1]+.8,VD.p[2]])<4.5){hit=true;hv=VD}}
     if(!r.wz&&r.owner!==P&&dist(r.p,cam)<16){r.wz=1;smpAt('whiz',r.p,2.4,.75)}
-    if(hit||r.t>6||r.p[1]<-4){ROCK.splice(i,1);if(hit&&(r.v0||r.pw>1.5))miniCloud([r.p[0]-d[0]*.35,r.p[1]-d[1]*.35,r.p[2]-d[2]*.35],r.v0?.16:.13);if(hv&&!r.fx)vehDmg(hv,r.pw?900:500);const was=NET.fx;NET.fx=!!r.fx;try{explode([r.p[0]-d[0]*.35,r.p[1]-d[1]*.35-.4,r.p[2]-d[2]*.35],r.owner,r.pw||1.25)}finally{NET.fx=was}}}}
+    if(hit||r.t>6||r.p[1]<-4){ROCK.splice(i,1);if(hv&&hv.ai){ejDmg(hv,r.owner===P?900:500);hv=null}if(hit&&(r.v0||r.pw>1.5))miniCloud([r.p[0]-d[0]*.35,r.p[1]-d[1]*.35,r.p[2]-d[2]*.35],r.v0?.16:.13);if(hv&&!r.fx)vehDmg(hv,r.pw?900:500);const was=NET.fx;NET.fx=!!r.fx;try{explode([r.p[0]-d[0]*.35,r.p[1]-d[1]*.35-.4,r.p[2]-d[2]*.35],r.owner,r.pw||1.25)}finally{NET.fx=was}}}}
 function brMusic(vol,tc){brMusV=vol;if(!AC||!BRMUS)return;if(!vol){if(brMusG)brMusG.gain.setTargetAtTime(0,AC.currentTime,tc||.5);return}
   const go=()=>{try{if(!brMusG){brMusG=AC.createGain();brMusG.gain.value=0;brMusG.connect(MG)}if(!brMus){brMus=AC.createBufferSource();brMus.buffer=RB.brmusic;brMus.loop=true;brMus.loopStart=.03;brMus.loopEnd=RB.brmusic.duration-.06;brMus.connect(brMusG);brMus.start()}brMusG.gain.setTargetAtTime(brMusV,AC.currentTime,.7)}catch(e){}};
   if(RB.brmusic)go();else if(!brMusL){brMusL=1;fetch(BRMUS).then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(b=>{RB.brmusic=b;if(RY&&state==='play'&&brMusV)go()}).catch(()=>{brMusL=0})}}
@@ -1690,7 +1722,7 @@ function explode(pos,owner,pw){const c=[pos[0],pos[1]+.4,pos[2]];
   chunk(c,T.RUB,[.7,.7,.7],7,7,.12);light(c,[2.4,1.7,.9],22,.55);
   if(c[1]<1.6)decal([c[0],0,c[2]],1,1,rnd(2.4,3.2),T.SCORCH,[.85,.85,.85],null);
   const R=6.5;if(!NET.fx&&RY)for(const v of VEH){if(v.dead||(XLOC&&VD!==v&&(v.drv||(NET.on&&!NET.host))))continue;const d=dist(c,[v.p[0],v.p[1]+.8,v.p[2]]);if(d<7.5)vehDmg(v,300*(pw||1)*(1-d/7.5))}
-  if(!NET.fx)for(const e of ents){if(!e.alive||(XLOC&&(e.rp||(e!==P&&NET.on&&!NET.host))))continue;const ch=chestOf(e),d=dist(c,ch);if(d<R&&los(c,ch))damage(e,140*(pw||1)*(1-d/R),owner||null)}
+  if(!NET.fx)for(const e of ents){if(!e.alive||(XLOC&&(e.rp||(e!==P&&NET.on&&!NET.host)))||(e===P&&VD&&(VD.k===3||VD.k===1)&&VD.air))continue;const ch=chestOf(e),d=dist(c,ch);if(d<R&&los(c,ch))damage(e,140*(pw||1)*(1-d/R),owner||null)}
   if(!NET.fx)for(const o of LV.objs){if(o.dead)continue;const d=dist(c,o.c);
     if(o.k==='barrel'){if(o.fuse<0&&d<4.6){o.fuse=.12+Math.random()*.22;o.owner=owner}}
     else if(o.k==='crate'||o.k==='pallet'||o.k==='tires'||o.k==='cone'){if(d<4.4)destroy(o,true)}
@@ -2508,7 +2540,7 @@ function renderScene(t){
     if(DR){cam=[DR.p[0]+nx(1)*sk*.04,DR.p[1]+nx(3)*sk*.04,DR.p[2]];yaw=DR.yaw;pitch=DR.pitch;roll=DR.roll;fov=1.5}
     if(DG){const f=basis(DG.ty,0,0).f,bb=Math.sin(DG.walk*2.2)*.025*Math.min(1,DG.mv/6);cam=[DG.p[0]+f[0]*.1+nx(1)*sk*.04,DG.p[1]+1.02+bb,DG.p[2]+f[2]*.1];yaw=DG.ty;pitch=DG.tp;roll=nx(6)*sk*.05;fov=1.45}
     if(RY&&RY.ph===1&&RY.chute&&P.alive&&!DR){pitch+=(RY.sw||0)*.5;roll+=RY.sr||0}
-    if(RY&&RY.tp&&!DR&&!DG&&P.alive){if(VD&&VD.k===3)roll+=VD.rl*JROLL;const f=basis(yaw,pitch,0).f,k=RY.tp;cam=[cam[0]-f[0]*k,cam[1]-f[1]*k+k*(VD?(VD.k===2?.2:0):.2),cam[2]-f[2]*k]}
+    if(RY&&RY.tp&&!DR&&!DG&&P.alive){if(VD&&VD.k===3)roll+=VD.rl*(JROLL+(1-JROLL)*clamp((Math.abs(VD.rl)-.6)/.8,0,1));const f=basis(yaw,pitch,0).f,k=RY.tp;cam=[cam[0]-f[0]*k,cam[1]-f[1]*k+k*(VD?(VD.k===2?.2:0):.2),cam[2]-f[2]*k]}
     if(RY&&!P.alive&&RY.spec){const e=RY.spec,v=e.vh>=0?VEH[e.vh]:null,q=v?v.p:e.p,f=basis(e.yaw,-.25,0).f,k=v?9:4;yaw=e.yaw;pitch=-.25;roll=0;fov=1.3;cam=[q[0]-f[0]*k,q[1]+(v?3.4:2.1),q[2]-f[2]*k]}
     // robot dog and drone: the camera sits behind and above them so you see what you are driving (the FPV colours stay)
     if(DG){const f=basis(DG.ty,DG.tp,0).f;cam=[DG.p[0]-f[0]*2.6,DG.p[1]+1.55-f[1]*2.6,DG.p[2]-f[2]*2.6]}
@@ -2522,7 +2554,7 @@ function renderScene(t){
   lights.sort((a,b)=>b.r*b.life/b.max-a.r*a.life/a.max);setLights(true);
   D.n=0;A.n=0;SB.n=0;DM.n=0;
   for(const b of B)drawBot(D,b);if(RY&&RY.pz&&RY.pz.w)drawBot(D,RY.pz.w);for(const e of NET.RP.values())if(e.tp&&(!RY||!inYard(e.p)||inYard(P.p))){const v=RY&&e.vh>=0?VEH[e.vh]:null;if(!v)drawBot(D,e);else if(!v.k||v.k===4)drawBot(D,vehSeat(v,e))}
-  if(RY)for(const v of VEH)vehDraw(v);
+  if(RY){for(const v of VEH)vehDraw(v);for(const e of EJ)vehDraw(e)}
   if(VD){if(!VD.k||VD.k===4)drawBot(D,vehSeat(VD,P))}else if(RY&&RY.tp&&P.alive&&!DR)drawBot(D,{name:P.name,col:[.8,.5,.3],pitch:110,p:P.p,yaw:P.yaw,cr:0,crT:0,walk:0,mvng:0,alive:true,deadT:9,hitT:0,flashT:0,fall:1,wpn:P.w%4===1?1:0,hp:100});
   if(DG&&P.alive)drawBot(D,{name:P.name,col:[.8,.5,.3],pitch:110,p:P.p,yaw:P.yaw,cr:0,crT:0,walk:0,mvng:0,alive:true,deadT:9,hitT:0,flashT:0,fall:1,wpn:0,hp:100});
   if(DR&&P.alive&&B[0])drawBot(D,{col:B[0].col,pitch:110,p:P.p,yaw:P.yaw,cr:0,crT:0,walk:0,mvng:0,alive:true,deadT:9,hitT:0,flashT:0,fall:1,wpn:0,hp:100});
@@ -2586,7 +2618,7 @@ function mmDraw(dt){const cv=MM.cv||(MM.cv=$('mm'));if(!cv)return;if(P.uavT>0)P.
   if(DR)dot(P.p[0],P.p[2],r0*.8,'#ffffff',1,false);
   if(br){// vehicles get their own badge: J jeep, H helicopter, T tank (big, green), F jet, and a horseshoe-brown R for a horse; ones off the map sit at its edge
     const VI=[['J','#ffffff','#222'],['H','#ffe14a','#222'],['T','#5dff5d','#062'],['F','#7fd4ff','#123'],['R','#d9a066','#3a210c']];
-    for(const v of VEH)if(!v.dead&&v!==VD){const q=VI[v.k]||VI[0],dx=v.p[0]-c.p[0],dz=v.p[2]-c.p[2];let sx=(dx*cs-dz*sn)*k,sy=(dx*sn+dz*cs)*k;const m=Math.max(Math.abs(sx),Math.abs(sy)),edge=m>lim;if(edge){sx*=lim/m;sy*=lim/m}
+    for(const v of[...VEH,...EJ])if(!v.dead&&v!==VD&&v.p[1]>-900){const q=v.ai?['E','#ff5a4a','#400']:VI[v.k]||VI[0],dx=v.p[0]-c.p[0],dz=v.p[2]-c.p[2];let sx=(dx*cs-dz*sn)*k,sy=(dx*sn+dz*cs)*k;const m=Math.max(Math.abs(sx),Math.abs(sy)),edge=m>lim;if(edge){sx*=lim/m;sy*=lim/m}
       if(edge&&v.k!==2)continue;const r=r0*(v.k===2?1.5:1.15)*(edge?.8:1),x=h+sx,y=h+sy;g.fillStyle=q[2];g.strokeStyle=q[1];g.lineWidth=Math.max(1,px*.01);g.fillRect(x-r,y-r,r*2,r*2);g.strokeRect(x-r,y-r,r*2,r*2);
       g.fillStyle=q[1];g.font=`bold ${Math.round(r*1.6)}px monospace`;g.textAlign='center';g.textBaseline='middle';g.fillText(q[0],x,y+r*.08)}g.textAlign='left';g.textBaseline='alphabetic';for(const e of NET.RP.values())if(e.alive)dot(e.p[0],e.p[2],r0*.8,'#4ad2ff',1,true)}
   const a=px*.06;g.fillStyle='#ff6a1f';g.strokeStyle='#000';g.lineWidth=Math.max(1,px*.012);g.beginPath();g.moveTo(h,h-a);g.lineTo(h+a*.72,h+a*.8);g.lineTo(h,h+a*.4);g.lineTo(h-a*.72,h+a*.8);g.closePath();g.fill();g.stroke();
