@@ -125,10 +125,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 #res tr.me td{color:var(--acc)}#res .rsub{font-size:calc(var(--u)*2.2);letter-spacing:.25em;opacity:.7;margin:calc(var(--u)*-1.2) 0 calc(var(--u)*1.2)}#res tr.hd td{opacity:.55;font-size:.75em;letter-spacing:.15em}
 .chips div{display:flex;gap:calc(var(--u)*2);align-items:baseline;padding:calc(var(--u)*1.3) 0;border-top:1px solid var(--line)}
 .chips span{flex:0 0 calc(var(--u)*21);color:var(--dim);font-size:calc(var(--u)*2.4)}
-#mprow[hidden]{display:none}#roomp[hidden]{display:none}
-#roomp{margin:calc(var(--u)*1.6) 0 calc(var(--u)*.8);padding:calc(var(--u)*1.2) calc(var(--u)*1.8);border:calc(var(--u)*.5) solid var(--acc);background:rgba(0,0,0,.35);max-width:calc(var(--u)*64)}
+#mprow{display:none!important}#roomp[hidden]{display:none}
+.adv{display:none!important}.setopen .adv{display:flex!important}.setopen #help.adv,.setopen #hapi.adv{display:block!important}.setopen #advb{flex-wrap:wrap;gap:calc(var(--u)*1.2)}
+.pj #onl{display:none}#setr{border-top:1px solid var(--line)}#setb{margin-left:auto;background:none;color:var(--dim);font:inherit;border:calc(var(--u)*.4) solid var(--dim);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.4)}
+#rbtn{display:flex;gap:calc(var(--u)*1.2);margin-top:calc(var(--u)*1);flex-wrap:wrap}#rbtn button{flex:1 1 0;min-width:0;white-space:nowrap;background:none;color:inherit;font:inherit;border:calc(var(--u)*.45) solid var(--ink);padding:calc(var(--u)*1) calc(var(--u)*.8);font-size:calc(var(--u)*2.4)}#codeb{border-color:var(--acc)!important;color:var(--acc)!important}
+#roomp{margin:0 0 calc(var(--u)*1.4);padding:calc(var(--u)*1.2) calc(var(--u)*1.8);border:calc(var(--u)*.5) solid var(--acc);background:rgba(0,0,0,.35);}
 #rtop{display:flex;align-items:center;gap:calc(var(--u)*1.6)}#rtop span{white-space:nowrap;color:var(--dim);font-size:calc(var(--u)*2.3);letter-spacing:.08em}
-#rcode{font-size:calc(var(--u)*7);line-height:1;letter-spacing:.14em;color:var(--acc);font-weight:800}
+#rcode{font-size:calc(var(--u)*6);line-height:1;letter-spacing:.14em;color:var(--acc);font-weight:800}
 #rnew{white-space:nowrap;margin-left:auto;background:none;color:inherit;font:inherit;border:calc(var(--u)*.4) solid var(--ink);padding:calc(var(--u)*.4) calc(var(--u)*1.4);font-size:calc(var(--u)*2.1)}
 #rwho{margin-top:calc(var(--u)*.8);font-size:calc(var(--u)*2.6);line-height:1.35}#rwho i{font-style:normal;color:var(--dim)}#rwho b{color:#7dff8a;font-weight:700}
 #rst{font-size:calc(var(--u)*2.3);color:#ffcf5a;min-height:1em}#rst.ok{color:#7dff8a}#rst.bad{color:#ff6b5a}#mprow{flex-wrap:wrap}#mode,#arena{font-style:normal}#gmn{font-style:normal;font-weight:700;color:var(--acc)}#gtb,#botb,#gmb,#coopb{margin-left:auto;margin-right:0!important}#invb,#vbtn,#codeb,#gtb,#botb,#gmb,#coopb,#gfxb{background:none;color:inherit;font:inherit;border:calc(var(--u)*.5) solid var(--ink);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.5);margin-right:calc(var(--u)*1.5)}
@@ -182,23 +185,25 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div class="sub">Example game · made in three taps</div>
     <h1 id="ttl">CONTAINER CLASH</h1>
     <button id="play" disabled>LOADING</button>
-    <div id="roomp" hidden><div id="rtop"><span>ROOM CODE</span><strong id="rcode">····</strong><button id="rnew" type="button">NEW ROOM</button></div><div id="rwho"></div><div id="rst"></div></div>
-    <button id="schk" type="button">SOUND CHECK</button> <button id="mchk" type="button" hidden>MIC CHECK</button> <button id="cred" type="button">CREDITS &amp; LICENCES</button>
     </div><div id="cR">
     <div id="res"></div>
+    <div id="roomp" hidden><div id="rtop"><span>ROOM</span><strong id="rcode">····</strong><button id="rnew" type="button">NEW ROOM</button></div><div id="rwho"></div><div id="rst"></div>
+      <div id="rbtn"><button id="invb" type="button">INVITE LINK</button><button id="codeb" type="button">ENTER CODE</button><button id="vbtn" type="button">VOICE: OFF</button></div></div>
     <div class="chips">
       <div><span>GAME</span><em id="gmn">Container Clash</em><button id="gmb" type="button">PLAY ZOMBIES</button></div>
-      <div><span>ARENA</span><em id="arena">Shipping yard at dusk · large</em></div>
-      <div><span>WEAPONS</span>Pistol start · loot cases for rifle, shotgun, sniper, FPV drone, UAV</div>
+      <div class="adv"><span>ARENA</span><em id="arena">Shipping yard at dusk · large</em></div>
+      <div class="adv"><span>WEAPONS</span>Pistol start · loot cases for rifle, shotgun, sniper, FPV drone, UAV</div>
       <div><span>MODE</span><em id="mode">4 bots · 5 minutes · most kills wins</em><button id="botb" type="button">BOTS: ON</button><button id="coopb" type="button" style="display:none">SQUAD VS 150</button></div>
-      <div><span>LAYOUT</span><em id="seed"></em><button id="reroll">REROLL</button></div>
-      <div><span>GRAPHICS</span><em id="gfxn">HD</em><button id="gfxb" type="button">RETRO</button></div>
-      <div><span>GAMERTAG</span><em id="gt"></em><button id="gtb" type="button">CHANGE</button></div>
-      <div><span>ONLINE</span><em id="mp">Single player</em></div>
-      <div id="mprow" hidden><span>FRIENDS</span><button id="invb" type="button">INVITE LINK</button><button id="vbtn" type="button">VOICE: OFF</button><button id="codeb" type="button">ENTER CODE</button></div>
+      <div class="adv"><span>LAYOUT</span><em id="seed"></em><button id="reroll">REROLL</button></div>
+      <div class="adv"><span>GRAPHICS</span><em id="gfxn">HD</em><button id="gfxb" type="button">RETRO</button></div>
+      <div class="adv"><span>GAMERTAG</span><em id="gt"></em><button id="gtb" type="button">CHANGE</button></div>
+      <div id="onl"><span>ONLINE</span><em id="mp">Single player</em></div>
+      <div id="mprow" hidden></div>
+      <div id="setr"><button id="setb" type="button">SETTINGS ▾</button></div>
     </div>
-    <div id="help"></div>
-    <div id="hapi"></div>
+    <div class="adv" id="advb"><button id="schk" type="button">SOUND CHECK</button> <button id="mchk" type="button" hidden>MIC CHECK</button> <button id="cred" type="button">CREDITS &amp; LICENCES</button></div>
+    <div id="help" class="adv"></div>
+    <div id="hapi" class="adv"></div>
     </div>
     <div id="credp" hidden><button id="credx" type="button">CLOSE</button><pre id="credt"></pre></div>
   </div></div>
@@ -2839,7 +2844,7 @@ function pjStart(){let code=(location.hash||'').replace(/[^A-Za-z0-9]/g,'').toUp
 function pjUI(){const w=$('rwho'),st=$('rst');if(!w||!st)return;const nm=[`<b>● ${myName} (you)</b>`];
   for(const o of PJ.others.values()){const q=o.presence||{};nm.push(`<b>● ${cleanName(q.n)}</b>`)}
   const n=nm.length,h=(PJ.ok&&PJ.linked?nm.join('  '):`<i>${myName} (you)</i>`)+(n<2&&PJ.ok&&PJ.linked?'  <i>· nobody else yet</i>':'');if(w.innerHTML!==h)w.innerHTML=h;
-  let s,c;if(!PJ.ok||!PJ.linked){s=PJ.stat||'Connecting…';c=/problem|can't|couldn't|error|Lost/i.test(s)?'bad':''}else{s=n>1?`${n} in this room · everyone presses PLAY`:'Send INVITE LINK, or friends tap ENTER CODE and type '+PJ.code;c=n>1?'ok':''}
+  let s,c;if(!PJ.ok||!PJ.linked){s=PJ.stat||'Connecting…';c=/problem|can't|couldn't|error|Lost/i.test(s)?'bad':''}else{s=n>1?`${n} in this room · everyone presses PLAY`:'Friends tap ENTER CODE and type '+PJ.code;c=n>1?'ok':''}
   if(st.textContent!==s)st.textContent=s;if(st.className!==c)st.className=c}
 function loadJS(u){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function setName(v){myName=cleanName(v);try{localStorage.setItem('yp_name',myName)}catch(e){}const g=$('gt');if(g)g.textContent=myName}
@@ -2851,7 +2856,7 @@ function askName(){const g=$('gt');if(!g||g.querySelector('input'))return;const 
   try{i.focus();i.select()}catch(e){}}
 async function invite(){const url=location.href,b=$('invb');try{if(navigator.share){await navigator.share({title:'YouPew',text:'Join my match',url});return}}catch(e){}
   try{await navigator.clipboard.writeText(url);if(b){b.textContent='LINK COPIED';setTimeout(()=>{b.textContent='INVITE LINK'},1600)}}catch(e){if(b)b.textContent=url}}
-setName(myName);$('gtb').addEventListener('click',askName);setMode(GM,gmT);$('gmb').addEventListener('click',()=>{ainit();SND.ui();hap(10);if(state==='play')return;setMode((GM+1)%3,Math.max(Date.now(),gmT+1))});setBots(NOBOT,nbT,true);$('coopb').addEventListener('click',()=>{ainit();SND.ui();hap(10);if(state==='play')return;setCoop(!COOP,Math.max(Date.now(),gmT+1))});setMode(GM,gmT,1);$('botb').addEventListener('click',()=>{ainit();SND.ui();hap(10);setBots(!NOBOT,Math.max(Date.now(),nbT+1))});
+setName(myName);$('gtb').addEventListener('click',askName);$('setb').addEventListener('click',()=>{ainit();SND.ui();const o=document.body.classList.toggle('setopen');$('setb').textContent=o?'SETTINGS ▴':'SETTINGS ▾'});setMode(GM,gmT);$('gmb').addEventListener('click',()=>{ainit();SND.ui();hap(10);if(state==='play')return;setMode((GM+1)%3,Math.max(Date.now(),gmT+1))});setBots(NOBOT,nbT,true);$('coopb').addEventListener('click',()=>{ainit();SND.ui();hap(10);if(state==='play')return;setCoop(!COOP,Math.max(Date.now(),gmT+1))});setMode(GM,gmT,1);$('botb').addEventListener('click',()=>{ainit();SND.ui();hap(10);setBots(!NOBOT,Math.max(Date.now(),nbT+1))});
 (async()=>{try{
   if(window.claude&&window.claude.use){mpNote('Connecting…');const r=await window.claude.use('room');if(!r){mpNote('Not available for this viewer');return}NET.room=r;r.onConnection(c=>{NET.conn=c},e=>{NET.room=null;mpNote('Not available for this viewer')});return}
   const local=location.protocol==='file:'||/^(localhost|127\.|\[::1\])/.test(location.hostname);
