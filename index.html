@@ -739,6 +739,8 @@ for(let v=1;v<3;v++)for(let b=0;b<4;b++)WPN[b+4*v]=Object.assign({},WPN[b],VAR[b
 for(let b=0;b<4;b++)WPN[12+b]=Object.assign({},WPN[b],{name:'GOLD '+WPN[b].name,dmg:Math.round(WPN[b].dmg*1.5),gold:1,att:''});   // gold guns from the volcano cases: half as much damage again
 WPN[17]=Object.assign({},WPN[2],{name:'PISTOL'});   // (a spare slot: every fourth gun shares a kind, so the Glock sits at 18 with the pistols)
 WPN[18]=Object.assign({},WPN[2],{name:'GLOCK DRUM',mag:50,rate:.07,dmg:24,spr:.03,ads:.011,rel:1.35,kick:.5,hap:14,att:'D',glock:1,semi:0});   // full auto, a 50-round drum, held sideways
+WPN[19]=Object.assign({},WPN[3]);   // (spare, keeps the list solid)
+WPN[20]=Object.assign({},WPN[0],{name:'SMG',mag:32,rate:.068,dmg:17,spr:.03,ads:.005,rel:1.5,kick:.42,hap:10,smg:1,att:''});   // compact full-auto: the prison yard's other gun
 WPN[16]=Object.assign({},WPN[0],{name:'RPG',mag:1,rate:.9,dmg:0,pel:0,rel:2.4,kick:2.6,hap:90,mz:[0,.035,-.95],sy:.1,tr:.6,zf:1.3,rpg:1,att:''});   // one rocket in the tube; found in some Battle Royale cases
 // how far each kind of gun reaches, and how its damage drops with distance: [full damage to, weakest from, weakest factor]
 const WRNG=[160,48,42,420],WFALL=[[45,150,.5],[7,34,.12],[9,38,.12],[1e9,2e9,1]],WAIM=[65,16,20,1e9],fallK=(k,d)=>{const f=WFALL[k];return d<=f[0]?1:d>=f[1]?f[2]:lerp(1,f[2],(d-f[0])/(f[1]-f[0]))};
@@ -1122,12 +1124,12 @@ function brRespawn(last){const b=RY,z=b.zone;let x=0,y=0;for(let k=0;k<40;k++){c
   if(VD)vehLeave(1);P.alive=true;P.hp=pmx();P.ammo=WPN.map(q=>q.mag);P.res=[0,0,48,0,0];P.slots=[2,-1];P.si=0;P.w=2;P.nades=1;P.reloadT=0;P.slideT=0;P.mant=null;P.st=0;P.h=1.7;P.eye=1.55;P.v=[0,-20,0];P.p=[x,TH(x,y)+110,y];P.ground=false;P.pitch=-.6;
   b.ph=1;b.chute=0;b.free=0;b.dT=0;b.spec=null;killer=null;dmgA=0;hudC={};msg(last?'YOU BEAT THE WARDEN<small>one last life</small>':'BACK IN<small>'+P.lives+' '+(P.lives===1?'life':'lives')+' left</small>',2.4);smp('cloth2',.8,0)}
 // the prison yard: you and the warden, same random pistol or SMG, last one up wins
-const PZW=[2,6,10,18],PZA={2:[.95,14,20,.42],6:[.95,22,28,.48],10:[.93,13,18,.2],18:[.9,9,12,.085]};
-function pzStart(){const b=RY,w=PZW[Math.random()*PZW.length|0],[x,z]=PZC;if(VD)vehLeave(1);if(DR)droneOff();if(DG)dogExit();
+const PZW=[[2,6,10],[20]],PZA={2:[.95,14,20,.42],6:[.95,22,28,.48],10:[.93,13,18,.2],20:[.9,9,12,.08]};
+function pzStart(){const b=RY,pk=PZW[Math.random()<.5?0:1],w=pk[Math.random()*pk.length|0],[x,z]=PZC;if(VD)vehLeave(1);if(DR)droneOff();if(DG)dogExit();
   P.alive=true;P.hp=pmx();P.ammo=WPN.map(q=>q.mag);P.res=[0,0,0,0,0];P.res[w%4]=WPN[w].mag*4;P.slots=[w,-1];P.si=0;P.w=w;P.nades=0;P.reloadT=0;P.slideT=0;P.mant=null;P.st=0;P.h=1.7;P.eye=1.55;P.v=[0,0,0];P.p=[x-PZH+3,0,z];P.ground=true;P.yaw=-Math.PI/2;P.pitch=0;
   b.ph=2;b.chute=0;b.tp=0;b.dT=0;b.spec=null;b.pzd=1;killer=null;dmgA=0;hudC={};
   const W={br:1,ward:1,name:'WARDEN',lk:'BEAR',col:[.25,.25,.28],pitch:70,p:[x+PZH-3,0,z],yaw:Math.PI/2,hp:320,alive:true,kills:0,deaths:0,walk:0,mvng:0,deadT:0,hitT:0,flashT:0,fall:1,cr:0,crT:0,pr:0,prT:0,wpn:0,armed:1,guns:[w],sc:0,st:2,foe:P,fd:0,cool:2.6,burst:3,sd:1,stk:0,lx2:0,lz2:0,gw:w,mag:WPN[w].mag,relT:0,lost:0,dodge:0};
-  b.pz={st:1,t:0,t2:0,w:W};netRefresh();msg('PRISON YARD · 1V1<small>the warden has the same gun · win and you get one last life</small>',3);smp('blip',.8,0,.7);radio('lose',.5,true)}
+  b.pz={st:1,t:0,t2:0,w:W};netRefresh();msg('PRISON YARD · 1V1<small>you both get the same gun · win and you get one last life</small>',3);smp('blip',.8,0,.7);radio('lose',.5,true)}
 function pzStep(dt){const b=RY,z=b.pz,W=z.w;z.t+=dt;W.hitT=Math.max(0,W.hitT-dt);W.flashT=Math.max(0,W.flashT-dt);
   if(z.st===3){W.deadT+=dt;if((z.t2+=dt)>2.6){b.pz=null;netRefresh();P.lives=0;brRespawn(1)}return}
   if(z.st===2){W.deadT+=dt;W.mvng=lerp(W.mvng,0,.1);return}
@@ -1141,7 +1143,7 @@ function pzStep(dt){const b=RY,z=b.pz,W=z.w;z.t+=dt;W.hitT=Math.max(0,W.hitT-dt)
   const md=Math.hypot(W.p[0]-W.lx2,W.p[2]-W.lz2);W.lx2=W.p[0];W.lz2=W.p[2];W.mvng=lerp(W.mvng,md>dt*.8?1:0,1-Math.exp(-9*dt));W.walk+=md*.9;
   // shoot: same gun as you, aimed far better than an island bot, reloads when the magazine runs dry
   if(W.relT>0){if((W.relT-=dt)<=0)W.mag=WPN[W.gw].mag;return}
-  const A=PZA[W.gw];if(see&&(W.cool-=dt)<=0){botShoot(W,{acc:q=>clamp(A[0]-q*.012,.45,.92)/.72,dmg:()=>A[1]+Math.random()*(A[2]-A[1]),snd:W.gw===18?'pistol':'pistol',loud:1.4});W.cool=A[3]*(1+Math.random()*.4)+(W.gw===18&&--W.burst<=0?(W.burst=6,.5):0);if(--W.mag<=0){W.relT=1.6;smpAt('latch',W.p,1.2)}}}
+  const A=PZA[W.gw];if(see&&(W.cool-=dt)<=0){botShoot(W,{acc:q=>clamp(A[0]-q*.012,.45,.92)/.72,dmg:()=>A[1]+Math.random()*(A[2]-A[1]),snd:W.gw===20?'bot':'pistol',loud:1.4});W.cool=A[3]*(1+Math.random()*.4)+(W.gw===20&&--W.burst<=0?(W.burst=6,.5):0);if(--W.mag<=0){W.relT=1.6;smpAt('latch',W.p,1.2)}}}
 function brResults(){brMusic(0);vehQuiet();const b=RY,win=b.rank===1&&(P.alive||b.co),top=ents.filter(e=>e.kills>0&&e!==P&&!(b.co&&e.br)).sort((x,y)=>y.kills-x.kills).slice(0,7),rows=[P,...(b.co?[...NET.RP.values()]:top)].sort((x,y)=>y.kills-x.kills);win?SND.win():SND.lose();radio(win?'win':'lose',.6,true);hap(win?[40,60,40,60,120]:[150]);
   $('res').innerHTML=`<h2>${b.co?(win?'SQUAD WINS · ALL '+BRNC+' DOWN':'SQUAD WIPED · '+b.left+' OF '+BRNC+' LEFT'):win?'WINNER · LAST ONE STANDING':'ELIMINATED · #'+(b.rank||b.left+1)+' OF '+BRN}</h2><table>${rows.map(e=>`<tr class="${e===P?'me':''}"><td>${e.name}</td><td>${e.kills} K</td><td></td></tr>`).join('')}</table>`;$('play').textContent='PLAY AGAIN';$('ttl').style.display='none';if($('brh'))$('brh').style.display='none';if($('hud'))$('hud').style.visibility='';for(const id of['inv','cross','dot'])if($(id))$(id).style.visibility=''}
 // the cargo plane, after the C-130: a round body, a high straight wing, four turboprops, a tail that sweeps up to a tall fin
@@ -1580,11 +1582,11 @@ function strikeStep(dt){for(let i=STRK.length-1;i>=0;i--){const s=STRK[i];s.t+=d
     if(Math.random()<.9)part([s.p[0]-s.d[0]*2,s.p[1]-s.d[1]*2,s.p[2]-s.d[2]*2],[rnd(-.5,.5),rnd(-.2,.5),rnd(-.5,.5)],rnd(2,3.5),rnd(1.2,2),T.SMOKE,[.7,.7,.7],2,-.1,2);light(s.p,[2,1.3,.6],30,.05);
     if(!s.wz&&dist(s.p,cam)<170){s.wz=1;smpAt('whiz',s.p,4,.45);smpAt('fwz',s.p,3,.6)}
     if(s.p[1]<=s.tgt[1]+1.5||s.t>6){STRK.splice(i,1);nuke(s.tgt,s.own,s.fx)}}
-  for(let i=NUKES.length-1;i>=0;i--){const n=NUKES[i];n.t+=dt;if(n.t>26){NUKES.splice(i,1);continue}
-    if(n.fires&&n.t<20){const k=1-Math.max(0,n.t-14)/6;for(const f of n.fires){if(Math.random()<dt*5*k)part([f[0]+rnd(-.8,.8),f[1]+.3,f[2]+rnd(-.8,.8)],[rnd(-.4,.4),rnd(1.5,3.5),rnd(-.4,.4)],rnd(.8,1.6)*f[3],rnd(.5,.9),T.FIRE,[1.7,1,.45],1,0,1.4);if(Math.random()<dt*2.5*k)part([f[0],f[1]+1.5,f[2]],[rnd(-.5,.5),rnd(2,4),rnd(-.5,.5)],rnd(2,3.5)*f[3],rnd(2,3.5),T.SMOKE,[.16,.15,.14],2,-.2,2)}if(Math.random()<dt*3)light([n.p[0]+rnd(-8,8),n.p[1]+3,n.p[2]+rnd(-8,8)],[2,1.1,.45],26,.4)}}}
+  for(let i=NUKES.length-1;i>=0;i--){const n=NUKES[i];n.t+=dt;if(n.t>17){NUKES.splice(i,1);continue}
+    if(n.fires&&n.t<15){const k=1-Math.max(0,n.t-11)/4;for(const f of n.fires){if(Math.random()<dt*5*k)part([f[0]+rnd(-.8,.8),f[1]+.3,f[2]+rnd(-.8,.8)],[rnd(-.4,.4),rnd(1.5,3.5),rnd(-.4,.4)],rnd(.8,1.6)*f[3],rnd(.5,.9),T.FIRE,[1.7,1,.45],1,0,1.4);if(Math.random()<dt*2.5*k)part([f[0],f[1]+1.5,f[2]],[rnd(-.5,.5),rnd(2,4),rnd(-.5,.5)],rnd(2,3.5)*f[3],rnd(2,3.5),T.SMOKE,[.16,.15,.14],2,-.2,2)}if(Math.random()<dt*3)light([n.p[0]+rnd(-8,8),n.p[1]+3,n.p[2]+rnd(-8,8)],[2,1.1,.45],26,.4)}}}
 function strikeDraw(){for(const s of STRK){OL=Z3;box(D,alignY(s.d),s.p,.3,1.9,.3,T.GMET,[.85,.85,.8],0,0);bill(A,[s.p[0]-s.d[0]*2.2,s.p[1]-s.d[1]*2.2,s.p[2]-s.d[2]*2.2],2.4,T.FIRE,[2,1.3,.6],gT*9);bill(A,s.p,5,T.GLOW,[.6,.35,.1],0)}
   // the mushroom cloud: a fire-lit column that climbs, then a rolling cap that spreads and greys out
-  for(const n of NUKES){if(n.fires&&n.t<20)for(const f of n.fires){const fl=(1-Math.max(0,n.t-14)/6)*(.8+.3*Math.sin(gT*13+f[4]));bill(A,[f[0],f[1]+.9*f[3],f[2]],2.4*f[3],T.FIRE,[1.6*fl,1*fl,.4*fl],gT*3+f[4]);bill(A,[f[0],f[1]+.5,f[2]],4.5*f[3],T.GLOW,[.5*fl,.22*fl,.05*fl],0)}const t=n.t,c=n.p,s=n.k||1,k=Math.min(1,t/4),H=(15+85*k+Math.max(0,t-4)*1.6)*s,fd=Math.min(1,(26-t)/8),gl=Math.max(0,1-t/8),sm=(p,sz,a)=>bill(SB,p,sz,T.SMOKE,[a*fd,a*fd,a*fd],t*.05+p[0]);
+  for(const n of NUKES){if(n.fires&&n.t<15)for(const f of n.fires){const fl=(1-Math.max(0,n.t-11)/4)*(.8+.3*Math.sin(gT*13+f[4]));bill(A,[f[0],f[1]+.9*f[3],f[2]],2.4*f[3],T.FIRE,[1.6*fl,1*fl,.4*fl],gT*3+f[4]);bill(A,[f[0],f[1]+.5,f[2]],4.5*f[3],T.GLOW,[.5*fl,.22*fl,.05*fl],0)}const t=n.t,c=n.p,s=n.k||1,k=Math.min(1,t/4),H=(15+85*k+Math.max(0,t-4)*1.6)*s,fd=Math.min(1,(17-t)/3),gl=Math.max(0,1-t/8),sm=(p,sz,a)=>bill(SB,p,sz,T.SMOKE,[a*fd,a*fd,a*fd],t*.05+p[0]);
     for(let i=0;i<12;i++){const y=c[1]+H*i/12,w=Math.sin(i*1.9+t*.4)*.8;sm([c[0]+w,y,c[2]-w],4.5+i*.25+t*.25,.6);if(gl>0&&i<6)bill(A,[c[0],y,c[2]],5+i*.4,T.FIRE,[1.4*gl,.7*gl,.25*gl],i+t)}
     const cr=(10+22*k+Math.max(0,t-4)*.5)*s;for(let j=0;j<16;j++){const a=j/16*6.2832+t*.12,ro=Math.sin(a*2+t*1.3),y=c[1]+H+Math.sin(j*1.7+t*.9)*2.5-2+ro*2*s;sm([c[0]+Math.cos(a)*cr,y,c[2]+Math.sin(a)*cr],(10+12*k)*s*(1+.12*ro),.75);if(gl>0&&j%2===0)bill(A,[c[0]+Math.cos(a)*cr*.8,y-3*s,c[2]+Math.sin(a)*cr*.8],8*s,T.FIRE,[1.2*gl,.5*gl,.15*gl],t+j)}
     for(let j=0;j<10;j++){const a=j/10*6.2832-t*.2;sm([c[0]+Math.cos(a)*(cr*.6+8),c[1]+1.5,c[2]+Math.sin(a)*(cr*.6+8)],(8+5*k)*s,.55)}
@@ -2671,7 +2673,7 @@ function netStep(dt){const r=NET.room;NET.on=false;if(!r){return}const peers=r.p
   for(const p of live){const q=p.presence;if((nnum(q.rid,0,2e9,0)|0)!==NET.rid||!Array.isArray(q.s))continue;seen.add(p.peer);let e=NET.RP.get(p.peer);
     if(!e){e=mkRP(p.peer,q);NET.RP.set(p.peer,e);ch=true;feed(`${e.name} joined`)}else{const nm=cleanName(q.n);if(nm!==e.name){e.name=nm;if(e.tag)e.tag.textContent=nm}}
     e.tp=[nnum(q.s[0],-NPB,NPB,0),nnum(q.s[1],NY0,NY1,0),nnum(q.s[2],-NPB,NPB,0)];e.ty=nnum(q.s[3],-1e4,1e4,0);e.pt=nnum(q.s[4],-1.5,1.5,0);e.hp=nnum(q.hp,0,200,100);e.kills=nnum(q.k,0,9999,0)|0;e.deaths=nnum(q.d,0,999,0)|0;
-    const st=q.st|0;e.crT=st===1?1:0;e.prT=st===2?1:0;e.w=nnum(q.w,0,19,2)|0;e.wpn=[0,1,0,2][e.w%4];
+    const st=q.st|0;e.crT=st===1?1:0;e.prT=st===2?1:0;e.w=nnum(q.w,0,20,2)|0;e.wpn=[0,1,0,2][e.w%4];
     e.og=q.og===1;const al=q.a===1;if(al&&!e.alive){e.alive=true;e.p=e.tp.slice();e.yaw=e.ty;e.hitT=0}else if(!al&&e.alive)deathFx(e);
     {const hh=q.vh,vi=RY&&Array.isArray(hh)?hh[0]|0:-1,v=vi>=0?VEH[vi]:null;e.vh=-1;   // the vehicle they are driving, or have just left
       if(v&&!v.dead){if(VD===v){if(hh[5]===1&&p.peer<NET.me){vehLeave();msg(e.name+' HAS THE WHEEL',1.4)}}
