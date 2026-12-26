@@ -14,7 +14,7 @@ body{font-family:Silkscreen,ui-monospace,Menlo,Consolas,monospace;color:var(--in
 button{font:inherit;color:inherit;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #phone{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);overflow:hidden;background:#000;touch-action:none}
-#gl{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+#gl{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block}#spd{position:absolute;inset:-12%;pointer-events:none;opacity:0;background:repeating-conic-gradient(from 0deg,#fff0 0deg 1.5deg,#ffffffe0 1.7deg 2.1deg,#fff0 2.3deg 4.3deg,#fff0 4.3deg 6deg,#ffffffb0 6.15deg 6.45deg,#fff0 6.6deg 9.7deg);-webkit-mask:radial-gradient(closest-side,#0000 38%,#000a 68%,#000 100%);mask:radial-gradient(closest-side,#0000 38%,#000a 68%,#000 100%)}
 #scan{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.12) 3px);mix-blend-mode:multiply}
 #dmg,#flash{position:absolute;inset:0;pointer-events:none;opacity:0}
 #dmg{background:radial-gradient(ellipse at center,rgba(255,0,0,0) 36%,rgba(190,8,0,.8) 100%)}
@@ -134,7 +134,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 </head>
 <body>
 <div id="phone">
-  <canvas id="gl"></canvas>
+  <canvas id="gl"></canvas><div id="spd"></div>
   <div id="scan"></div>
   <div id="dmg"></div>
   <div id="flash"></div>
@@ -751,7 +751,7 @@ const BHP=125;   // Container Clash bots take a little more than a player (100)
 function spawnBot(b){const i=freeNode(true),n=LV.nodes[i];b.p=[n[0],0,n[1]];b.node=b.next=i;b.prev=-1;b.hp=BHP*(GQ?GQ.eh:1);b.alive=true;b.tgt=null;b.deadT=0;b.cool=.6;b.burst=3;b.seen=null;b.yaw=Math.random()*6.28;if(b.cov)b.cov.user=null;b.cov=null;b.foe=null;b.st='roam';b.wp=[];b.cr=b.crT=0;b.wait=0;b.flank=0;b.perch=null;b.pr=b.prT=0;if(b.brain){b.dr=!!b.drone0;b.drT=5+Math.random()*8;b.wpn=b.guns[0];b.position.set(n[0],0,n[1]);b.velocity.set(0,0,0);b.brain.clearSubgoals();b.mem.clear();b.active=true;b.perched=false;b.face=null;b.man=null;b.moving=false;b.fp.active=b.sep.active=false;b.fp.path.clear();b.bl=0;b.cdT=0;b.wswap=0;b.arb=0}}
 function pmx(){return RY?200:100}   // Battle Royale players are twice as tough
 function spawnP(){P.zip=null;const n=LV.nodes[freeNode(false)];P.p=[n[0],0,n[1]];P.v=[0,0,0];P.hp=pmx();P.alive=true;P.ammo=WPN.map(q=>q.mag);P.res=[0,0,48,0,0];P.st=0;P.slots=[2,-1];P.si=0;P.w=2;P.drones=0;P.nades=2;P.reloadT=0;P.slideT=0;P.mant=null;P.pitch=0;P.yaw=Math.atan2(n[0],n[1]);P.h=1.7;P.eye=1.55;I.aimT=false;$('bA').classList.remove('tg');hudC={}}
-function newRound(){CDN=0;BRH=NET.RP.size;LV=genLevel(seed,GM);NPB=LV.br?300:WL;NY0=LV.br?-6:0;NY1=LV.br?150:30;RY=GM===2?brInit():null;vehInit();Z=GM===1?{wave:0,st:1,t:20,left:0,total:0,hp:60,spd:1.6,dmg:10,sp:0,over:0,kills:0}:null;LV.covers=Z||RY?[]:buildCovers();
+function newRound(){CDN=0;{const e=$('spd');if(e)e.style.opacity='0'}BRH=NET.RP.size;LV=genLevel(seed,GM);NPB=LV.br?300:WL;NY0=LV.br?-6:0;NY1=LV.br?150:30;RY=GM===2?brInit():null;vehInit();Z=GM===1?{wave:0,st:1,t:20,left:0,total:0,hp:60,spd:1.6,dmg:10,sp:0,over:0,kills:0}:null;LV.covers=Z||RY?[]:buildCovers();
   if(USE_YUKA&&!Z&&!RY)buildNav();
   B=Z?zNew():RY?brNew():USE_YUKA?mkYukaBots():BN.slice(0,4).map(([name,col,pitch])=>({name,col,pitch,p:[0,0,0],yaw:0,hp:100,alive:false,kills:0,deaths:0,node:0,next:0,prev:-1,tgt:null,react:0,burst:3,cool:0,fireT:0,walk:0,deadT:9,respT:0,hitT:0,flashT:0,seen:null,hold:0,scan:Math.random()*.2,mvng:0,fall:1,st:'roam',wp:[],cov:null,foe:null,cr:0,crT:0,wait:0,look:0,hideT:0,aimT:0,cyc:0,lost:0,flank:0,noSee:0,open:0,mdir:0,pk:null,perch:null,ct:0,cd:1,c0:null,nadeCd:5+Math.random()*10}));
   ents=[P,...B];HT=B;NET.RP.forEach(e=>{if(e.tag)e.tag.remove()});NET.RP.clear();NET.last.clear();P.kills=P.deaths=0;P.coins=0;P.uavT=0;MM.pings.length=0;MM.base=null;FLY=[];FALL=[];cargoT=0;if(DR)droneOff();P.alive=false;parts=[];tracers=[];nades=[];debris=[];GIBS=[];lights=[];timeLeft=ROUND;trauma=0;
@@ -984,11 +984,11 @@ function brProp(m,o){
       pts=low?[[0,0,.1],[1.1,.18,.4],[2.1,-.55,.3],[2.7,-1.6,0]]:[[0,.05,.1],[1.25,.6,.42],[2.45,.25,.32],[3.3,-.8,0]],at=(k,sg)=>{const q4=pts[k];return[tp[0]+dx*q4[0]-dz*q4[2]*sg,tp[1]+q4[1],tp[2]+dz*q4[0]+dx*q4[2]*sg]};
     quad4(m,at(0,-1),at(0,1),at(1,1),at(1,-1),T.GRASS,c0,1,1,true);quad4(m,at(1,-1),at(1,1),at(2,1),at(2,-1),T.GRASS,c0,1,1,true);tri3(m,at(2,-1),at(2,1),at(3,1),T.GRASS,c1,[.01,.99],[.99,.99],[.5,.01],true)}
 }
-function brStatic(m){const LS=LAMPS;LAMPS=null;OL=Z3;const th=LV.th,rk=LV.rk,lv=LV.lv,vc=LV.vc,N=BRG,C=BRC,O=BRO,TS=[T.SAND,T.GRASS,T.ROCK],TT=[[1.2,1.14,.96],[.9,1.12,.78],[1.02,1,.96]],LC=new Float32Array(N*N*3),wh=T.WHITE,hx=wh%AT,hy=wh/AT|0;
+function brStatic(m){const LS=LAMPS;LAMPS=null;OL=Z3;const th=LV.th,rk=LV.rk,lv=LV.lv,vc=LV.vc,N=BRG,C=BRC,O=BRO,TS=[T.SAND,T.GRASS,T.ROCK],TT=[[1.2,1.14,.96],[.9,1.12,.78],[1.02,1,.96]],LC=LV.LC=new Float32Array(N*N*3),wh=T.WHITE,hx=wh%AT,hy=wh/AT|0;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const a=th[j*N+Math.max(0,i-1)],b=th[j*N+Math.min(N-1,i+1)],c=th[Math.max(0,j-1)*N+i],d=th[Math.min(N-1,j+1)*N+i],nx=(a-b)/(2*C),nz=(c-d)/(2*C),l=Math.hypot(nx,1,nz);lightAt(O+i*C,th[j*N+i],O+j*C,nx/l,1/l,nz/l);const k=(j*N+i)*3,g=LV.lg[j*N+i];LC[k]=LO[0]+g*1.25;LC[k+1]=LO[1]+g*.46;LC[k+2]=LO[2]+g*.1}
   for(const L of LV.lamps){const i0=Math.max(0,Math.floor((L.p[0]-L.r-O)/C)),i1=Math.min(N-1,Math.ceil((L.p[0]+L.r-O)/C)),j0=Math.max(0,Math.floor((L.p[2]-L.r-O)/C)),j1=Math.min(N-1,Math.ceil((L.p[2]+L.r-O)/C));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const d=Math.hypot(O+i*C-L.p[0],th[j*N+i]-L.p[1],O+j*C-L.p[2]),a=1-d/L.r;if(a>0){const k=(j*N+i)*3,w=a*a*1.2;LC[k]+=w;LC[k+1]+=w*.8;LC[k+2]+=w*.48}}}
-  for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const k=j*N+i,h00=th[k],h10=th[k+1],h01=th[k+N],h11=th[k+N+1],mx=Math.max(h00,h10,h01,h11),mn=Math.min(h00,h10,h01,h11);if(mx<BRSEA-.6)continue;const x0=O+i*C,z0=O+j*C,x1=x0+C,z1=z0+C;
-    if(lv[k]){const g=.8+.45*((Math.sin(i*12.9+j*78.2)*43758.5)%1+1)%1,r=1.9*g,gg=.5*g,b=.08*g,v=(x,y,z)=>V(m,x,y,z,.5,.5,hx,hy,r,gg,b);v(x0,h00,z0);v(x0,h01,z1);v(x1,h10,z0);v(x1,h10,z0);v(x0,h01,z1);v(x1,h11,z1);continue}
+  LV.tc=new Int32Array(N*N).fill(-1);for(let j=0;j<N-1;j++)for(let i=0;i<N-1;i++){const k=j*N+i,h00=th[k],h10=th[k+1],h01=th[k+N],h11=th[k+N+1],mx=Math.max(h00,h10,h01,h11),mn=Math.min(h00,h10,h01,h11);if(mx<BRSEA-.6)continue;const x0=O+i*C,z0=O+j*C,x1=x0+C,z1=z0+C;
+    LV.tc[k]=m.n;if(lv[k]){const g=.8+.45*((Math.sin(i*12.9+j*78.2)*43758.5)%1+1)%1,r=1.9*g,gg=.5*g,b=.08*g,v=(x,y,z)=>V(m,x,y,z,.5,.5,hx,hy,r,gg,b);v(x0,h00,z0);v(x0,h01,z1);v(x1,h10,z0);v(x1,h10,z0);v(x0,h01,z1);v(x1,h11,z1);continue}
     const sl=(mx-mn)/C,dv=Math.hypot(x0-vc[0],z0-vc[1]),vol=dv<VR+3,ti=vol||sl>.8||(rk[k]&&sl>.28)?2:(h00+h11)/2<.42?0:1,t=TS[ti],tx=t%AT,ty=t/AT|0,tn=vol?[.5,.44,.44]:TT[ti],v=(x,y,z,u,w,q)=>V(m,x,y,z,u,w,tx,ty,LC[q*3]*tn[0],LC[q*3+1]*tn[1],LC[q*3+2]*tn[2]);
     v(x0,h00,z0,0,0,k);v(x0,h01,z1,0,2,k+N);v(x1,h10,z0,2,0,k+1);v(x1,h10,z0,2,0,k+1);v(x0,h01,z1,0,2,k+N);v(x1,h11,z1,2,2,k+N+1)}
   for(const o of LV.scn){const a=m.n;if(!o.fell)brProp(m,o);o.vr=[a,m.n]}
@@ -1021,10 +1021,11 @@ function brDrop(dt){const b=RY,pl=b.plane,d=pl.d;P.adsT=0;P.mv=0;P.ground=false;
   const jm=touch?'TAP THE RIGHT STICK':pad?'PRESS ✕ / A':'PRESS SPACE';
   if(b.ph===0){const q=brPlaneAt(Math.min(pl.t,pl.T));P.p=[q[0],q[1]-1.3,q[2]];P.v=[0,0,0];if(pl.t>pl.T+1.5){const z=b.zone;P.p=[z.c[0],pl.y,z.c[1]]}   // joined a match already under way: come down over the ring
     const ok=pl.t>pl.j0;msg(ok?jm+' TO JUMP':'APPROACHING THE ISLAND',.2);if((I.jump&&ok)||pl.t>pl.j1){b.ph=1;b.chute=0;P.v=[d[0]*16,-6,d[1]*16];smp('cloth2',.8,0);hap([20,40,20])}I.jump=0;I.slide=0;return}
-  const gy=Math.max(TH(P.p[0],P.p[2]),BRSEA-.8),alt=P.p[1]-gy,open=()=>{b.chute=1;smp('cloth1',1,0);smp('belt1',.7,0);hap([30,30,60]);shakeAdd(.35);P.v[1]*=.35};
+  const gy=Math.max(TH(P.p[0],P.p[2]),BRSEA-.8),alt=P.p[1]-gy,open=()=>{b.chute=1;b.sw=0;b.swv=2.1;b.pfs=null;smp('cloth1',1,0);smp('belt1',.7,0);smp('cloth3',.8,0,.8,.15);hap([30,30,60,20,40]);shakeAdd(.45);P.v[1]*=.35};
   if(I.jump){if(b.chute){b.chute=0;smp('cloth2',.9,0);hap(20)}else open()}else if(alt<26&&!b.chute&&!b.free)open();   // the drop from the plane opens the chute for you; a jump off a cliff or roof leaves it to you
   const ch=b.chute,sp=ch?11:20;b.tp=ch?9:0;let mx=I.mx+GPD.mx+((K.KeyD?1:0)-(K.KeyA?1:0)),mz=-I.my-GPD.my+((K.KeyW?1:0)-(K.KeyS?1:0));const il=Math.hypot(mx,mz);if(il>1){mx/=il;mz/=il}
   const sy=Math.sin(P.yaw),cy=Math.cos(P.yaw),k=1-Math.exp(-2.5*dt);P.v[0]=lerp(P.v[0],(cy*mx-sy*mz)*sp,k);P.v[2]=lerp(P.v[2],(-sy*mx-cy*mz)*sp,k);P.v[1]=lerp(P.v[1],ch?-7:-38,1-Math.exp(-(ch?4:1.5)*dt));
+  if(b.chute){const fs=-(Math.sin(P.yaw)*P.v[0]+Math.cos(P.yaw)*P.v[2]),af=b.pfs==null?0:(fs-b.pfs)/Math.max(dt,1e-3);b.pfs=fs;b.swv=(b.swv||0)+(-9*(b.sw||0)-1.15*(b.swv||0)-clamp(af,-30,30)*.06)*dt;b.sw=clamp((b.sw||0)+b.swv*dt,-.95,.95);b.sr=lerp(b.sr||0,-mx*.22,1-Math.exp(-3*dt))}else{b.sw=b.swv=b.sr=0;b.pfs=null}
   P.p[0]+=P.v[0]*dt;P.p[1]+=P.v[1]*dt;P.p[2]+=P.v[2]*dt;I.jump=0;I.slide=0;msg((ch?'CHUTE OPEN · ':'FREE FALL · ')+Math.max(0,alt|0)+' m<small>'+jm+(ch?' TO CUT THE CHUTE':' TO OPEN THE CHUTE')+'</small>',.2);
   const s=hitS(P.p[0],P.p[1],P.p[2],.33,1.7);if(s||P.p[1]<=gy){P.p[1]=s?s[4]:gy;const im=-P.v[1],fr=b.free;b.ph=2;b.chute=0;b.tp=0;b.free=0;P.v=[0,0,0];P.ground=true;P.pitch=0;SND.land(.9);hap(60);shakeAdd(.3);P.dipV-=3;if(fr){if(im>11)damage(P,(im-11)*9,null)}else{brMusic(0,3.5);msg('FIND A WEAPON<small>'+b.left+' fighters left</small>',2.4)}}}
 // a bot walks: slides round boxes, will not climb a cliff face or step in lava
@@ -1054,7 +1055,7 @@ function brBots(dt){const pl=RY.plane,zn=RY.zone,nx=RY.st[Math.min(zn.n,RY.st.le
     else if(b.lootT>0){if((b.lootT-=dt)<=0){smpAt('latch',b.p,1.6);smpAt('chest',b.p,1.2);b.armed=1;b.wpn=[0,0,1,2][Math.random()*4|0];b.guns=[b.wpn];b.goal=null}}
     else if(b.goal){const d=brMove(b,b.goal[0],b.goal[1],b.gk===3?5.6:4.8,dt),g=b.goal;b.yaw=Math.atan2(-(g[0]-b.p[0]),-(g[1]-b.p[2]));if(d<1.3){if(b.gk===1&&!b.armed)b.lootT=1.1+Math.random();b.goal=null;b.gk=0}}}}
 // everyone, every frame: the clocks, the ring and its damage, the volcano, who is left
-function brTick(dt){const b=RY,pl=b.plane,zn=b.zone,vc=LV.vc;b.t+=dt;pl.t=b.t;dogStep(dt);
+function brTick(dt){spdUpd();const b=RY,pl=b.plane,zn=b.zone,vc=LV.vc;b.t+=dt;pl.t=b.t;dogStep(dt);
   for(const e of B){e.hitT=Math.max(0,e.hitT-dt);e.flashT=Math.max(0,e.flashT-dt);if(!e.alive){e.deadT+=dt;continue}const d=Math.hypot(e.p[0]-e.lx2,e.p[2]-e.lz2)||0;e.lx2=e.p[0];e.lz2=e.p[2];e.mvng=lerp(e.mvng,e.st===2&&d>dt*.8?1:0,1-Math.exp(-9*dt));if(d<1)e.walk+=d*.9}
   // the ring is worked out from the match clock alone, so a player who joins late lands on the same ring as everyone else
   {let tz=b.t-pl.T,pc=[0,0],pr=340,n=0,ph=0,tl=0,c=pc,r=pr;if(tz<0){tl=BRZ[0][1]}else{for(;n<BRZ.length;n++){const S=BRZ[n],to=b.st[n];if(tz<S[1]){tl=S[1]-tz;break}tz-=S[1];if(tz<S[2]){const k=tz/S[2];ph=1;tl=S[2]-tz;c=[lerp(pc[0],to[0],k),lerp(pc[1],to[1],k)];r=lerp(pr,to[2],k);break}tz-=S[2];pc=c=[to[0],to[1]];pr=r=to[2]}}
@@ -1088,10 +1089,26 @@ function brPlane(q,d){const R=rotY(Math.atan2(-d[0],-d[1])),G1=[.5,.54,.5],G2=[.
     for(const x of[5.6,10.8]){const e=s*x,y=2.06+x*.012;tube([e,y-.42,-2.5],.56,.62,1.9,8,G2);tube([e,y-.42,-4.62],.12,.44,.26,6,DK,T.GMET);
       if(!far)for(let k=0;k<2;k++)box(D,m3(R,rotZ(gT*34+x+k*PI/2)),at([e,y-.42,-4.72]),.075,1.95,.025,T.GMET,DK,0,0)}}
   box(D,m3(R,rotX(-.2)),at([0,-.75,10.4]),1.25,.07,2.3,T.GMET,DK,0,0)}
-// a round canopy in orange and white gores, with its lines
-function brCanopy(p,far){const cx=p[0],cy=p[1],cz=p[2],n=8,rg=[[6.3,.32],[5.78,1.78],[4.75,2.55]],OR=[1.3,.5,.12],WH=[1.25,1.18,1.05];OL=Z3;
-  const pt=(k,i)=>{const a=i/n*6.2832;return[cx+Math.cos(a)*rg[k][1],cy+rg[k][0],cz+Math.sin(a)*rg[k][1]]};
-  for(let i=0;i<n;i++){const tn=i%2?WH:OR;for(let k=0;k<2;k++)quad4(D,pt(k+1,i+1),pt(k+1,i),pt(k,i),pt(k,i+1),T.WHITE,tn,1,1,true);if(!far)limb(D,ID3,Z3,pt(2,i),[cx,cy+1.75,cz],.012,T.WHITE,[.22,.22,.22])}}
+/* ---------- craters: bombs dig the island's ground and scorch it ---------- */
+function crater(x,z,r,dep){if(!LV.br||!LV.tc||!LV.tN)return;const th=LV.th,N=BRG,C=BRC,O=BRO,lv=LV.lv,LC=LV.LC,i0=Math.max(1,Math.floor((x-r*1.3-O)/C)),i1=Math.min(N-2,Math.ceil((x+r*1.3-O)/C)),j0=Math.max(1,Math.floor((z-r*1.3-O)/C)),j1=Math.min(N-2,Math.ceil((z+r*1.3-O)/C));
+  if(!LV.sc)LV.sc=new Float32Array(N*N);const sc=LV.sc;
+  for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++){const k=j*N+i;if(lv[k]||th[k]<BRSEA-.3)continue;const d=Math.hypot(O+i*C-x,O+j*C-z)/r;if(d<1)th[k]-=(1-d*d)*dep;else if(d<1.35)th[k]+=Math.sin((d-1)/.35*PI)*dep*.22;sc[k]=Math.max(sc[k],clamp(1.25-d*.8,0,1))}
+  const LS=LAMPS;LAMPS=null;for(let j=j0-1;j<=j1+1;j++)for(let i=i0-1;i<=i1+1;i++){const a=th[j*N+i-1],b=th[j*N+i+1],c=th[(j-1)*N+i],d=th[(j+1)*N+i],nx=(a-b)/(2*C),nz=(c-d)/(2*C),l=Math.hypot(nx,1,nz);lightAt(O+i*C,th[j*N+i],O+j*C,nx/l,1/l,nz/l);const k=(j*N+i)*3,g=LV.lg[j*N+i],s=1-.62*sc[j*N+i];LC[k]=(LO[0]+g*1.25)*s;LC[k+1]=(LO[1]+g*.46)*s;LC[k+2]=(LO[2]+g*.1)*s}LAMPS=LS;
+  const TS=[T.SAND,T.GRASS,T.ROCK],TT=[[1.2,1.14,.96],[.9,1.12,.78],[1.02,1,.96]],M=crater.M||(crater.M=new Mesh(8)),vc=LV.vc;gl.bindBuffer(gl.ARRAY_BUFFER,tBuf);
+  for(let j=j0-1;j<=j1;j++)for(let i=i0-1;i<=i1;i++){const k=j*N+i,st=LV.tc[k];if(st<0||lv[k])continue;const h00=th[k],h10=th[k+1],h01=th[k+N],h11=th[k+N+1],mx=Math.max(h00,h10,h01,h11),mn=Math.min(h00,h10,h01,h11),x0=O+i*C,z0=O+j*C,x1=x0+C,z1=z0+C;
+    const sl=(mx-mn)/C,dv=Math.hypot(x0-vc[0],z0-vc[1]),vol=dv<VR+3,burnt=sc[k]>.2,ti=vol||burnt||sl>.8||(LV.rk[k]&&sl>.28)?2:(h00+h11)/2<.42?0:1,t=TS[ti],tx=t%AT,ty=t/AT|0,tn=vol?[.5,.44,.44]:burnt?[.62,.56,.5]:TT[ti],v=(x,y,z,u,w,q)=>V(M,x,y,z,u,w,tx,ty,LC[q*3]*tn[0],LC[q*3+1]*tn[1],LC[q*3+2]*tn[2]);
+    M.n=0;v(x0,h00,z0,0,0,k);v(x0,h01,z1,0,2,k+N);v(x1,h10,z0,2,0,k+1);v(x1,h10,z0,2,0,k+1);v(x0,h01,z1,0,2,k+N);v(x1,h11,z1,2,2,k+N+1);gl.bufferSubData(gl.ARRAY_BUFFER,st*40,M.a.subarray(0,60))}
+  for(let i=0;i<LV.scn.length;i++){const o=LV.scn[i];if((o.k==='palm'||o.k==='tree')&&!o.fell&&Math.hypot(o.x-x,o.z-z)<r*1.2)treeFall(i,Math.atan2(o.x-x,o.z-z),true)}
+  for(let i=0;i<14;i++)part([x+rnd(-r,r)*.5,TH(x,z)+.5,z+rnd(-r,r)*.5],[rnd(-6,6),rnd(5,13),rnd(-6,6)],rnd(.8,1.6),rnd(.1,.2),T.RUB,[.5,.42,.34],0,16);chunk([x,TH(x,z)+.6,z],T.RUB,[.55,.48,.4],8,8,.2)}
+/* ---------- free fall speed lines ---------- */
+function spdUpd(){const el=$('spd');if(!el)return;const k=RY&&state==='play'&&RY.ph===1&&!RY.chute?clamp((-P.v[1]-10)/24,0,1):0;if(k<=0){if(el.style.opacity!=='0')el.style.opacity='0';return}
+  el.style.opacity=(k*.9).toFixed(2);el.style.transform=`rotate(${(Math.random()*8).toFixed(1)}deg) scale(${(1.02+Math.random()*.08).toFixed(3)})`}
+/* ---------- a rectangular ram-air canopy: nine cells on an arched wing, lines down to the shoulders ---------- */
+function brCanopy(p,far,yaw,sw){yaw=yaw||0;sw=sw||0;const H=5.7,R0=m3(rotY(yaw),rotX(-sw)),piv=[p[0],p[1]+1.75,p[2]],at=c=>ap(R0,[c[0],c[1]-1.75,c[2]],piv),OR=[1.3,.48,.1],DK=[.3,.32,.3],UN=[.8,.32,.08],n=far?5:9,A=.62,RA=6.6;OL=Z3;
+  const rib=(q,z,up)=>{const a=-A+2*A*q/n,th=.42*(1-Math.abs(z+.9)/2.9)+.05;return at([Math.sin(a)*RA,H-RA*(1-Math.cos(a))+(up?th:0),z])};
+  for(let q=0;q<n;q++){const tn=q%2?DK:OR,ub=q%2?[.2,.21,.2]:UN;for(let s=0;s<2;s++){const za=s?-1.4:.15,zb=s?.15:1.4;quad4(D,rib(q,za,1),rib(q+1,za,1),rib(q+1,zb,1),rib(q,zb,1),T.WHITE,tn,1,1,true);quad4(D,rib(q,za,0),rib(q,zb,0),rib(q+1,zb,0),rib(q+1,za,0),T.WHITE,ub,1,1,true)}
+    quad4(D,rib(q,-1.4,0),rib(q+1,-1.4,0),rib(q+1,-1.4,1),rib(q,-1.4,1),T.WHITE,[.12,.12,.12],1,1,true)}
+  if(far)return;const sh=[p[0],p[1]+1.55,p[2]];for(const q of[0,2,4,5,7,9])for(const z of[-1.2,1.1])limb(D,ID3,Z3,rib(q,z,0),sh,.008,T.WHITE,[.2,.2,.2])}
 /* ---------- ROBOT DOG: a remote-controlled robot dog, found in some Battle Royale cases. Like the FPV drone you see through its camera:
    run it (fast), look and aim with the turret on its back, FIRE shoots. Press the dog key again to hand back to your own eyes; it waits where you left it.
    50 health (half yours), a 90-second battery that drains while you drive it (and slowly while it waits), and the other fighters shoot at it. */
@@ -1151,7 +1168,7 @@ function drawDog(b,yaw,ty,s,d){const R=rotY(yaw),on=!d||d.alive,ph=d?d.walk*2.2:
 function brDraw(){const b=RY,pl=b.plane,zn=b.zone,vc=LV.vc;OL=Z3;if(DOG)drawDog(DOG.p,DOG.yaw,DOG.ty,1,DOG);
   if(pl.t<pl.T+4&&b.ph!==0)brPlane(brPlaneAt(pl.t),pl.d);
   if(pl.t<BRT0+7)for(const c of b.cl)bill(A,c,c[3],T.SMOKE,[.22,.15,.13],c[4]);
-  for(const e of B)if(e.alive&&e.st===1&&e.chute)brCanopy(e.p,dist(e.p,cam)>120);if(b.ph===1&&b.chute)brCanopy(P.p,false);for(const e of NET.RP.values())if(e.alive&&e.tp&&!(e.vh>=0)&&e.p[1]-TH(e.p[0],e.p[2])>3&&e.p[1]-TH(e.p[0],e.p[2])<40)brCanopy(e.p,false);
+  for(const e of B)if(e.alive&&e.st===1&&e.chute)brCanopy(e.p,dist(e.p,cam)>120,e.yaw);if(b.ph===1&&b.chute)brCanopy(P.p,false,P.yaw,b.sw);for(const e of NET.RP.values())if(e.alive&&e.tp&&!(e.vh>=0)&&e.p[1]-TH(e.p[0],e.p[2])>3&&e.p[1]-TH(e.p[0],e.p[2])<40)brCanopy(e.p,false,e.yaw);
   for(const q of b.bombs){bill(A,q.p,1.5,T.FIRE,[2,1.1,.45],gT*6);bill(A,q.p,4.5,T.GLOW,[.5,.2,.05],0)}
   // what gives off light glows: the lava, the crater, the lanterns in the villages
   {const fl=.84+.16*Math.sin(gT*2.3);for(const c of LV.lvc){const dx=c[0]-cam[0],dz=c[2]-cam[2];if(dx*dx+dz*dz>24000)continue;const k=fl*(.75+.25*Math.sin(gT*1.7+c[0]*.3+c[2]*.2));bill(A,c,5.4,T.GLOW,[.36*k,.13*k,.03*k],0)}
@@ -1229,7 +1246,7 @@ let BOMBS=[];function jetBomb(fx){const v=VD;if(!v||v.k!==3||v.bd>0)return;v.bd=
   if(NET.on)netEv(['B',r2(p[0]),r2(p[1]),r2(p[2]),r2(vel[0]),r2(vel[1]),r2(vel[2]),idOf(P)])}
 function bombStep(dt){for(let i=BOMBS.length-1;i>=0;i--){const b=BOMBS[i];b.t+=dt;b.v[1]-=14*dt;const n=[b.p[0]+b.v[0]*dt,b.p[1]+b.v[1]*dt,b.p[2]+b.v[2]*dt];
     const g=Math.max(TH(n[0],n[2]),BRSEA),hit=n[1]<=g+.2||hitS(n[0],n[1],n[2],.2,.3)||b.t>12;b.p=n;if(Math.random()<.5)part(n.slice(),[0,.3,0],.6,.3,T.SMOKE,[.6,.6,.6],2,0,1.4);
-    if(hit){BOMBS.splice(i,1);const was=NET.fx;NET.fx=!!b.fx;try{explode([n[0],Math.max(n[1],g),n[2]],b.owner,2.2);explode([n[0]+rnd(-2,2),Math.max(n[1],g),n[2]+rnd(-2,2)],b.owner,1.4)}finally{NET.fx=was}}}}
+    if(hit){BOMBS.splice(i,1);const was=NET.fx;NET.fx=!!b.fx;try{explode([n[0],Math.max(n[1],g),n[2]],b.owner,2.2);explode([n[0]+rnd(-2,2),Math.max(n[1],g),n[2]+rnd(-2,2)],b.owner,1.4)}finally{NET.fx=was}if(n[1]<=g+1.5)crater(n[0],n[2],5.6,2.5)}}}
 function bombDraw(){for(const b of BOMBS){OL=Z3;const l=Math.hypot(b.v[0],b.v[1],b.v[2])||1;box(D,alignY([b.v[0]/l,b.v[1]/l,b.v[2]/l]),b.p,.16,.6,.16,T.GMET,[.5,.55,.45],0,0)}}
 // drawing them
 function tankDraw(v,bx,R,p,TY,OD,O2,DK,MT,far){const at=c=>ap(R,c,p),Rx=m3(R,rotZ(PI/2));
@@ -1439,7 +1456,7 @@ function strikeTap(e){e.preventDefault();e.stopPropagation();const cv=$('smc');l
 function strikeLaunch(x,z,own,fx){const K=SKC(),y=LV.br?Math.max(TH(x,z),BRSEA):0,s=[x-K.h*.3,y+K.h,z-K.h*.2],d=[x-s[0],y-s[1],z-s[2]],l=Math.hypot(d[0],d[1],d[2]);
   STRK.push({p:s,d:[d[0]/l,d[1]/l,d[2]/l],tgt:[x,y,z],own,fx,t:0,wz:0});if(!fx&&NET.on)netEv(['S',r2(x),r2(z),idOf(own)]);
   if(own===P){msg('AIRSTRIKE INBOUND<small>get clear of the target</small>',2.2);smp('static',.6,0)}else msg('INCOMING AIRSTRIKE',1.6);smp('blip',.7,0,.7)}
-function nuke(c,own,fx){const was=NET.fx;NET.fx=true;try{for(let i=0;i<5;i++)explode([c[0]+rnd(-7,7),c[1]+rnd(0,2),c[2]+rnd(-7,7)],own,2)}finally{NET.fx=was}
+function nuke(c,own,fx){if(RY&&c[1]-TH(c[0],c[2])<4)crater(c[0],c[2],16,6);const was=NET.fx;NET.fx=true;try{for(let i=0;i<5;i++)explode([c[0]+rnd(-7,7),c[1]+rnd(0,2),c[2]+rnd(-7,7)],own,2)}finally{NET.fx=was}
   const K=SKC();NUKES.push({p:c.slice(),t:0,k:K.k});light([c[0],c[1]+8,c[2]],[3,2,1.1],90,3);decal([c[0],c[1]+.05,c[2]],1,1,16,T.SCORCH,[.6,.6,.6],null);
   const dp=dist(c,cam);flashA=Math.max(flashA,clamp(1.3-dp/220,.25,1));shakeAdd(clamp(1.6-dp/160,.3,1.4));hap([200,60,120,60,80]);sndAt('boom',c,7);smp('g_boom1',clamp(1.6-dp/300,.4,1.5),0,.45,dp/340);smp('g_boom2',clamp(1.2-dp/300,.3,1.2),0,.6,dp/340+.25);
   for(let i=0;i<30;i++)part([c[0]+rnd(-4,4),c[1]+rnd(0,3),c[2]+rnd(-4,4)],[rnd(-26,26),rnd(4,24),rnd(-26,26)],rnd(.6,1.3),rnd(.5,1.1),T.GLOW,[1.8,1.1,.4],1,16);
@@ -1518,7 +1535,7 @@ function updPlayer(dt){
   if(DR&&P.alive){droneStep(dt);return}
   if(DG&&P.alive){dogCtl(dt);return}
   const sens=.0026*(P.adsT>.5?(P.w%4===3?.1:.62):1);P.yaw-=mdx*sens;P.pitch-=mdy*sens;mdx=mdy=0;
-  const sc=scoped();if(sc){const g=(WPN[P.w].zf||.3)/(U*100)*.5;P.yaw-=I.sdx*g;P.pitch=clamp(P.pitch-I.sdy*g,-1.45,1.45)}I.sdx=I.sdy=0;   // drag: the world follows the thumb, no easing
+  const sc=scoped();if(sc){const g=(WPN[P.w].zf||.3)/(U*100)*.5;P.yaw-=I.sdx*g;P.pitch=clamp(P.pitch-I.sdy*g,-1.45,1.45);const z=(WPN[P.w].zf||.3)*1.5,ax=I.mx+GPD.mx,ay=I.my+GPD.my;P.yaw-=ax*Math.abs(ax)*z*dt;P.pitch=clamp(P.pitch-ay*Math.abs(ay)*z*dt,-1.45,1.45)}I.sdx=I.sdy=0;   // drag: the world follows the thumb, no easing
   const lx=I.lx+GPD.lx+((K.ArrowRight?1:0)-(K.ArrowLeft?1:0))*.8,ly=I.ly+GPD.ly+((K.ArrowDown?1:0)-(K.ArrowUp?1:0))*.6,ar=P.adsT>.5?(P.w%4===3?.11:.5):1;
   P.yaw-=lx*Math.abs(lx)*3.41*ar*dt;P.pitch=clamp(P.pitch-ly*Math.abs(ly)*2.2*ar*dt,-1.45,1.45);P.sway=lerp(P.sway,clamp(-lx*2,-1,1),1-Math.exp(-8*dt));
   if(!P.alive){P.zip=null;if(RY){brDead(dt);return}if(Z){msg('DOWN<small>'+(zMates()?'you are back when this wave is cleared':'the house is lost')+'</small>',.2);return}P.respT-=dt;msg(`DOWN${killer?'<small>taken out by '+killer+'</small>':''}<small>back in ${Math.max(0,P.respT).toFixed(1)}</small>`,.2);if(P.respT<=0)spawnP();return}
@@ -2285,6 +2302,7 @@ function renderScene(t){
     const mk=P.mant?clamp(P.mant.t/P.mant.d,0,1):0;yaw=P.yaw+nx(4)*sk*.05;pitch=P.pitch+nx(5)*sk*.05+(P.alive?0:-.5)-Math.sin(mk*PI)*.3;roll=P.lean+nx(6)*sk*.07+(P.alive?0:.5)+Math.sin(mk*PI*2)*.05;fov=lerp(1.6,WPN[P.w].zf||(P.w%4===3?.3:1.22),P.adsT)+P.kick*.012*(P.w%4===3?1-P.adsT:1);
     if(DR){cam=[DR.p[0]+nx(1)*sk*.04,DR.p[1]+nx(3)*sk*.04,DR.p[2]];yaw=DR.yaw;pitch=DR.pitch;roll=DR.roll;fov=1.5}
     if(DG){const f=basis(DG.ty,0,0).f,bb=Math.sin(DG.walk*2.2)*.025*Math.min(1,DG.mv/6);cam=[DG.p[0]+f[0]*.1+nx(1)*sk*.04,DG.p[1]+1.02+bb,DG.p[2]+f[2]*.1];yaw=DG.ty;pitch=DG.tp;roll=nx(6)*sk*.05;fov=1.45}
+    if(RY&&RY.ph===1&&RY.chute&&P.alive&&!DR){pitch+=(RY.sw||0)*.5;roll+=RY.sr||0}
     if(RY&&RY.tp&&!DR&&!DG&&P.alive){const f=basis(yaw,pitch,0).f,k=RY.tp;cam=[cam[0]-f[0]*k,cam[1]-f[1]*k+k*(VD?(VD.k===2?.2:0):.2),cam[2]-f[2]*k]}
     if(RY&&!P.alive&&RY.spec){const e=RY.spec,v=e.vh>=0?VEH[e.vh]:null,q=v?v.p:e.p,f=basis(e.yaw,-.25,0).f,k=v?9:4;yaw=e.yaw;pitch=-.25;roll=0;fov=1.3;cam=[q[0]-f[0]*k,q[1]+(v?3.4:2.1),q[2]-f[2]*k]}
     // robot dog and drone: the camera sits behind and above them so you see what you are driving (the FPV colours stay)
