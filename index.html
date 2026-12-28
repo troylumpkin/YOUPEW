@@ -1802,7 +1802,7 @@ function swStatic(m){const h=LV.sh,zn=LV.zn,N=SWN,Q=N-1,lev=new Uint8Array(Q*Q),
     const tone=(x,z0)=>stone?.86+.2*swHs(Math.floor(X/8),Math.floor(Z/8)):.72+.55*swNs(x*.16+3,z0*.16);
     const P3=q=>[q[0]*SWC-SWE,g(q[0],q[1]),q[1]*SWC-SWE];let cp=null;if(L.length>4)cp=[X,(g(i,j)+g(i+s,j)+g(i,j+s)+g(i+s,j+s))/4,Z];const T3=(a,b,c,qa,qb,qc)=>{const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;const pj=ny>.55?0:Math.abs(nx)>Math.abs(nz)?1:2;
       for(const[p,q]of[[a,qa],[b,qb],[c,qc]]){let vn=[nx,ny,nz];if(q&&zc!==10){const gx=(g(q[0]+1,q[1])-g(q[0]-1,q[1])),gz=(g(q[0],q[1]+1)-g(q[0],q[1]-1)),ll=Math.hypot(gx,1,gz),w=[-gx/ll,1/ll,-gz/ll];if(w[0]*nx+w[1]*ny+w[2]*nz>.9)vn=w}
-        lightAt(p[0],p[1],p[2],vn[0],vn[1],vn[2]);const t=tone(p[0],p[2])*pit;V(m,p[0],p[1],p[2],(pj===1?p[2]:p[0])/us,(pj?p[1]:p[2])/us,tx,ty,z[0]*t*LO[0],z[1]*t*LO[1],z[2]*t*LO[2])}};
+        lightAt(p[0],p[1],p[2],vn[0],vn[1],vn[2]);const lm=Math.max(z[0]*LO[0],z[1]*LO[1],z[2]*LO[2]),t=tone(p[0],p[2])*pit*(lm>.7?(.7+.35*(1-Math.exp(-(lm-.7)/.6)))/lm:1);V(m,p[0],p[1],p[2],(pj===1?p[2]:p[0])/us,(pj?p[1]:p[2])/us,tx,ty,z[0]*t*LO[0],z[1]*t*LO[1],z[2]*t*LO[2])}};
     if(cp)for(let k=0;k<L.length;k++){const a=L[k],b=L[(k+1)%L.length];T3(cp,P3(a),P3(b),null,a,b)}else{T3(P3(L[0]),P3(L[1]),P3(L[2]),L[0],L[1],L[2]);T3(P3(L[0]),P3(L[2]),P3(L[3]),L[0],L[2],L[3])}}
   // things that give their own light are drawn at full brightness
   const lit=(k,f)=>{const a=NEOL;NEOL=null;const s=[AMB[0],AMB[1],AMB[2],SUNC[0],SUNC[1],SUNC[2]];AMB[0]=AMB[1]=AMB[2]=SUNC[0]=SUNC[1]=SUNC[2]=0;OL=[k,k,k];f();OL=Z3;for(let i=0;i<3;i++){AMB[i]=s[i];SUNC[i]=s[3+i]}NEOL=a};
