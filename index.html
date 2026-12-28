@@ -6,6 +6,7 @@
 <title>Container Clash: a YouPew example game</title>
 <meta name="claude:search" content="Container Clash is a playable example of a game made with YouPew, a generator for PS1-style mini first-person shooters. You fight five bots at dusk in a randomly generated shipping yard with a rifle, shotgun, pistol and frag grenades, with crates that break, barrels that explode and lamps you can shoot out. It runs in a portrait phone-shaped view with touch controls or keyboard and mouse, and looks like a low-resolution 1990s console shooter. Also called a retro FPS, boomer shooter or deathmatch demo.">
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Wet+Paint&display=swap" rel="stylesheet">
 <style>
 :root{--u:4px;--ink:#efe8d2;--dim:#a39f88;--acc:#ff6a1f;--ok:#9fd356;--bad:#ff3b30;--line:#5a6140}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -116,7 +117,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 #swh{display:none}.skate #swh{display:block}#swc{position:absolute;left:50%;top:calc(var(--u)*10);transform:translateX(-50%);display:flex;gap:calc(var(--u)*.9)}
 #swc b{width:calc(var(--u)*6);height:calc(var(--u)*5.4);line-height:calc(var(--u)*5);text-align:center;font-size:calc(var(--u)*3);color:#fff;border:calc(var(--u)*.45) solid #fff;box-sizing:border-box;text-shadow:0 0 calc(var(--u)*.6) #000}#swc b.con{animation:kpulse .4s infinite}
 #swp{position:absolute;left:50%;top:calc(var(--u)*16.6);width:calc(var(--u)*34);height:calc(var(--u)*2.8);margin-left:calc(var(--u)*-17);background:#0009;border:calc(var(--u)*.3) solid #fff9;box-sizing:border-box}#swp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#35d7ff,#c8ff3d)}#swp.low i{background:#ff4a62}#swp span{position:absolute;inset:0;text-align:center;font-size:calc(var(--u)*1.8);line-height:calc(var(--u)*2.2);color:#fff;letter-spacing:.2em;text-shadow:0 0 calc(var(--u)*.4) #000,0 0 calc(var(--u)*.4) #000}
-#swk{position:absolute;left:0;right:0;top:calc(var(--u)*66);text-align:center;font-size:calc(var(--u)*2.7);color:#fff;text-shadow:0 0 calc(var(--u)*.7) #000,0 0 calc(var(--u)*.7) #000;padding:0 28%}#swk b{display:block;font-size:calc(var(--u)*5);color:#ffd83a;line-height:1}#swk b.ok{color:#c8ff3d}#swk b.no{color:#ff4a62}
+#swk{position:absolute;left:0;right:0;top:calc(var(--u)*66);text-align:center;font-size:calc(var(--u)*2.7);color:#fff;text-shadow:0 0 calc(var(--u)*.7) #000,0 0 calc(var(--u)*.7) #000;padding:0 28%}#swk b{display:block;font:400 calc(var(--u)*8)/1 'Rubik Wet Paint',Impact,sans-serif;color:#ffd83a;margin-bottom:calc(var(--u)*.6)}#swk b.ok{color:#c8ff3d}#swk b.no{color:#ff4a62}
+/* trick names: fat dripping letters, each knocked a little out of line, over a cloud of spray */
+#swn{position:absolute;inset:0;pointer-events:none;z-index:1}.tp{position:absolute;left:59%;top:calc(var(--u)*24);width:0;height:0;display:flex;justify-content:center;align-items:center;white-space:pre;font:400 1em/1 'Rubik Wet Paint',Impact,sans-serif;text-shadow:none;will-change:transform,opacity}
+.tp::before{content:'';position:absolute;width:var(--w);height:1.9em;left:calc(var(--w)/-2);top:-.95em;background:radial-gradient(closest-side,var(--c),transparent);opacity:.42}
+.tp b{position:relative;display:block;font-weight:400;flex:none}.tp u{position:absolute;left:0;top:0;text-decoration:none;color:#12062b;-webkit-text-stroke:.2em #12062b}.tp i{position:relative;font-style:normal;color:transparent;background:linear-gradient(#fff 12%,var(--a) 42%,var(--c) 78%);-webkit-background-clip:text;background-clip:text;padding-bottom:.22em}
+.trace #swn{display:none}
 #sws{position:absolute;left:0;right:0;top:calc(var(--u)*34);text-align:center;font-size:calc(var(--u)*3);font-weight:700;color:#fff;text-shadow:0 0 calc(var(--u)*.7) #000,0 0 calc(var(--u)*.7) #000}
 .swm{position:absolute;transform:translate(-50%,-100%);font-size:calc(var(--u)*2.1);font-weight:700;color:#fff;background:#0009;border-bottom:calc(var(--u)*.5) solid #fff;padding:0 calc(var(--u)*.8);white-space:nowrap}.swm.con{background:#a008}
 #tagc{height:calc(var(--u)*10);width:calc(var(--u)*20);background:#8f8f8a}#tagn{font-style:normal}#tagr{align-items:center!important}#tagb{margin-left:auto;background:none;color:inherit;font:inherit;border:calc(var(--u)*.5) solid var(--ink);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.5)}
@@ -1958,10 +1964,28 @@ function swCam(yaw,pitch){const e=eyeOf(P),b=basis(yaw,pitch,0),w=SW.camW||0,sp=
 function swAim(){if(!swTP())return null;const q=swCam(P.yaw,P.pitch),f=q.b.f;let k=q.k,p;do{p=[q.c[0]+f[0]*k,q.c[1]+f[1]*k,q.c[2]+f[2]*k];k*=.7}while(k>.2&&p[1]<swH(p[0],p[2])+.05);return p}
 
 /* you */
-function swAdd(nm,pt){const c=SW.cb;c.p+=pt;c.t=0;if(nm)c.n.push(nm);if(c.n.length>9)c.n.shift();c.up=1}
+/* trick names on screen: each one slams in, holds, and is pushed up by the next */
+const TP=[],TPC=[['#7ff6ff','#1f7bff'],['#ff9be8','#ff1f8f'],['#fff27a','#ff7a1a'],['#d8ff6b','#16c46a'],['#e2b0ff','#8a35ff']],RMO=matchMedia('(prefers-reduced-motion:reduce)');
+function swPop(nm,ci,big){const h=$('swn');if(!h)return;const e=document.createElement('div'),n=nm.length,sz=Math.min(big?18:16,128/n),c=TPC[ci];e.className='tp';e.style.cssText=`--a:${c[0]};--c:${c[1]};--w:${(n*.72+1.4).toFixed(1)}em;font-size:calc(var(--u)*${sz.toFixed(2)})`;
+  e.innerHTML=[...nm].map(ch=>`<b style="transform:translateY(${rnd(-.07,.07).toFixed(2)}em) rotate(${rnd(-7,7).toFixed(1)}deg)"><u>${ch}</u><i>${ch}</i></b>`).join('');h.appendChild(e);for(const q of TP){q.up++;q.life=Math.min(q.life,q.t+.55)}TP.push({e,t:0,life:big?1.5:1.15,up:0,y:0,r:rnd(-6,-2)});while(TP.length>3)TP.shift().e.remove();swPops(0)}
+function swPops(dt){for(let i=TP.length-1;i>=0;i--){const q=TP[i];q.t+=dt;if(q.t>=q.life){q.e.remove();TP.splice(i,1);continue}q.y=lerp(q.y,q.up,1-Math.exp(-14*dt));const a=clamp(q.t/.11,0,1),o=clamp((q.t-.11)/.2,0,1),k=RMO.matches?1:q.t<.11?lerp(2.3,.88,a*a):1+Math.sin(o*PI*2)*.07*(1-o)-.12*(1-o),out=clamp((q.life-q.t)/.22,0,1);
+  q.e.style.transform=`translateY(calc(var(--u)*${(-13*q.y-(1-out)*4).toFixed(2)})) rotate(${q.r.toFixed(1)}deg) skewX(-6deg) scale(${(k*(1-.38*Math.min(1,q.y))).toFixed(3)})`;q.e.style.opacity=(Math.min(1,.25+a)*out*(q.y>.3?.75:1)).toFixed(2)}}
+const swPopC=nm=>/OLLIE/.test(nm)?0:/^(INDY|MELON|METHOD|NOSEGRAB|TAILGRAB)$/.test(nm)?4:/GRIND|COPING|MANUAL/.test(nm)?2:/^\d+$|CLEAN|BIG AIR|LOOP/.test(nm)?3:1;
+/* sparks and explosions round the board: k 0 a pop, 1 a flip, 2 a landing; q is how big the trick was. They fly along with the rider, so the
+   camera behind never drives through them */
+const TFX=[[.5,1.5,2.1],[2.1,.45,1.5],[2.2,1.25,.35],[.9,2,.4],[1.3,.5,2.2]];
+function swTrickFx(p,v,k,q,ci,far){const c=TFX[ci],vx=v[0]*.95,vz=v[2]*.95,y=p[1]+(k===1?.3:.08),n=((k===1?24:28)+q*26)*(far?.4:1)|0,sp=Math.hypot(v[0],v[2]),fx=sp>1?v[0]/sp:-Math.sin(P.yaw),fz=sp>1?v[2]/sp:-Math.cos(P.yaw),
+    dir=a=>{const u=Math.sin(a),f=Math.cos(a),g=f<0?f*.2:f;return[-fz*u+fx*g,fx*u+fz*g]};
+  for(let i=0;i<n;i++){const d=dir(i/n*6.283+rnd(-.2,.2)),w=rnd(2,4.4)*(1+q*.6);part([p[0]+d[0]*.3,y,p[2]+d[1]*.3],[vx+d[0]*w,k===1?rnd(-1.2,3.6):rnd(.9,4.2)*(1+q*.5),vz+d[1]*w],rnd(.35,.75)+q*.25,rnd(.03,.08),T.GLOW,i%3===0?[1.9,1.7,1.3]:c,1,9)}
+  part([p[0]+fx*.2,y+.1,p[2]+fz*.2],[vx,0,vz],.14+q*.08,.3+q*.2,T.GLOW,c.map(z=>z*.4),1,0,1.4);light([p[0]+fx,y+.8,p[2]+fz],c.map(z=>z*(.1+q*.14)),5+q*5,.2+q*.15);
+  if(far)return;for(let i=0;i<2+q*4;i++){const d=dir(rnd(0,6.283)),r=(.5+q*.6)*rnd(.6,1.3);swBolt([p[0]+vx*.09+d[0]*.15,y,p[2]+vz*.09+d[1]*.15],[p[0]+vx*.09+d[0]*r,y+rnd(.1,.7)*(.6+q),p[2]+vz*.09+d[1]*r],c.map(z=>z*.55),rnd(.06,.13),.007,.12)}
+  if(k===2&&q>.2){const f=10+q*12|0;for(let i=0;i<f;i++){const d=dir(rnd(0,6.283)),r=rnd(.35,1)*(1+q*.4),w=rnd(1,3);part([p[0]+d[0]*r,y+rnd(.05,.4),p[2]+d[1]*r],[vx+d[0]*w,rnd(1,3.4+q),vz+d[1]*w],rnd(.25,.5)+q*.15,rnd(.14,.34)*(1+q*.6),i%3?T.FIRE:T.GLOW,(i%3===1?[1.05,.6,.26]:i%3?[.95,.42,.2]:c.map(z=>z*.4)).map(z=>z*(.85-q*.42)),1,-1,1.5)}
+    for(let i=0;i<6+q*4;i++){const d=dir(i*.9);part([p[0]+d[0],y+.1,p[2]+d[1]],[vx*.7+d[0]*3,rnd(.2,.8),vz*.7+d[1]*3],rnd(.6,1.1),rnd(.3,.5),T.SMOKE,c.map(z=>z*.12),1,-.1,1.7)}
+    smp('g_boom'+(1+rnd(0,2)|0),.22+q*.35,0,1.5-q*.4);shakeAdd(.1+q*.2);if(q>.7)for(let i=0;i<6;i++){const d=dir(i),o=[p[0]+vx*.1+fx,p[1]+.3,p[2]+vz*.1+fz];swBolt(o,[o[0]+d[0]*2.4,o[1]+rnd(.4,2.2),o[2]+d[1]*2.4],[.4,1.1,1.7],rnd(.12,.25),.009,.3)}}}
+function swAdd(nm,pt){const c=SW.cb;c.p+=pt;c.t=0;if(nm){c.n.push(nm);swPop(nm,swPopC(nm),pt>=380)}if(c.n.length>9)c.n.shift();c.up=1}
 function swBank(lost){const c=SW.cb;if(!c.n.length)return;const pt=Math.round(c.p*(1+.5*(c.n.length-1))),nm=c.n;SW.cb={n:[],p:0,t:0};SW.show={h:lost?'BAIL':`${nm.join(' + ')}`,p:lost?0:pt,t:lost?1:2};if(lost)return;
   SW.best=Math.max(SW.best,pt);P.trk=(P.trk||0)+pt;SW.paint=Math.min(100,SW.paint+pt/14);if(P.hp<100)P.hp=Math.min(100,P.hp+pt/60);const g=Math.min(40,Math.round(pt/100));if(g>0){if(NET.on&&!NET.host)netEv(['q',g]);else{SW.sc[0]+=g;SW.trk[0]+=g}}if(pt>=500){smp('coin',.7,0,1.1);hap([15,20,15])}}
-function swBail(){const s=P.sk;s.qf=null;s.mn=0;s.bail=.95;s.fl=null;s.v[0]*=.35;s.v[2]*=.35;s.gt=0;swBank(1);damage(P,8,null);smp('land2',.9,0,.9);smp('wood1',.6,0,1.3);SW.spr=-1;shakeAdd(.5);hap([40,30,60])}
+function swBail(){const s=P.sk;s.qf=null;s.mn=0;s.bail=.95;s.fl=null;s.v[0]*=.35;s.v[2]*=.35;s.gt=0;swBank(1);damage(P,8,null);smp('land2',.9,0,.9);smp('wood1',.6,0,1.3);SW.spr=-1;shakeAdd(.5);hap([40,30,60]);swPop('BAIL!',2,1)}
 function swPlayer(dt){const s=P.sk,sm=scoped()?0:1;P.lean=lerp(P.lean,0,1-Math.exp(-8*dt));P.slideT=0;P.st=0;P.mant=null;P.dip=P.dipV=0;I.slide=0;
   let mx=I.mx*sm+GPD.mx+((K.KeyD?1:0)-(K.KeyA?1:0)),mz=-I.my*sm-GPD.my+((K.KeyW?1:0)-(K.KeyS?1:0));const il=Math.hypot(mx,mz);if(il>1){mx/=il;mz/=il}
   const ads=I.aim||I.aimT,run=!!(K.ShiftLeft||K.ShiftRight||(touch&&I.sprint)||GPD.sprint)&&mz>.3;P.adsT=clamp(P.adsT+(ads&&P.reloadT<=0?1:-1)*dt*7,0,1);
@@ -1974,18 +1998,18 @@ function swPlayer(dt){const s=P.sk,sm=scoped()?0:1;P.lean=lerp(P.lean,0,1-Math.e
   SW.paint=Math.min(100,SW.paint+2.2*dt);
   // tricks: jump on the ground is an ollie; in the air it flips the board (the stick picks the trick), GRAB holds it, the stick sideways spins you
   // the BOARD pad works like the trick stick in a skate game: pull down to crouch, flick up to pop, and the direction of the flick picks the flip
-  const doFl=k=>{swFlip(s,k);swAdd((s.sw?'SWITCH ':'')+SWFL[k][0],SWFL[k][1]+(s.sw?60:0));smp('whiz',.3,0,1.5);smp('woodhit1',.45,0,1.5);hap(12)};swPadKeys();
+  const doFl=k=>{swFlip(s,k);swAdd((s.sw?'SWITCH ':'')+SWFL[k][0],SWFL[k][1]+(s.sw?60:0));smp('whiz',.3,0,1.5);smp('woodhit1',.45,0,1.5);hap(12);swTrickFx(P.p,s.v,1,clamp(SWFL[k][1]/420,.4,1),1)};swPadKeys();
   s.cl=BP.load&&!SW.tr?1:0;if(s.cl)BP.lt+=dt;let jump=0;const fk=BP.out;BP.out=null;if(I.jump||fk){I.jump=0;if(s.bail>0){}else if(s.g||s.gr){jump=.93+.3*clamp((fk?fk.t:.1)/.4,0,1);if(fk&&fk.k>=0)s.qf={k:fk.k,t:.05}}else if(!s.fl)doFl(fk&&fk.k>=0?fk.k:mz>.5?3:mz<-.5?2:mx<-.5?1:mx>.5?4:0)}
   if(s.qf&&!s.g&&!s.gr&&(s.qf.t-=dt)<=0){const k=s.qf.k;s.qf=null;doFl(k)}
   // land with GRAB held to roll on into a manual, which keeps the combo alive
   if(s.g&&hold&&SW.cb.n.length&&s.ld<.35&&!s.mn&&Math.hypot(s.v[0],s.v[2])>3){s.mn=.001;swAdd('MANUAL',80)}if(s.mn){if(s.g&&hold&&s.mn<3){s.mn+=dt;s.brk=0;SW.cb.t=0;SW.cb.p+=130*dt}else s.mn=0}
   if(!s.g&&!s.gr){s.gt=hold&&!s.fl;if(s.gt){if(!s.gn){s.gn=1;const k=mz>.5?3:mz<-.5?4:mx<-.5?1:mx>.5?2:0;swAdd(SWGB[k],100);smp('cloth2',.5,0)}SW.cb.p+=170*dt}if(Math.abs(mx)>.55&&s.air>.12){const a=-Math.sign(mx)*6.4*dt;s.spin+=a;s.spT+=Math.abs(a)}}else s.gt=s.gn=0;
   const wasA=s.air,vyo=s.v[1],ev=swMove(P,s,dt,wx,wz,run,jump,.95);
-  if(ev&1){if(s.tk||jump){smp('woodhit'+rv(2),.95,0,1.25);smp('thunk',.5,0,1.5);hap(14);if(!SW.cb.n.length)swAdd(jump>1.15?'HIGH OLLIE':'OLLIE',jump>1.15?80:50)}}
-  if(ev&32){swAdd('FULL LOOP',600);smp('coin',.6,0,1.2);hap([20,20,40]);swZap([P.p[0],P.p[1]+.3,P.p[2]],0,5)}
-  if(ev&4){SND.ric(.5,0);smp('thunk',.8,0,.9);hap([15,10,15]);shakeAdd(.12);const k=mz>.5?1:mz<-.5?2:Math.abs(mx)>.5?(mx>0?3:4):0;SW.gk=k;swAdd(SWGN[k]+(s.gr.r.k==='c'?' COPING':' GRIND'),120);if(s.fl)s.fl=null}
+  if(ev&1){if(s.tk||jump){smp('woodhit'+rv(2),.95,0,1.25);smp('thunk',.5,0,1.5);hap(14);swTrickFx(P.p,s.v,0,clamp((jump-.93)/.3,0,1)*.6,0);if(!SW.cb.n.length)swAdd(jump>1.15?'HIGH OLLIE':'OLLIE',jump>1.15?80:50)}}
+  if(ev&32){swAdd('FULL LOOP',600);smp('coin',.6,0,1.2);hap([20,20,40]);swTrickFx(P.p,s.v,2,1,3);swZap([P.p[0],P.p[1]+.3,P.p[2]],0,5)}
+  if(ev&4){SND.ric(.5,0);smp('thunk',.8,0,.9);hap([15,10,15]);shakeAdd(.12);const k=mz>.5?1:mz<-.5?2:Math.abs(mx)>.5?(mx>0?3:4):0;SW.gk=k;swTrickFx(P.p,s.v,0,.5,2);swAdd(SWGN[k]+(s.gr.r.k==='c'?' COPING':' GRIND'),120);if(s.fl)s.fl=null}
   if(s.gr){SW.cb.p+=230*dt;SW.cb.t=0;if(Math.random()<.7)part([P.p[0],P.p[1]+.04,P.p[2]],[-s.v[0]*.15+rnd(-1.5,1.5),rnd(.5,2.6),-s.v[2]*.15+rnd(-1.5,1.5)],rnd(.25,.55),.05,T.GLOW,s.gr.r.c?s.gr.r.c.map(v=>v*.7+.6):[1.8,1.3,.5],1,10);if(Math.random()<dt*6)hap(8)}
-  if(ev&2){const hf=Math.round((s.spT+.5)/PI);if(s.fl&&s.fl.t<s.fl.d*.72)swBail();else{if(hf>0&&SW.cb.n.length)swAdd(hf*180+'',hf*160);if(hf%2)s.sw=s.sw?0:1;if(SW.cb.n.length&&wasA>.5&&s.imp<4&&!s.fl)swAdd('CLEAN',60);if(wasA>1.15)swAdd('BIG AIR',Math.round(wasA*140));smp('woodhit'+rv(2),clamp(.35+s.imp*.07,.3,1),0,.85);if(s.imp>6){smp('land1',.6,0,1.1);shakeAdd(Math.min(.3,s.imp*.018));hap(clamp(s.imp*4,12,60)|0)}}}
+  if(ev&2){const hf=Math.round((s.spT+.5)/PI);if(s.fl&&s.fl.t<s.fl.d*.72)swBail();else{if(hf>0&&SW.cb.n.length)swAdd(hf*180+'',hf*160);if(hf%2)s.sw=s.sw?0:1;if(SW.cb.n.length&&wasA>.5&&s.imp<4&&!s.fl)swAdd('CLEAN',60);if(wasA>1.15)swAdd('BIG AIR',Math.round(wasA*140));if(SW.cb.n.length)swTrickFx(P.p,s.v,2,clamp((SW.cb.p*(1+.5*(SW.cb.n.length-1))-150)/1400,0,1),SW.cb.p>700?2:3);smp('woodhit'+rv(2),clamp(.35+s.imp*.07,.3,1),0,.85);if(s.imp>6){smp('land1',.6,0,1.1);shakeAdd(Math.min(.3,s.imp*.018));hap(clamp(s.imp*4,12,60)|0)}}}
   if(ev&16){smp('hit'+rv(3),.7,0,.8);shakeAdd(.2);hap(30)}
   if(s.g&&SW.cb.n.length&&(SW.cb.t+=dt)>.55)swBank(0);
   P.v[0]=s.v[0];P.v[1]=0;P.v[2]=s.v[2];P.ground=!!(s.g||s.gr);P.h=1.75;P.mv=clamp(Math.hypot(s.v[0],s.v[2])/16,0,1)*.6;P.eye=lerp(P.eye,1.7-.42*(SW.me.cr||0),1-Math.exp(-14*dt));P.bob=0;
@@ -2073,7 +2097,8 @@ function swDraw(){swDrawFx();if(P.alive?swTP():true)drawBot(D,SW.me);else if(P.s
 
 /* ---------- its HUD: wall chips, paint, combo, markers over the walls ---------- */
 let swT=0;
-function swHud(dt){let h=$('swh');if(!h){h=document.createElement('div');h.id='swh';h.innerHTML='<div id="swc"></div><div id="swp"><i></i><span>PAINT</span></div><div id="swk"></div><div id="sws"></div>';$('hud').appendChild(h)}
+function swHud(dt){let h=$('swh');if(!h){h=document.createElement('div');h.id='swh';h.innerHTML='<div id="swc"></div><div id="swp"><i></i><span>PAINT</span></div><div id="swk"></div><div id="sws"></div><div id="swn"></div>';$('hud').appendChild(h)}
+  swPops(dt);
   if((swT-=dt)<=0){swT=.08;const c=LV.spots.map((s,i)=>{const o=s.own<0?'#cfcfcf':SWHEX[s.own],b=s.by>=0&&s.t>0?SWHEX[s.by]:o,p=Math.round(s.t*100);return`<b style="border-color:${o};background:linear-gradient(90deg,${b} ${p}%,${o}55 ${p}%)" class="${s.con?'con':''}">${s.v>1?'★':String.fromCharCode(64+i)}</b>`}).join('');if(h.c!==c){h.c=c;$('swc').innerHTML=c}
     const w=Math.round(SW.paint);if(h.w!==w){h.w=w;$('swp').firstChild.style.width=w+'%';$('swp').classList.toggle('low',w<15)}
     const cb=SW.cb,k=cb.n.length?`<b>${Math.round(cb.p*(1+.5*(cb.n.length-1)))}</b>${cb.n.join(' + ')}`:SW.show?`<b class="${SW.show.p?'ok':'no'}">${SW.show.p?'+'+SW.show.p:'BAIL'}</b>${SW.show.p?SW.show.h:'finish the flip before you land'}`:'';if(h.k!==k){h.k=k;$('swk').innerHTML=k}
@@ -2185,7 +2210,7 @@ function swAmb(){if(!LV.fogs){const r=rng(LV.seed+3);LV.fogs=[];for(let k=0;k<54
   const n=LV.arcs.length;if(n>1)for(let q=0;q<2;q++){const t=gT/(1.7+q*.6),i=Math.floor(swHs(Math.floor(t),q+5)*n),f=t-Math.floor(t);if(f<.2)swJag(LV.arcs[i],LV.arcs[(i+1)%n],q?[1.6,.5,2]:[.5,1.3,2],.16*(1-f*3),4.5,i)}}
 function swDrawFx(){for(const b of SW.bolts){const k=b.life/b.max;swJag(b.a,b.b,b.c,b.w*(.4+.6*k),b.amp,b.s|0)}
   // light under every board and a ribbon of it behind the fast ones
-  for(const e of[SW.me,...ents]){if(e===P||!e.alive||!e.sk)continue;const s=e.sk,d=dist(e.p,cam),T0=s.trl;if(d>95){T0.length=0;continue}const c=SWCOL[e.crew|0],l=T0[T0.length-1],q=[e.p[0]+s.nS[0]*.08,e.p[1]+s.nS[1]*.08,e.p[2]+s.nS[2]*.08],sp=Math.hypot(...s.v);
+  for(const e of[SW.me,...ents]){if(e===P||!e.alive||!e.sk)continue;const s=e.sk,d=dist(e.p,cam),T0=s.trl;if(d>95){T0.length=0;continue}const c=SWCOL[e.crew|0],l=T0[T0.length-1],fk=s.fl?1:s.g||s.gr?0:2;if(fk!==s.fxk){if(d<34&&e.alive){if(fk===1)swTrickFx(e.p,s.v,1,.3,e.crew?1:0,1);else if(fk===2&&s.fxk===0&&s.v[1]>2.5)swTrickFx(e.p,s.v,0,0,e.crew?1:0,1)}s.fxk=fk}const q=[e.p[0]+s.nS[0]*.08,e.p[1]+s.nS[1]*.08,e.p[2]+s.nS[2]*.08],sp=Math.hypot(...s.v);
     if(l&&dist(l,q)>4)T0.length=0;if(!l||dist(l,q)>.35){T0.push(q);if(T0.length>18)T0.shift()}else if(sp<2&&T0.length)T0.shift();
     bill(A,q,.62,T.GLOW,[c[0]*.55,c[1]*.55,c[2]*.55],0);const k0=clamp((sp-5)/8,0,1)*(s.gr?1.4:1);if(k0>.02)for(let i=1;i<T0.length;i++){const k=(i/T0.length)**2*k0*.55;beam(A,T0[i-1],T0[i],.03+.05*i/T0.length,[c[0]*k,c[1]*k,c[2]*k],cam)}}}
 // stars, a ringed moon and a small one, and aurora in long curtains
