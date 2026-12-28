@@ -52,6 +52,8 @@ EVERYTHING ELSE YOU HEAR (sfx.wav, 89 clips)
   Wind ambience        Wind whoosh loop, SketchMan3   /content/wind-whoosh-loop
   Bullet fly-by        Air whoosh, pyranostudios   /content/air-whoosh
   Win jingle           Win jingle, Fupi   /content/win-jingle
+  Skate Wars lasers    63 Digital sound effects (lasers, phasers, space etc.), Kenney (www.kenney.nl)   /content/63-digital-sound-effects-lasers-phasers-space-etc
+                       lz_prism, lz_nova, lz_star and lz_moon .wav: trimmed to one zap each, mono, level-matched
 
 RADIO CALL-OUTS (k1-k6, start, dead, win, lose .wav)
   Back by request. These are the one thing not from a library: a synthetic voice (flite) put through a radio filter,
