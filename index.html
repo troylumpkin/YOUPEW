@@ -148,7 +148,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #rcode{font-size:calc(var(--u)*6);line-height:1;letter-spacing:.14em;color:var(--acc);font-weight:800}
 #rnew{white-space:nowrap;margin-left:auto;background:none;color:inherit;font:inherit;border:calc(var(--u)*.4) solid var(--ink);padding:calc(var(--u)*.4) calc(var(--u)*1.4);font-size:calc(var(--u)*2.1)}
 #rwho{margin-top:calc(var(--u)*.8);font-size:calc(var(--u)*2.6);line-height:1.35}#rwho i{font-style:normal;color:var(--dim)}#rwho b{color:#7dff8a;font-weight:700}
-#rst{font-size:calc(var(--u)*2.3);color:#ffcf5a;min-height:1em}#rst.ok{color:#7dff8a}#rst.bad{color:#ff6b5a}#mprow{flex-wrap:wrap}#mode,#arena{font-style:normal}#gmn{font-style:normal;font-weight:700;color:var(--acc)}#gtb,#botb,#gmb,#coopb{margin-left:auto;margin-right:0!important}#invb,#vbtn,#codeb,#gtb,#botb,#gmb,#coopb,#gfxb{background:none;color:inherit;font:inherit;border:calc(var(--u)*.5) solid var(--ink);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.5);margin-right:calc(var(--u)*1.5)}
+#rst{font-size:calc(var(--u)*2.3);color:#ffcf5a;min-height:1em}#rst.ok{color:#7dff8a}#rst.bad{color:#ff6b5a}#mprow{flex-wrap:wrap}#mode,#arena{font-style:normal}#gtb,#botb,#coopb{margin-left:auto;margin-right:0!important}#invb,#vbtn,#codeb,#gtb,#botb,#coopb,#gfxb{background:none;color:inherit;font:inherit;border:calc(var(--u)*.5) solid var(--ink);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.5);margin-right:calc(var(--u)*1.5)}
 #reroll{margin-left:auto;background:none;border:calc(var(--u)*.5) solid var(--ink);padding:calc(var(--u)*.6) calc(var(--u)*2);font-size:calc(var(--u)*2.5)}
 #play{display:block;width:100%;margin:calc(var(--u)*4) 0 calc(var(--u)*3);padding:calc(var(--u)*3.2);background:var(--acc);border:0;color:#140700;font-size:calc(var(--u)*5.6);font-weight:700;box-shadow:calc(var(--u)*1) calc(var(--u)*1) 0 #000}
 #play:active{transform:translate(calc(var(--u)*.5),calc(var(--u)*.5))}
@@ -156,6 +156,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 #help,#hapi{color:var(--dim);font-size:calc(var(--u)*2.3);line-height:1.5;text-transform:uppercase}
 #hapi{margin-top:calc(var(--u)*1.2)}
 #ios{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;overflow:hidden}
+/* game picker: four big tiles across the top of the home screen. Sizes follow --u, capped in cqw so squarer screens still fit the names. --gm is the picked game's colour and also tints the title and PLAY */
+#card{--gm:var(--acc)}#card[data-g="0"]{--gm:#ff7a2e}#card[data-g="1"]{--gm:#7dff5a}#card[data-g="2"]{--gm:#3fc8ff}#card[data-g="3"]{--gm:#ff5ad9}
+#cin{flex-wrap:wrap;align-content:space-between;row-gap:calc(var(--u)*2)}#cL{flex-basis:calc(46% - var(--u)*7)}#cR{max-height:calc(var(--u)*64)}
+#gms{flex:0 0 100%;container-type:inline-size;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(var(--u)*1.6) calc(var(--u)*2.4)}
+#gmh{grid-column:1/-1;font-size:calc(var(--u)*2.8);letter-spacing:.14em;color:var(--ink)}
+.gmt{--c:#ff7a2e;display:flex;align-items:center;gap:min(var(--u)*2,1cqw);min-width:0;height:calc(var(--u)*18);padding:0 min(var(--u)*2,1cqw);text-align:left;text-transform:uppercase;color:var(--c);background:#000b;border:calc(var(--u)*.6) solid var(--c)}
+.gmt[data-g="1"]{--c:#7dff5a}.gmt[data-g="2"]{--c:#3fc8ff}.gmt[data-g="3"]{--c:#ff5ad9}
+.gmt svg{flex:none;width:min(var(--u)*9.6,4.8cqw);height:min(var(--u)*9.6,4.8cqw);fill:currentColor;shape-rendering:crispEdges}
+.gmt span{min-width:0}.gmt b{display:block;font-size:min(var(--u)*4,1.95cqw);line-height:1.05}.gmt small{display:block;margin-top:calc(var(--u)*.8);font-size:min(var(--u)*2.3,1.15cqw);line-height:1.1;color:var(--ink);white-space:nowrap}
+.gmt.on{background:var(--c);border-color:#fff;color:#0b0600;box-shadow:0 0 calc(var(--u)*4) var(--c)}.gmt.on small{color:#0b0600}
+.gmt:active{transform:translateY(calc(var(--u)*.5))}.gmt:focus-visible{outline:calc(var(--u)*.6) solid #fff;outline-offset:calc(var(--u)*.4)}
+#ttl,#cL #res h2{color:var(--gm)}#play:not(:disabled){background:var(--gm)}
 </style>
 </head>
 <body>
@@ -196,7 +208,12 @@ button{font:inherit;color:inherit;cursor:pointer}
     <button class="bt" id="bN" data-a="knife"><svg viewBox="0 0 24 24"><path d="M4 20l4-4M7 13l4 4M10 14L20 4l-2 8-6 4"/></svg>KNIFE</button>
     <button class="bt" id="bG" data-a="nade"><svg viewBox="0 0 24 24"><circle cx="12" cy="14" r="7"/><path d="M12 7V3h5"/></svg>FRAG</button>
   </div>
-  <div id="card"><div id="cin"><div id="cL">
+  <div id="card"><div id="cin"><div id="gms" role="group" aria-label="Game mode"><div id="gmh">CHOOSE YOUR GAME</div>
+    <button class="gmt" type="button" data-g="0" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 2h12v1h-12zM0 3h1v1h-1zM11 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h2v1h-2zM11 4h1v1h-1zM0 5h1v1h-1zM2 5h1v1h-1zM4 5h1v1h-1zM6 5h1v1h-1zM8 5h2v1h-2zM11 5h1v1h-1zM0 6h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM8 6h2v1h-2zM11 6h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM8 7h2v1h-2zM11 7h1v1h-1zM0 8h1v1h-1zM11 8h1v1h-1zM0 9h12v1h-12zM1 10h2v1h-2zM9 10h2v1h-2z"/></svg><span><b>CONTAINER<br>CLASH</b><small>4 bots · 5 min</small></span></button>
+    <button class="gmt" type="button" data-g="1" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 0h8v1h-8zM1 1h10v1h-10zM0 2h12v1h-12zM0 3h2v1h-2zM4 3h4v1h-4zM10 3h2v1h-2zM0 4h2v1h-2zM4 4h4v1h-4zM10 4h2v1h-2zM0 5h12v1h-12zM0 6h5v1h-5zM7 6h5v1h-5zM1 7h10v1h-10zM2 8h8v1h-8zM2 9h1v1h-1zM4 9h1v1h-1zM7 9h1v1h-1zM9 9h1v1h-1zM2 10h8v1h-8zM4 11h4v1h-4z"/></svg><span><b>ZOMBIE<br>HUNTER</b><small>Co-op waves</small></span></button>
+    <button class="gmt" type="button" data-g="2" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 0h6v1h-6zM1 1h10v1h-10zM0 2h12v1h-12zM0 3h2v1h-2zM3 3h2v1h-2zM7 3h2v1h-2zM10 3h2v1h-2zM0 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM11 4h1v1h-1zM1 5h1v1h-1zM4 5h1v1h-1zM7 5h1v1h-1zM10 5h1v1h-1zM2 6h1v1h-1zM4 6h1v1h-1zM7 6h1v1h-1zM9 6h1v1h-1zM3 7h6v1h-6zM5 8h2v1h-2zM4 9h4v1h-4zM5 10h2v1h-2zM4 11h1v1h-1zM7 11h1v1h-1z"/></svg><span><b>BATTLE<br>ROYALE</b><small>Last one standing</small></span></button>
+    <button class="gmt" type="button" data-g="3" aria-pressed="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M0 2h2v1h-2zM10 2h2v1h-2zM1 3h2v1h-2zM9 3h2v1h-2zM2 4h8v1h-8zM3 5h6v1h-6zM2 7h2v1h-2zM8 7h2v1h-2zM1 8h4v1h-4zM7 8h4v1h-4zM1 9h4v1h-4zM7 9h4v1h-4zM2 10h2v1h-2zM8 10h2v1h-2z"/></svg><span><b>SKATE<br>WARS</b><small>Tricks + graffiti</small></span></button>
+    </div><div id="cL">
     <div class="mk"><svg viewBox="0 0 21 21" role="img" aria-label="YouPew crosshair"><path fill="currentColor" d="M9 0h3v1H9zM9 1h3v1H9zM8 2h5v1H8zM6 3h9v1H6zM5 4h11v1H5zM4 5h3v1H4zM9 5h3v1H9zM14 5h3v1H14zM3 6h3v1H3zM15 6h3v1H15zM3 7h2v1H3zM16 7h2v1H16zM2 8h3v1H2zM16 8h3v1H16zM0 9h6v1H0zM15 9h6v1H15zM0 10h6v1H0zM15 10h6v1H15zM0 11h6v1H0zM15 11h6v1H15zM2 12h3v1H2zM16 12h3v1H16zM3 13h2v1H3zM16 13h2v1H16zM3 14h3v1H3zM15 14h3v1H15zM4 15h3v1H4zM9 15h3v1H9zM14 15h3v1H14zM5 16h11v1H5zM6 17h9v1H6zM8 18h5v1H8zM9 19h3v1H9zM9 20h3v1H9z"/><path fill="#ff6a1f" d="M9 9h3v3H9z"/></svg><span>YOU<b>PEW</b></span></div>
     <a id="yapp" href="app/" hidden style="color:inherit;opacity:.75;font-size:.8em;text-decoration:none">‹ YOUPEW APP</a>
     <div class="sub">Example game · made in three taps</div>
@@ -207,7 +224,6 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div id="roomp" hidden><div id="rtop"><span>ROOM</span><strong id="rcode">····</strong><button id="rnew" type="button">NEW ROOM</button></div><div id="rwho"></div><div id="rst"></div>
       <div id="rbtn"><button id="invb" type="button">INVITE LINK</button><button id="codeb" type="button">ENTER CODE</button><button id="vbtn" type="button">VOICE: OFF</button></div></div>
     <div class="chips">
-      <div><span>GAME</span><em id="gmn">Container Clash</em><button id="gmb" type="button">PLAY ZOMBIES</button></div>
       <div class="adv"><span>ARENA</span><em id="arena">Shipping yard at dusk · large</em></div>
       <div class="adv"><span>WEAPONS</span>Pistol start · loot cases for rifle, shotgun, sniper, FPV drone, UAV</div>
       <div><span>MODE</span><em id="mode">4 bots · 5 minutes · most kills wins</em><button id="botb" type="button">BOTS: ON</button><button id="coopb" type="button" style="display:none">SQUAD VS 150</button></div>
@@ -3378,9 +3394,10 @@ function zMusic(on){if(!AC)return;if(!on){if(zMusG)zMusG.gain.setTargetAtTime(0,
   const go=()=>{try{if(!zMusG){zMusG=AC.createGain();zMusG.gain.value=0;zMusG.connect(MG)}if(!zMus){zMus=AC.createBufferSource();zMus.buffer=RB.zmusic;zMus.loop=true;zMus.loopStart=.06;zMus.loopEnd=RB.zmusic.duration-.08;zMus.connect(zMusG);zMus.start()}zMusG.gain.setTargetAtTime(.6,AC.currentTime,.8)}catch(e){}};
   if(RB.zmusic)go();else if(!zMusL){zMusL=1;fetch('zmusic.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>new Promise((res,rej)=>AC.decodeAudioData(b,res,rej))).then(b=>{RB.zmusic=b;if(Z&&state==='play')go()}).catch(()=>{zMusL=0})}}
 // which game: 0 Container Clash, 1 Zombie Hunter. Shared by the room the same way the bots switch is.
+function gmPick(g){$('card').dataset.g=g;for(const b of document.querySelectorAll('.gmt')){const on=+b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}}
 function setMode(v,t,keep){GM=v===3?3:v===2?2:v?1:0;phone.classList.toggle('skate',GM===3);{const e=$('bS');if(e&&e.lastChild)e.lastChild.textContent=GM===3?'GRAB':'SLIDE'}gmT=t;try{localStorage.setItem('yp_mode',''+GM)}catch(e){}setMood(GM);
-  const tx=(i,x)=>{const e=$(i);if(e)e.textContent=x};tx('gmn',['Container Clash','Zombie Hunter','Battle Royale','Skate Wars'][GM]);tx('gmb',['PLAY ZOMBIES','PLAY BATTLE ROYALE','PLAY SKATE WARS','PLAY CLASH'][GM]);tx('ttl',['CONTAINER CLASH','ZOMBIE HUNTER','BATTLE ROYALE','SKATE WARS'][GM]);tx('arena',['Shipping yard at dusk · large','House in the woods · night','Tropical island · sunset','Giant neon skate bowl · midnight'][GM]);
-  if(GQ){if(GQ.m===GM&&GQ.n){tx('ttl',GQ.n.toUpperCase());tx('gmn',GQ.n)}const sb=document.querySelector('#cL .sub');if(sb)sb.textContent=GQ.t||'Made with YouPew';const gb=$('gmb');if(gb)gb.style.display='none';const ya=$('yapp');if(ya)ya.hidden=false}
+  const tx=(i,x)=>{const e=$(i);if(e)e.textContent=x};gmPick(GM);tx('ttl',['CONTAINER CLASH','ZOMBIE HUNTER','BATTLE ROYALE','SKATE WARS'][GM]);tx('arena',['Shipping yard at dusk · large','House in the woods · night','Tropical island · sunset','Giant neon skate bowl · midnight'][GM]);
+  if(GQ){if(GQ.m===GM&&GQ.n){tx('ttl',GQ.n.toUpperCase())}const sb=document.querySelector('#cL .sub');if(sb)sb.textContent=GQ.t||'Made with YouPew';$('gms').style.display='none';delete $('card').dataset.g;const ya=$('yapp');if(ya)ya.hidden=false}
   tx('mode',GM===3?'Your crew vs the Vandals · trace tags on walls to score · 5 minutes':GM===2?(COOP?'Squad vs 150 · kill them all · no friendly fire':'30 fighters · last one standing · closing ring'):GM?'Co-op · waves of zombies · board up the house':(NOBOT?'No bots':'4 bots')+(LIMIT?' · first to '+LIMIT:' · 5 minutes · most kills wins'));const b=$('botb');if(b)b.style.display=GM?'none':'';const cb=$('coopb');if(cb){cb.style.display=GM===2&&!GQ?'':'none';cb.textContent=COOP?'SQUAD: ON':'SQUAD: OFF'}if(GM===2)tx('ttl',COOP?'SQUAD VS 150':'BATTLE ROYALE');
   swTagUI();help();if(!keep&&state!=='play')setSeed(seed)}
 function hud(dt){
@@ -3608,7 +3625,9 @@ function askName(){const g=$('gt');if(!g||g.querySelector('input'))return;const 
   try{i.focus();i.select()}catch(e){}}
 async function invite(){const url=location.href,b=$('invb');try{if(navigator.share){await navigator.share({title:'YouPew',text:'Join my match',url});return}}catch(e){}
   try{await navigator.clipboard.writeText(url);if(b){b.textContent='LINK COPIED';setTimeout(()=>{b.textContent='INVITE LINK'},1600)}}catch(e){if(b)b.textContent=url}}
-$('tagb').addEventListener('click',()=>{ainit();SND.ui();hap(10);swTag=(swTag+1)%6;try{localStorage.setItem('yp_tag',''+swTag)}catch(e){}swTagUI()});setName(myName);$('gtb').addEventListener('click',askName);$('setb').addEventListener('click',()=>{ainit();SND.ui();const o=document.body.classList.toggle('setopen');$('setb').textContent=o?'SETTINGS ▴':'SETTINGS ▾'});setMode(GM,gmT);$('gmb').addEventListener('click',()=>{ainit();SND.ui();hap(10);if(state==='play')return;setMode((GM+1)%4,Math.max(Date.now(),gmT+1))});setBots(NOBOT,nbT,true);$('coopb').addEventListener('click',()=>{ainit();SND.ui();hap(10);if(state==='play')return;setCoop(!COOP,Math.max(Date.now(),gmT+1))});setMode(GM,gmT,1);$('botb').addEventListener('click',()=>{ainit();SND.ui();hap(10);setBots(!NOBOT,Math.max(Date.now(),nbT+1))});
+$('tagb').addEventListener('click',()=>{ainit();SND.ui();hap(10);swTag=(swTag+1)%6;try{localStorage.setItem('yp_tag',''+swTag)}catch(e){}swTagUI()});setName(myName);$('gtb').addEventListener('click',askName);$('setb').addEventListener('click',()=>{ainit();SND.ui();const o=document.body.classList.toggle('setopen');$('setb').textContent=o?'SETTINGS ▴':'SETTINGS ▾'});setMode(GM,gmT);for(const b of document.querySelectorAll('.gmt'))b.addEventListener('click',()=>{ainit();SND.ui();hap(10);const g=+b.dataset.g;if(state==='play'||g===GM)return;gmPick(g);
+  // building the level blocks the page for a moment, so let the tile light up first
+  requestAnimationFrame(()=>setTimeout(()=>{if(state!=='play')setMode(g,Math.max(Date.now(),gmT+1))}))});setBots(NOBOT,nbT,true);$('coopb').addEventListener('click',()=>{ainit();SND.ui();hap(10);if(state==='play')return;setCoop(!COOP,Math.max(Date.now(),gmT+1))});setMode(GM,gmT,1);$('botb').addEventListener('click',()=>{ainit();SND.ui();hap(10);setBots(!NOBOT,Math.max(Date.now(),nbT+1))});
 (async()=>{try{
   if(window.claude&&window.claude.use){mpNote('Connecting…');const r=await window.claude.use('room');if(!r){mpNote('Not available for this viewer');return}NET.room=r;r.onConnection(c=>{NET.conn=c},e=>{NET.room=null;mpNote('Not available for this viewer')});return}
   const local=location.protocol==='file:'||/^(localhost|127\.|\[::1\])/.test(location.hostname);
