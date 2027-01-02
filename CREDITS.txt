@@ -105,11 +105,23 @@ BATTLE ROYALE ISLAND
 - The jeep, the helicopter, the cargo plane and the rocket launcher are not library models: none of the downloaded packs has one,
   so they are put together in the game from plain boxes and tubes covered with the library textures (camouflage, metal, glass, tyres).
 
+PS2 MESH LIBRARY (library/)
+- library/ps2_models.json holds the same library models listed above, subdivided by this project for more detail.
+  Same packs, same terms; nothing new was downloaded.
+
+LEVEL KITS (library/level/), models CC0 1.0, by Elbolilloduro (itch.io); pages checked 16 December 2026
+- City buildings: "Buildings"   elbolilloduro.itch.io/buildings
+- Trees: "Trees PSX"   elbolilloduro.itch.io/trees-psx   (the pack notes its textures come from textures.com and are not to be redistributed on their own)
+- Village house and furniture: "Objects Interior (Village)"   elbolilloduro.itch.io/objects-interiorvillage-alpha
+- Abandoned house and contents: "Abandoned House"   elbolilloduro.itch.io/abandoned-house
+  Converted for this project: textures shrunk into one sheet per kit, curved pieces smoothed.
+
 LEVEL KIT MODELS IN THE GAME (kit_interior, kit_abandoned, kit_trees .json/.webp)
   Cut down from the converted kits in library/level/ to the pieces the game places; models CC0 1.0 by Elbolilloduro (itch.io):
   furniture from "Objects Interior (Village)", junk, drums and crates from "Abandoned House", trees from "Trees PSX"
   (the Trees PSX textures come from textures.com: they ship inside the game's texture sheet only, not on their own).
   Used in Battle Royale: furniture on every floor of the tall blocks, drums and crates in the villages, taller trees on the hills.
+  Used in Container Clash: the van, oil drums and stacked boxes in the yard, and city blocks from "Buildings" (kit_buildings) with tall trees beyond the fence.
 
 ROBOT DOG SOUNDS (dog_*.wav; licences checked on the OpenGameArt pages on 16 December 2026; cut, resampled and levelled here)
 - dog_servo.wav: a piece of "Robotic Mechanic Step Sounds" by Lee Barkovich (from archive.org Berklee44Barkovich), CC-BY 3.0   /content/robotic-mechanic-step-sounds
